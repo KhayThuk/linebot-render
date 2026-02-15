@@ -1038,18 +1038,65 @@ foreach ($events as $event) {
       $bytes = ($messageId !== '') ? line_get_message_content($messageId) : null;
 
       // รูปทั่วไปไม่ตอบ / ตอบเฉพาะรูปที่มี QR
+            // รูปทั่วไปไม่ตอบ / ตอบเฉพาะรูปที่มี QR
       if ($bytes !== null && $replyToken !== '' && image_has_qr($bytes)) {
+
         line_reply($replyToken, [
-          ['type' => 'text', 'text' => '✅ สลิปถูกต้อง
-ระบบรับออเดอร์เรียบร้อยค่ะ
-เราส่งรายการสินค้าที่ท่านสั่งไปยังแอดมินเรียบร้อยเเล้ว
-โปรดรอการตอบกลับเวลาทำการ 10.00-00.00 น.
-หลังเวลาทำการจะมีแอดเข้ามาเช็คบ้างช่วงให้ค่ะ'],
+          [
+            'type' => 'flex',
+            'altText' => 'ใบยืนยันคำสั่งซื้อ',
+            'contents' => [
+              'type' => 'bubble',
+              'size' => 'mega',
+              'body' => [
+                'type' => 'box',
+                'layout' => 'vertical',
+                'spacing' => 'md',
+                'contents' => [
+                  [
+                    'type' => 'text',
+                    'text' => 'ใบยืนยันคำสั่งซื้อ',
+                    'weight' => 'bold',
+                    'size' => 'lg',
+                    'align' => 'center',
+                    'color' => '#000000'
+                  ],
+                  [
+                    'type' => 'text',
+                    'text' => 'OFFICIAL CONFIRMATION',
+                    'size' => 'xs',
+                    'align' => 'center',
+                    'color' => '#888888'
+                  ],
+                  [
+                    'type' => 'separator',
+                    'margin' => 'md'
+                  ],
+                  [
+                    'type' => 'text',
+                    'text' => "สถานะการชำระเงิน: สำเร็จ\n\nระบบได้ตรวจสอบสลิปของท่านเรียบร้อยแล้ว\nคำสั่งซื้อถูกส่งต่อไปยังฝ่ายดูแลเรียบร้อย\n\nเวลาทำการ 10.00 - 00.00 น.\nหลังเวลาทำการอาจใช้เวลาตรวจสอบเพิ่มเติม",
+                    'wrap' => true,
+                    'size' => 'sm',
+                    'margin' => 'md'
+                  ]
+                ]
+              ],
+              'styles' => [
+                'body' => [
+                  'backgroundColor' => '#FFFFFF'
+                ]
+              ]
+            ]
+          ]
         ]);
-      }
-      continue;
-    }
-  }
+
+      } // ✅ ปิด if (image_has_qr)
+
+    } // ✅ ปิด if ($msgType === 'image')
+  }   // ✅ ปิด if ($type === 'message')
+}     // ✅ ปิด foreach
+
+
 
 
 // 3) ข้อความทั่วไป
