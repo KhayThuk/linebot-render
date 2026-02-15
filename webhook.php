@@ -36,8 +36,6 @@ const STORE_WALLET_NO        = '0801852952';
 
 
 // SlipOK (ตรวจสลิป)
-const SLIPOK_BRANCH_ID = ''; // ใส่ Branch ID ของคุณ
-const SLIPOK_API_KEY   = ''; // ใส่ API Key ของคุณ
 
 // ช่องทางการชำระเงิน
 const BANK_TEXT = "ช่องทางการชำระเงิน\n5340706621 กรุงไทย\n1231634823 กสิกรไทย\n0801852952 วอเลต\nชื่อบัญชี ธีรติกรณ์ ชุนรัตน\n";
@@ -205,150 +203,6 @@ function qr_decode_bytes(string $bytes): array {
 
 function image_has_qr(string $bytes): bool {
   return count(qr_decode_bytes($bytes)) > 0;
-}
-
-
-function slipok_receiver_matches_store(array $data): bool {
-  $recv = $data['receiver'] ?? [];
-  if (!is_array($recv)) $recv = [];
-
-  $name  = (string)($recv['displayName'] ?? ($recv['name'] ?? ''));
-  $acc   = (string)(($recv['account']['value'] ?? '') ?? '');
-  $proxy = (string)(($recv['proxy']['value'] ?? '') ?? '');
-
-  $hay = mb_strtolower(preg_replace('/\s+/u', '', $name . ' ' . $acc . ' ' . $proxy));
-
-  // ตัวตนบัญชีร้าน (เช็คแบบ partial)
-  $needles = [
-    'อินทรสมบัติ',
-    'ชุนรัตน',
-    '6810', // 1941826810
-    '4018', // 0980514018
-  ];
-  foreach ($needles as $n) {
-    $nn = mb_strtolower(preg_replace('/\s+/u', '', (string)$n));
-    if ($nn !== '' && str_contains($hay, $nn)) return true;
-  }
-  return false;
-}
-
-function slipok_check_slip_bytes(string $bytes, ?float $expectedAmount = null): array {
-  if (SLIPOK_BRANCH_ID === '' || SLIPOK_API_KEY === '') {
-    return [
-      'ok' => false,
-      'text' => 'ยังไม่ได้ตั้งค่า SlipOK (SLIPOK_BRANCH_ID / SLIPOK_API_KEY) ค่ะ',
-    ];
-  }
-
-  $tmp = tempnam(sys_get_temp_dir(), 'slip_');
-  if ($tmp === false) {
-    return ['ok' => false, 'text' => 'ระบบไม่สามารถสร้างไฟล์ชั่วคราวเพื่อตรวจสลิปได้ค่ะ'];
-  }
-  $tmpFile = $tmp . '.jpg';
-  @rename($tmp, $tmpFile);
-  @file_put_contents($tmpFile, $bytes);
-
-  $url = 'https://api.slipok.com/api/line/apikey/' . rawurlencode(SLIPOK_BRANCH_ID);
-
-  $post = [
-    'files' => new CURLFile($tmpFile, 'image/jpeg', 'slip.jpg'),
-    'log'   => 'true',
-  ];
-  if ($expectedAmount !== null && $expectedAmount > 0) {
-    $post['amount'] = (string)$expectedAmount;
-  }
-
-  $ch = curl_init($url);
-  curl_setopt_array($ch, [
-    CURLOPT_POST => true,
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => [
-      'x-authorization: ' . SLIPOK_API_KEY,
-    ],
-    CURLOPT_POSTFIELDS => $post,
-    CURLOPT_TIMEOUT => 25,
-  ]);
-
-  $resp = curl_exec($ch);
-  $errno = curl_errno($ch);
-  $err = curl_error($ch);
-  $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-  curl_close($ch);
-
-  @unlink($tmpFile);
-
-  if ($resp === false || $errno !== 0 || $http >= 300) {
-    log_debug("SlipOK failed http={$http} errno={$errno} err={$err} resp={$resp}");
-    return [
-      'ok' => false,
-      'text' => 'ตรวจสอบสลิปไม่สำเร็จ กรุณาลองส่งรูปสลิปใหม่อีกครั้งค่ะ',
-    ];
-  }
-
-  $j = json_decode((string)$resp, true);
-  if (!is_array($j)) {
-    log_debug("SlipOK invalid json resp={$resp}");
-    return [
-      'ok' => false,
-      'text' => 'ตรวจสอบสลิปไม่สำเร็จ (รูปแบบข้อมูลผิดพลาด) กรุณาส่งใหม่ค่ะ',
-    ];
-  }
-
-  if (($j['success'] ?? false) !== true) {
-    $msg = (string)($j['message'] ?? 'ตรวจสอบสลิปไม่สำเร็จ');
-    return ['ok' => false, 'text' => 'ตรวจสอบสลิปไม่สำเร็จ: ' . $msg];
-  }
-
-  $data = $j['data'] ?? null;
-  if (!is_array($data)) {
-    return ['ok' => false, 'text' => 'ตรวจสอบสลิปไม่สำเร็จ (ไม่พบข้อมูลสลิป)'];
-  }
-
-  if (($data['success'] ?? false) !== true) {
-    $msg = (string)($data['message'] ?? 'สลิปไม่ถูกต้อง');
-    return ['ok' => false, 'text' => '❌ ' . $msg];
-  }
-
-  $amt = $data['amount'] ?? null;
-  $sender = $data['sender'] ?? [];
-  $receiver = $data['receiver'] ?? [];
-
-  $senderName = (string)(($sender['displayName'] ?? ($sender['name'] ?? '-')) ?? '-');
-  $recvName   = (string)(($receiver['displayName'] ?? ($receiver['name'] ?? '-')) ?? '-');
-
-  $date = (string)($data['transDate'] ?? '');
-  $time = (string)($data['transTime'] ?? '');
-  $ref  = (string)($data['transRef'] ?? '');
-
-  $out = "✅ สลิปถูกต้อง\n";
-  if ($amt !== null && $amt !== '') $out .= "ยอด: {$amt} บาท\n";
-  if ($senderName !== '') $out .= "ผู้โอน: {$senderName}\n";
-  if ($date !== '' || $time !== '') $out .= "วันเวลา: {$date} {$time}\n";
-  if ($recvName !== '') $out .= "ผู้รับ: {$recvName}\n";
-  if ($ref !== '') $out .= "อ้างอิง: {$ref}\n";
-
-  // เช็คยอด (ถ้ามี)
-  if ($expectedAmount !== null && $amt !== null && is_numeric($amt)) {
-    $diff = abs(((float)$amt) - $expectedAmount);
-    if ($diff > 0.01) {
-      $out .= "⚠️ ยอดในสลิปไม่ตรง (คาดว่า {$expectedAmount} บาท)\n";
-    }
-  }
-
-  // เช็คผู้รับ (ชื่อ/เลขท้าย)
-  if (!slipok_receiver_matches_store($data)) {
-    $out .= "⚠️ ชื่อ/บัญชีผู้รับไม่ตรงกับบัญชีร้าน กรุณาตรวจสอบก่อนนะคะ\n";
-  }
-
-  return ['ok' => true, 'text' => trim($out)];
-}
-
-function slipok_verify_line_image(string $messageId, ?float $expectedAmount = null): array {
-  $bytes = line_get_message_content($messageId);
-  if ($bytes === null) {
-    return ['ok' => false, 'text' => 'ไม่สามารถอ่านรูปได้ กรุณาส่งรูปสลิปใหม่อีกครั้งค่ะ'];
-  }
-  return slipok_check_slip_bytes($bytes, $expectedAmount);
 }
 
 
@@ -1038,9 +892,7 @@ foreach ($events as $event) {
       $bytes = ($messageId !== '') ? line_get_message_content($messageId) : null;
 
       // รูปทั่วไปไม่ตอบ / ตอบเฉพาะรูปที่มี QR
-            // รูปทั่วไปไม่ตอบ / ตอบเฉพาะรูปที่มี QR
       if ($bytes !== null && $replyToken !== '' && image_has_qr($bytes)) {
-
         line_reply($replyToken, [
           [
             'type' => 'flex',
@@ -1055,48 +907,65 @@ foreach ($events as $event) {
                 'contents' => [
                   [
                     'type' => 'text',
-                    'text' => 'ใบยืนยันคำสั่งซื้อ',
+                    'text' => '✅ รับหลักฐานการชำระเงินแล้ว',
                     'weight' => 'bold',
                     'size' => 'lg',
                     'align' => 'center',
-                    'color' => '#000000'
                   ],
                   [
                     'type' => 'text',
-                    'text' => 'OFFICIAL CONFIRMATION',
+                    'text' => 'OFFICIAL NOTICE',
                     'size' => 'xs',
                     'align' => 'center',
-                    'color' => '#888888'
+                    'color' => '#888888',
                   ],
                   [
                     'type' => 'separator',
-                    'margin' => 'md'
+                    'margin' => 'md',
                   ],
                   [
-                    'type' => 'text',
-                    'text' => "สถานะการชำระเงิน: สำเร็จ\n\nระบบได้ตรวจสอบสลิปของท่านเรียบร้อยแล้ว\nคำสั่งซื้อถูกส่งต่อไปยังฝ่ายดูแลเรียบร้อย\n\nเวลาทำการ 10.00 - 00.00 น.\nหลังเวลาทำการอาจใช้เวลาตรวจสอบเพิ่มเติม",
-                    'wrap' => true,
-                    'size' => 'sm',
-                    'margin' => 'md'
-                  ]
-                ]
+                    'type' => 'box',
+                    'layout' => 'vertical',
+                    'margin' => 'md',
+                    'spacing' => 'sm',
+                    'contents' => [
+                      [
+                        'type' => 'text',
+                        'text' => 'สถานะ: รับออเดอร์เรียบร้อย',
+                        'weight' => 'bold',
+                        'size' => 'sm',
+                        'wrap' => true,
+                      ],
+                      [
+                        'type' => 'text',
+                        'text' => 'ระบบตรวจพบ QR ในรูปของคุณแล้ว และส่งรายการไปยังแอดมินเรียบร้อยค่ะ',
+                        'size' => 'sm',
+                        'wrap' => true,
+                      ],
+                      [
+                        'type' => 'text',
+                        'text' => 'เวลาทำการ: 10.00 – 00.00 น.',
+                        'size' => 'sm',
+                        'wrap' => true,
+                      ],
+                      [
+                        'type' => 'text',
+                        'text' => 'นอกเวลาทำการ อาจมีแอดมินเข้ามาเช็คเป็นช่วง ๆ นะคะ',
+                        'size' => 'xs',
+                        'wrap' => true,
+                        'color' => '#888888',
+                      ],
+                    ],
+                  ],
+                ],
               ],
-              'styles' => [
-                'body' => [
-                  'backgroundColor' => '#FFFFFF'
-                ]
-              ]
-            ]
-          ]
+            ],
+          ],
         ]);
-
-      } // ✅ ปิด if (image_has_qr)
-
-    } // ✅ ปิด if ($msgType === 'image')
-  }   // ✅ ปิด if ($type === 'message')
-}     // ✅ ปิด foreach
-
-
+      }
+      continue;
+    }
+  }
 
 
 // 3) ข้อความทั่วไป
