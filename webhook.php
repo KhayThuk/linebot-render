@@ -36,6 +36,8 @@ const STORE_WALLET_NO        = '0801852952';
 
 
 // SlipOK (ตรวจสลิป)
+const SLIPOK_BRANCH_ID = ''; // ใส่ Branch ID ของคุณ
+const SLIPOK_API_KEY   = ''; // ใส่ API Key ของคุณ
 
 // ช่องทางการชำระเงิน
 const BANK_TEXT = "ช่องทางการชำระเงิน\n5340706621 กรุงไทย\n1231634823 กสิกรไทย\n0801852952 วอเลต\nชื่อบัญชี ธีรติกรณ์ ชุนรัตน\n";
@@ -206,9 +208,158 @@ function image_has_qr(string $bytes): bool {
 }
 
 
+function slipok_receiver_matches_store(array $data): bool {
+  $recv = $data['receiver'] ?? [];
+  if (!is_array($recv)) $recv = [];
+
+  $name  = (string)($recv['displayName'] ?? ($recv['name'] ?? ''));
+  $acc   = (string)(($recv['account']['value'] ?? '') ?? '');
+  $proxy = (string)(($recv['proxy']['value'] ?? '') ?? '');
+
+  $hay = mb_strtolower(preg_replace('/\s+/u', '', $name . ' ' . $acc . ' ' . $proxy));
+
+  // ตัวตนบัญชีร้าน (เช็คแบบ partial)
+  $needles = [
+    'อินทรสมบัติ',
+    'ชุนรัตน',
+    '6810', // 1941826810
+    '4018', // 0980514018
+  ];
+  foreach ($needles as $n) {
+    $nn = mb_strtolower(preg_replace('/\s+/u', '', (string)$n));
+    if ($nn !== '' && str_contains($hay, $nn)) return true;
+  }
+  return false;
+}
+
+function slipok_check_slip_bytes(string $bytes, ?float $expectedAmount = null): array {
+  if (SLIPOK_BRANCH_ID === '' || SLIPOK_API_KEY === '') {
+    return [
+      'ok' => false,
+      'text' => 'ยังไม่ได้ตั้งค่า SlipOK (SLIPOK_BRANCH_ID / SLIPOK_API_KEY) ค่ะ',
+    ];
+  }
+
+  $tmp = tempnam(sys_get_temp_dir(), 'slip_');
+  if ($tmp === false) {
+    return ['ok' => false, 'text' => 'ระบบไม่สามารถสร้างไฟล์ชั่วคราวเพื่อตรวจสลิปได้ค่ะ'];
+  }
+  $tmpFile = $tmp . '.jpg';
+  @rename($tmp, $tmpFile);
+  @file_put_contents($tmpFile, $bytes);
+
+  $url = 'https://api.slipok.com/api/line/apikey/' . rawurlencode(SLIPOK_BRANCH_ID);
+
+  $post = [
+    'files' => new CURLFile($tmpFile, 'image/jpeg', 'slip.jpg'),
+    'log'   => 'true',
+  ];
+  if ($expectedAmount !== null && $expectedAmount > 0) {
+    $post['amount'] = (string)$expectedAmount;
+  }
+
+  $ch = curl_init($url);
+  curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => [
+      'x-authorization: ' . SLIPOK_API_KEY,
+    ],
+    CURLOPT_POSTFIELDS => $post,
+    CURLOPT_TIMEOUT => 25,
+  ]);
+
+  $resp = curl_exec($ch);
+  $errno = curl_errno($ch);
+  $err = curl_error($ch);
+  $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+
+  @unlink($tmpFile);
+
+  if ($resp === false || $errno !== 0 || $http >= 300) {
+    log_debug("SlipOK failed http={$http} errno={$errno} err={$err} resp={$resp}");
+    return [
+      'ok' => false,
+      'text' => 'ตรวจสอบสลิปไม่สำเร็จ กรุณาลองส่งรูปสลิปใหม่อีกครั้งค่ะ',
+    ];
+  }
+
+  $j = json_decode((string)$resp, true);
+  if (!is_array($j)) {
+    log_debug("SlipOK invalid json resp={$resp}");
+    return [
+      'ok' => false,
+      'text' => 'ตรวจสอบสลิปไม่สำเร็จ (รูปแบบข้อมูลผิดพลาด) กรุณาส่งใหม่ค่ะ',
+    ];
+  }
+
+  if (($j['success'] ?? false) !== true) {
+    $msg = (string)($j['message'] ?? 'ตรวจสอบสลิปไม่สำเร็จ');
+    return ['ok' => false, 'text' => 'ตรวจสอบสลิปไม่สำเร็จ: ' . $msg];
+  }
+
+  $data = $j['data'] ?? null;
+  if (!is_array($data)) {
+    return ['ok' => false, 'text' => 'ตรวจสอบสลิปไม่สำเร็จ (ไม่พบข้อมูลสลิป)'];
+  }
+
+  if (($data['success'] ?? false) !== true) {
+    $msg = (string)($data['message'] ?? 'สลิปไม่ถูกต้อง');
+    return ['ok' => false, 'text' => '❌ ' . $msg];
+  }
+
+  $amt = $data['amount'] ?? null;
+  $sender = $data['sender'] ?? [];
+  $receiver = $data['receiver'] ?? [];
+
+  $senderName = (string)(($sender['displayName'] ?? ($sender['name'] ?? '-')) ?? '-');
+  $recvName   = (string)(($receiver['displayName'] ?? ($receiver['name'] ?? '-')) ?? '-');
+
+  $date = (string)($data['transDate'] ?? '');
+  $time = (string)($data['transTime'] ?? '');
+  $ref  = (string)($data['transRef'] ?? '');
+
+  $out = "✅ สลิปถูกต้อง\n";
+  if ($amt !== null && $amt !== '') $out .= "ยอด: {$amt} บาท\n";
+  if ($senderName !== '') $out .= "ผู้โอน: {$senderName}\n";
+  if ($date !== '' || $time !== '') $out .= "วันเวลา: {$date} {$time}\n";
+  if ($recvName !== '') $out .= "ผู้รับ: {$recvName}\n";
+  if ($ref !== '') $out .= "อ้างอิง: {$ref}\n";
+
+  // เช็คยอด (ถ้ามี)
+  if ($expectedAmount !== null && $amt !== null && is_numeric($amt)) {
+    $diff = abs(((float)$amt) - $expectedAmount);
+    if ($diff > 0.01) {
+      $out .= "⚠️ ยอดในสลิปไม่ตรง (คาดว่า {$expectedAmount} บาท)\n";
+    }
+  }
+
+  // เช็คผู้รับ (ชื่อ/เลขท้าย)
+  if (!slipok_receiver_matches_store($data)) {
+    $out .= "⚠️ ชื่อ/บัญชีผู้รับไม่ตรงกับบัญชีร้าน กรุณาตรวจสอบก่อนนะคะ\n";
+  }
+
+  return ['ok' => true, 'text' => trim($out)];
+}
+
+function slipok_verify_line_image(string $messageId, ?float $expectedAmount = null): array {
+  $bytes = line_get_message_content($messageId);
+  if ($bytes === null) {
+    return ['ok' => false, 'text' => 'ไม่สามารถอ่านรูปได้ กรุณาส่งรูปสลิปใหม่อีกครั้งค่ะ'];
+  }
+  return slipok_check_slip_bytes($bytes, $expectedAmount);
+}
+
+
 /* =========================
    3) WELCOME ONCE (กันส่งซ้ำ)
    ========================= */
+// ปรับได้ตามต้องการ: ส่งข้อความต้อนรับซ้ำได้เมื่อห่างจากครั้งล่าสุดกี่วินาที
+// - ตั้งเป็น 0   = ส่งครั้งเดียว "ตลอดไป" (ถ้าเคยส่งแล้ว จะไม่ส่งอีก)
+// - ตั้งเป็น 10800 = ส่งได้ไม่เกินทุก 3 ชั่วโมง (ตามที่ขอ 2–3 ชม/ครั้ง)
+const WELCOME_COOLDOWN_SECONDS = 10800;
+
 function welcome_store_path(): string {
   $dir = __DIR__ . '/data';
   if (!is_dir($dir)) @mkdir($dir, 0777, true);
@@ -218,23 +369,95 @@ function welcome_store_path(): string {
 function welcome_has_sent(string $userId): bool {
   $path = welcome_store_path();
   if (!is_file($path)) return false;
+
   $raw = @file_get_contents($path);
   if (!$raw) return false;
+
   $data = json_decode($raw, true);
   if (!is_array($data)) return false;
-  return isset($data[$userId]);
+
+  if (!isset($data[$userId])) return false;
+
+  $ts = (int)$data[$userId];
+
+  // 0 = ส่งครั้งเดียวตลอดไป
+  if (WELCOME_COOLDOWN_SECONDS <= 0) return true;
+
+  // ส่งได้ใหม่เมื่อเกินช่วง cooldown
+  return (time() - $ts) < WELCOME_COOLDOWN_SECONDS;
 }
 
 function welcome_mark_sent(string $userId): void {
   $path = welcome_store_path();
   $data = [];
+
   if (is_file($path)) {
     $raw = @file_get_contents($path);
     $j = json_decode((string)$raw, true);
     if (is_array($j)) $data = $j;
   }
+
   $data[$userId] = time();
-  @file_put_contents($path, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+
+  // เขียนแบบ lock เพื่อกันชนกันหลาย request
+  @file_put_contents(
+    $path,
+    json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+    LOCK_EX
+  );
+}
+
+// Flex Message: ข้อความต้อนรับ + ปุ่ม "เมนู"
+function welcome_flex_message(): array {
+  return [
+    'type' => 'flex',
+    'altText' => 'สวัสดีค่ะ 😊 กดเมนูเพื่อสมัครแอพ',
+    'contents' => [
+      'type' => 'bubble',
+      'body' => [
+        'type' => 'box',
+        'layout' => 'vertical',
+        'spacing' => 'sm',
+        'contents' => [
+          [
+            'type' => 'text',
+            'text' => 'สวัสดีค่ะ 😊',
+            'weight' => 'bold',
+            'size' => 'lg',
+            'wrap' => true
+          ],
+          [
+            'type' => 'text',
+            'text' => 'หากต้องการสมัครแอพ กดที่คำว่า “เมนู” ได้เลยค่ะ',
+            'wrap' => true
+          ],
+          [
+            'type' => 'text',
+            'text' => 'ถ้ากดแล้วไม่ขึ้น ให้กดอีกรอบนะคะ',
+            'size' => 'sm',
+            'color' => '#888888',
+            'wrap' => true
+          ],
+        ],
+      ],
+      'footer' => [
+        'type' => 'box',
+        'layout' => 'vertical',
+        'spacing' => 'sm',
+        'contents' => [
+          [
+            'type' => 'button',
+            'style' => 'primary',
+            'action' => [
+              'type' => 'message',
+              'label' => 'เมนู',
+              'text' => 'เมนู'
+            ]
+          ],
+        ],
+      ],
+    ],
+  ];
 }
 
 /* =========================
@@ -876,7 +1099,7 @@ foreach ($events as $event) {
     if (!welcome_has_sent($userId)) {
       welcome_mark_sent($userId);
       line_reply($event['replyToken'], [
-        ['type' => 'text', 'text' => 'สวัสดีค่ะ 😊 พิมพ์ "เมนู" เพื่อดูรายการสินค้าได้เลยค่ะ'],
+        welcome_flex_message(),
       ]);
     }
     continue;
@@ -894,73 +1117,11 @@ foreach ($events as $event) {
       // รูปทั่วไปไม่ตอบ / ตอบเฉพาะรูปที่มี QR
       if ($bytes !== null && $replyToken !== '' && image_has_qr($bytes)) {
         line_reply($replyToken, [
-          [
-            'type' => 'flex',
-            'altText' => 'ใบยืนยันคำสั่งซื้อ',
-            'contents' => [
-              'type' => 'bubble',
-              'size' => 'mega',
-              'body' => [
-                'type' => 'box',
-                'layout' => 'vertical',
-                'spacing' => 'md',
-                'contents' => [
-                  [
-                    'type' => 'text',
-                    'text' => '✅ รับหลักฐานการชำระเงินแล้ว',
-                    'weight' => 'bold',
-                    'size' => 'lg',
-                    'align' => 'center',
-                  ],
-                  [
-                    'type' => 'text',
-                    'text' => 'OFFICIAL NOTICE',
-                    'size' => 'xs',
-                    'align' => 'center',
-                    'color' => '#888888',
-                  ],
-                  [
-                    'type' => 'separator',
-                    'margin' => 'md',
-                  ],
-                  [
-                    'type' => 'box',
-                    'layout' => 'vertical',
-                    'margin' => 'md',
-                    'spacing' => 'sm',
-                    'contents' => [
-                      [
-                        'type' => 'text',
-                        'text' => 'สถานะ: รับออเดอร์เรียบร้อย',
-                        'weight' => 'bold',
-                        'size' => 'sm',
-                        'wrap' => true,
-                      ],
-                      [
-                        'type' => 'text',
-                        'text' => 'ระบบตรวจพบ QR ในรูปของคุณแล้ว และส่งรายการไปยังแอดมินเรียบร้อยค่ะ',
-                        'size' => 'sm',
-                        'wrap' => true,
-                      ],
-                      [
-                        'type' => 'text',
-                        'text' => 'เวลาทำการ: 10.00 – 00.00 น.',
-                        'size' => 'sm',
-                        'wrap' => true,
-                      ],
-                      [
-                        'type' => 'text',
-                        'text' => 'นอกเวลาทำการ อาจมีแอดมินเข้ามาเช็คเป็นช่วง ๆ นะคะ',
-                        'size' => 'xs',
-                        'wrap' => true,
-                        'color' => '#888888',
-                      ],
-                    ],
-                  ],
-                ],
-              ],
-            ],
-          ],
+          ['type' => 'text', 'text' => '✅ สลิปถูกต้อง
+ระบบรับออเดอร์เรียบร้อยค่ะ
+เราส่งรายการสินค้าที่ท่านสั่งไปยังแอดมินเรียบร้อยเเล้ว
+โปรดรอการตอบกลับเวลาทำการ 10.00-00.00 น.
+หลังเวลาทำการจะมีแอดเข้ามาเช็คบ้างช่วงให้ค่ะ'],
         ]);
       }
       continue;
@@ -982,7 +1143,7 @@ foreach ($events as $event) {
   if ($userId !== '' && !welcome_has_sent($userId)) {
     welcome_mark_sent($userId);
     line_reply($replyToken, [
-      ['type' => 'text', 'text' => 'สวัสดีค่ะ 😊 พิมพ์ "เมนู" เพื่อดูรายการสินค้าได้เลยค่ะ'],
+      welcome_flex_message(),
     ]);
     continue;
   }
