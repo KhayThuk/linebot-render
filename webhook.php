@@ -1117,11 +1117,73 @@ foreach ($events as $event) {
       // รูปทั่วไปไม่ตอบ / ตอบเฉพาะรูปที่มี QR
       if ($bytes !== null && $replyToken !== '' && image_has_qr($bytes)) {
         line_reply($replyToken, [
-          ['type' => 'text', 'text' => '✅ สลิปถูกต้อง
-ระบบรับออเดอร์เรียบร้อยค่ะ
-เราส่งรายการสินค้าที่ท่านสั่งไปยังแอดมินเรียบร้อยเเล้ว
-โปรดรอการตอบกลับเวลาทำการ 10.00-00.00 น.
-หลังเวลาทำการจะมีแอดเข้ามาเช็คบ้างช่วงให้ค่ะ'],
+          [
+            'type' => 'flex',
+            'altText' => 'ใบยืนยันคำสั่งซื้อ',
+            'contents' => [
+              'type' => 'bubble',
+              'size' => 'mega',
+              'body' => [
+                'type' => 'box',
+                'layout' => 'vertical',
+                'spacing' => 'md',
+                'contents' => [
+                  [
+                    'type' => 'text',
+                    'text' => '✅ รับหลักฐานการชำระเงินแล้ว',
+                    'weight' => 'bold',
+                    'size' => 'lg',
+                    'align' => 'center',
+                  ],
+                  [
+                    'type' => 'text',
+                    'text' => 'OFFICIAL NOTICE',
+                    'size' => 'xs',
+                    'align' => 'center',
+                    'color' => '#888888',
+                  ],
+                  [
+                    'type' => 'separator',
+                    'margin' => 'md',
+                  ],
+                  [
+                    'type' => 'box',
+                    'layout' => 'vertical',
+                    'margin' => 'md',
+                    'spacing' => 'sm',
+                    'contents' => [
+                      [
+                        'type' => 'text',
+                        'text' => 'สถานะ: รับออเดอร์เรียบร้อย',
+                        'weight' => 'bold',
+                        'size' => 'sm',
+                        'wrap' => true,
+                      ],
+                      [
+                        'type' => 'text',
+                        'text' => 'ระบบตรวจพบ QR ในรูปของคุณแล้ว และส่งรายการไปยังแอดมินเรียบร้อยค่ะ',
+                        'size' => 'sm',
+                        'wrap' => true,
+                      ],
+                      [
+                        'type' => 'text',
+                        'text' => 'เวลาทำการ: 10.00 – 00.00 น.',
+                        'size' => 'sm',
+                        'wrap' => true,
+                      ],
+                      [
+                        'type' => 'text',
+                        'text' => 'นอกเวลาทำการ อาจมีแอดมินเข้ามาเช็คเป็นช่วง ๆ นะคะ',
+                        'size' => 'xs',
+                        'wrap' => true,
+                        'color' => '#888888',
+                      ],
+                    ],
+                  ],
+                ],
+              ],
+            ],
+          ],
         ]);
       }
       continue;
