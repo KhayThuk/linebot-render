@@ -794,6 +794,145 @@ function flex_main_menu(): array {
   ];
 }
 
+
+// ==========================
+// FLEX: สินค้าเพิ่มเติม (สินค้าอื่น)
+// ==========================
+function flex_other_products(): array {
+  $bubbles = [];
+
+  // 1) VIU
+  $bubbles[] = [
+    'type' => 'bubble',
+    'size' => 'mega',
+    'body' => [
+      'type' => 'box',
+      'layout' => 'vertical',
+      'spacing' => 'md',
+      'contents' => [
+        ['type' => 'text', 'text' => 'VIU', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
+        ['type' => 'text', 'text' => 'ราคา VIU', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
+        ['type' => 'separator', 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'หัวข้อที่ 1: หาร 4 มีชน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+        [
+          'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [
+            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30วัน 39', 'text' => 'VIU หาร4 30วัน 39']],
+            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '60วัน 59', 'text' => 'VIU หาร4 60วัน 59']],
+            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '90วัน 69', 'text' => 'VIU หาร4 90วัน 69']],
+          ]
+        ],
+        ['type' => 'text', 'text' => 'หัวข้อที่ 2: แอคส่วนตัว', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+        [
+          'type' => 'button',
+          'style' => 'secondary',
+          'height' => 'sm',
+          'action' => ['type' => 'message', 'label' => '30วัน 79', 'text' => 'VIU ส่วนตัว 30วัน 79'],
+        ],
+      ]
+    ]
+  ];
+
+  // 2) Prime Video
+  $bubbles[] = [
+    'type' => 'bubble',
+    'size' => 'mega',
+    'body' => [
+      'type' => 'box',
+      'layout' => 'vertical',
+      'spacing' => 'md',
+      'contents' => [
+        ['type' => 'text', 'text' => 'Prime Video', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'wrap' => true],
+        ['type' => 'text', 'text' => 'ราคา Prime', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
+        ['type' => 'separator', 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'หัวข้อที่ 1: 7 วัน แบบมีชน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+        [
+          'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [
+            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '7วัน 29 (หาร6)', 'text' => 'PRIME 7วัน 29 หาร6']],
+            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '7วัน 49 (หาร4)', 'text' => 'PRIME 7วัน 49 หาร4']],
+          ]
+        ],
+        ['type' => 'text', 'text' => 'หัวข้อที่ 2: 30 วัน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+        [
+          'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [
+            ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30วัน 79 (ชน)', 'text' => 'PRIME 30วัน 79 ชน']],
+            ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30วัน 99 (ไม่ชน)', 'text' => 'PRIME 30วัน 99 ไม่ชน']],
+          ]
+        ],
+      ]
+    ]
+  ];
+
+  // 3) YOUKU
+  $bubbles[] = [
+    'type' => 'bubble',
+    'size' => 'mega',
+    'body' => [
+      'type' => 'box',
+      'layout' => 'vertical',
+      'spacing' => 'md',
+      'contents' => [
+        ['type' => 'text', 'text' => 'YOUKU', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
+        ['type' => 'text', 'text' => 'ราคา YOUKU', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
+        ['type' => 'separator', 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'หัวข้อที่ 1: เลือกรายการ', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+        [
+          'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [
+            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30วัน 49 (ชน)', 'text' => 'YOUKU 30วัน 49 ชน']],
+            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30วัน 59 (ชนน้อย)', 'text' => 'YOUKU 30วัน 59 ชนน้อย']],
+            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30วัน 69 (ไม่ชน)', 'text' => 'YOUKU 30วัน 69 ไม่ชน']],
+          ]
+        ],
+      ]
+    ]
+  ];
+
+  // 4) YouTube
+  $bubbles[] = [
+    'type' => 'bubble',
+    'size' => 'mega',
+    'body' => [
+      'type' => 'box',
+      'layout' => 'vertical',
+      'spacing' => 'md',
+      'contents' => [
+        ['type' => 'text', 'text' => 'YOUTUBE', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
+        ['type' => 'text', 'text' => 'แบบต่อเมลได้ ใช้เมลลูกค้าเท่านั้น', 'size' => 'xs', 'color' => '#888888', 'wrap' => true, 'align' => 'center'],
+        ['type' => 'separator', 'margin' => 'md'],
+
+        ['type' => 'text', 'text' => 'หัวข้อที่ 1: แบบบุคคล (เมลติด 12 เดือนสมัครได้)', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+        [
+          'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [
+            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '1ด. 139', 'text' => 'YOUTUBE บุคคล 1เดือน 139']],
+            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '2ด. 229', 'text' => 'YOUTUBE บุคคล 2เดือน 229']],
+            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '3ด. 309', 'text' => 'YOUTUBE บุคคล 3เดือน 309']],
+            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => 'รายปี 1400', 'text' => 'YOUTUBE บุคคล รายปี 1400']],
+          ]
+        ],
+
+        ['type' => 'text', 'text' => 'หัวข้อที่ 2: แบบแฟมิลี่', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+        [
+          'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [
+            ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '1ด. 129', 'text' => 'YOUTUBE แฟมิลี่ 1เดือน 129']],
+            ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '2ด. 219', 'text' => 'YOUTUBE แฟมิลี่ 2เดือน 219']],
+            ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '3ด. 299', 'text' => 'YOUTUBE แฟมิลี่ 3เดือน 299']],
+            ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => 'รายปี 1390', 'text' => 'YOUTUBE แฟมิลี่ รายปี 1390']],
+          ]
+        ],
+      ]
+    ]
+  ];
+
+  return [
+    'type' => 'flex',
+    'altText' => 'สินค้าเพิ่มเติม',
+    'contents' => [
+      'type' => 'carousel',
+      'contents' => $bubbles
+    ]
+  ];
+}
+
+
 function flex_product(string $productKey): ?array {
   $cats = catalog();
   if (!isset($cats[$productKey])) return null;
@@ -1054,6 +1193,234 @@ function flex_invoice_truewallet(string $productLine, int $price): array {
   ];
 }
 
+
+/* =========================
+   6.x) SLIP OCR (Google Cloud Vision) + FLEX RECEIPT
+   - ตั้งค่า ENV บน Render: GCP_VISION_SA_B64 (base64 ของ service-account json)
+   ========================= */
+
+function flex_payment_received(?string $sender, ?string $date, ?string $amount): array {
+  $sender = ($sender && trim($sender) !== '') ? $sender : '-';
+  $date   = ($date && trim($date) !== '') ? $date : '-';
+  $amount = ($amount && trim($amount) !== '') ? $amount : '-';
+
+  return [
+    'type' => 'flex',
+    'altText' => 'รับหลักฐานการชำระเงินแล้ว',
+    'contents' => [
+      'type' => 'bubble',
+      'size' => 'mega',
+      'body' => [
+        'type' => 'box',
+        'layout' => 'vertical',
+        'spacing' => 'md',
+        'contents' => [
+          [
+            'type' => 'text',
+            'text' => '✅ รับหลักฐานการชำระเงินแล้ว',
+            'weight' => 'bold',
+            'size' => 'lg',
+            'align' => 'center',
+            'wrap' => true,
+          ],
+          [
+            'type' => 'separator',
+            'margin' => 'md',
+          ],
+          [
+            'type' => 'box',
+            'layout' => 'vertical',
+            'spacing' => 'sm',
+            'margin' => 'md',
+            'contents' => [
+              [
+                'type' => 'box',
+                'layout' => 'baseline',
+                'contents' => [
+                  ['type' => 'text', 'text' => 'ชื่อผู้โอน:', 'flex' => 4, 'size' => 'sm', 'color' => '#666666'],
+                  ['type' => 'text', 'text' => $sender,     'flex' => 8, 'size' => 'sm', 'wrap' => true],
+                ],
+              ],
+              [
+                'type' => 'box',
+                'layout' => 'baseline',
+                'contents' => [
+                  ['type' => 'text', 'text' => 'วันที่โอน:', 'flex' => 4, 'size' => 'sm', 'color' => '#666666'],
+                  ['type' => 'text', 'text' => $date,       'flex' => 8, 'size' => 'sm', 'wrap' => true],
+                ],
+              ],
+              [
+                'type' => 'box',
+                'layout' => 'baseline',
+                'contents' => [
+                  ['type' => 'text', 'text' => 'จำนวนเงิน:', 'flex' => 4, 'size' => 'sm', 'color' => '#666666'],
+                  ['type' => 'text', 'text' => $amount,      'flex' => 8, 'size' => 'sm', 'wrap' => true],
+                ],
+              ],
+            ],
+          ],
+          [
+            'type' => 'text',
+            'text' => "เวลาทำการ 10.00-00.00น\nโปรดรอส่งตามคิว",
+            'size' => 'xs',
+            'color' => '#888888',
+            'wrap' => true,
+            'margin' => 'md',
+            'align' => 'center',
+          ],
+        ],
+      ],
+    ],
+  ];
+}
+
+function base64url(string $data): string {
+  return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+}
+
+function gcp_get_access_token(array $saJson): ?string {
+  $now = time();
+  $header = ['alg' => 'RS256', 'typ' => 'JWT'];
+  $claim  = [
+    'iss' => $saJson['client_email'] ?? '',
+    'scope' => 'https://www.googleapis.com/auth/cloud-platform',
+    'aud' => 'https://oauth2.googleapis.com/token',
+    'iat' => $now,
+    'exp' => $now + 3600,
+  ];
+
+  if (($claim['iss'] ?? '') === '' || ($saJson['private_key'] ?? '') === '') return null;
+
+  $jwt = base64url(json_encode($header)) . '.' . base64url(json_encode($claim));
+
+  $pkey = openssl_pkey_get_private($saJson['private_key']);
+  if (!$pkey) return null;
+
+  $sig = '';
+  openssl_sign($jwt, $sig, $pkey, OPENSSL_ALGO_SHA256);
+  $jwt .= '.' . base64url($sig);
+
+  $post = http_build_query([
+    'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+    'assertion' => $jwt,
+  ]);
+
+  $ch = curl_init('https://oauth2.googleapis.com/token');
+  curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POST => true,
+    CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'],
+    CURLOPT_POSTFIELDS => $post,
+    CURLOPT_TIMEOUT => 20,
+  ]);
+  $res = curl_exec($ch);
+  curl_close($ch);
+
+  $json = json_decode($res ?: '', true);
+  return $json['access_token'] ?? null;
+}
+
+function gcp_vision_ocr_text(string $imageBytes): ?string {
+  $saB64 = getenv('GCP_VISION_SA_B64') ?: '';
+  if ($saB64 === '') return null;
+
+  $saJson = json_decode(base64_decode($saB64), true);
+  if (!is_array($saJson)) return null;
+
+  $token = gcp_get_access_token($saJson);
+  if (!$token) return null;
+
+  $payload = [
+    'requests' => [[
+      'image' => ['content' => base64_encode($imageBytes)],
+      'features' => [['type' => 'TEXT_DETECTION']],
+    ]],
+  ];
+
+  $ch = curl_init('https://vision.googleapis.com/v1/images:annotate');
+  curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POST => true,
+    CURLOPT_HTTPHEADER => [
+      'Authorization: Bearer ' . $token,
+      'Content-Type: application/json',
+    ],
+    CURLOPT_POSTFIELDS => json_encode($payload),
+    CURLOPT_TIMEOUT => 30,
+  ]);
+  $res = curl_exec($ch);
+  curl_close($ch);
+
+  $json = json_decode($res ?: '', true);
+  $text = $json['responses'][0]['fullTextAnnotation']['text'] ?? '';
+  $text = is_string($text) ? trim($text) : '';
+  return $text !== '' ? $text : null;
+}
+
+function normalize_date_dd_mm_yyyy(?string $dateStr): ?string {
+  if (!$dateStr) return null;
+  $dateStr = trim($dateStr);
+  $dateStr = str_replace('/', '-', $dateStr);
+
+  if (preg_match('/^(\d{1,2})-(\d{1,2})-(\d{2})$/', $dateStr, $m)) {
+    return sprintf('%02d-%02d-20%s', (int)$m[1], (int)$m[2], $m[3]);
+  }
+  if (preg_match('/^(\d{1,2})-(\d{1,2})-(\d{4})$/', $dateStr, $m)) {
+    return sprintf('%02d-%02d-%04d', (int)$m[1], (int)$m[2], (int)$m[3]);
+  }
+  return $dateStr;
+}
+
+function normalize_amount_xx_xxx_xx(?string $amountStr): ?string {
+  if (!$amountStr) return null;
+  $amountStr = str_replace([',', ' '], '', trim($amountStr));
+  if ($amountStr === '' || !is_numeric($amountStr)) return null;
+  return number_format((float)$amountStr, 2, '.', ',');
+}
+
+function parse_slip_fields(string $ocrText): array {
+  $t = str_replace("\r", "", $ocrText);
+  $lines = array_values(array_filter(array_map('trim', explode("\n", $t))));
+
+  // จำนวนเงิน: จับตัวเลขทศนิยม 2 ตำแหน่งก่อน
+  $amount = null;
+  if (preg_match('/(\d{1,3}(?:,\d{3})*(?:\.\d{2}))/u', $t, $m)) {
+    $amount = $m[1];
+  } elseif (preg_match('/(\d+(?:\.\d{2}))/u', $t, $m)) {
+    $amount = $m[1];
+  }
+
+  // วันที่: dd/mm/yyyy หรือ dd-mm-yyyy
+  $date = null;
+  if (preg_match('/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/u', $t, $m)) {
+    $date = $m[1];
+  }
+
+  // ชื่อผู้โอน: หา keyword แล้วหยิบบรรทัดถัดไป (ปรับเพิ่มได้ภายหลังตามธนาคาร)
+  $sender = null;
+  $keys = ['ผู้โอน', 'จาก', 'โอนจาก', 'sender', 'from'];
+  foreach ($lines as $i => $line) {
+    $lower = mb_strtolower($line);
+    foreach ($keys as $k) {
+      if (mb_strpos($lower, mb_strtolower($k)) !== false) {
+        $candidate = $lines[$i + 1] ?? null;
+        if (is_string($candidate) && mb_strlen(trim($candidate)) >= 2) {
+          $sender = trim($candidate);
+          break 2;
+        }
+      }
+    }
+  }
+
+  return [
+    'sender' => $sender ?: null,
+    'date'   => normalize_date_dd_mm_yyyy($date),
+    'amount' => normalize_amount_xx_xxx_xx($amount),
+    'raw'    => $t,
+  ];
+}
+
+
 /* =========================
    7) WEBHOOK ENTRY
    ========================= */
@@ -1116,74 +1483,16 @@ foreach ($events as $event) {
 
       // รูปทั่วไปไม่ตอบ / ตอบเฉพาะรูปที่มี QR
       if ($bytes !== null && $replyToken !== '' && image_has_qr($bytes)) {
+        // OCR สลิป (Google Cloud Vision) แล้วดึง ชื่อผู้โอน / วันที่ / จำนวนเงิน
+        $ocrText = gcp_vision_ocr_text($bytes);
+        $info = ['sender' => null, 'date' => null, 'amount' => null];
+
+        if ($ocrText) {
+          $info = parse_slip_fields($ocrText);
+        }
+
         line_reply($replyToken, [
-          [
-            'type' => 'flex',
-            'altText' => 'ใบยืนยันคำสั่งซื้อ',
-            'contents' => [
-              'type' => 'bubble',
-              'size' => 'mega',
-              'body' => [
-                'type' => 'box',
-                'layout' => 'vertical',
-                'spacing' => 'md',
-                'contents' => [
-                  [
-                    'type' => 'text',
-                    'text' => '✅ รับหลักฐานการชำระเงินแล้ว',
-                    'weight' => 'bold',
-                    'size' => 'lg',
-                    'align' => 'center',
-                  ],
-                  [
-                    'type' => 'text',
-                    'text' => 'OFFICIAL NOTICE',
-                    'size' => 'xs',
-                    'align' => 'center',
-                    'color' => '#888888',
-                  ],
-                  [
-                    'type' => 'separator',
-                    'margin' => 'md',
-                  ],
-                  [
-                    'type' => 'box',
-                    'layout' => 'vertical',
-                    'margin' => 'md',
-                    'spacing' => 'sm',
-                    'contents' => [
-                      [
-                        'type' => 'text',
-                        'text' => 'สถานะ: รับออเดอร์เรียบร้อย',
-                        'weight' => 'bold',
-                        'size' => 'sm',
-                        'wrap' => true,
-                      ],
-                      [
-                        'type' => 'text',
-                        'text' => 'ระบบตรวจเช็คและส่งรายการไปยังแอดมินเรียบร้อยค่ะ',
-                        'size' => 'sm',
-                        'wrap' => true,
-                      ],
-                      [
-                        'type' => 'text',
-                        'text' => 'เวลาทำการ: 10.00 – 00.00 น.',
-                        'size' => 'sm',
-                        'wrap' => true,
-                      ],
-                      [
-                        'type' => 'text',
-                        'text' => 'นอกเวลาทำการ อาจมีแอดมินเข้ามาเช็คเป็นช่วง ๆ นะคะ',
-                        'size' => 'xs',
-                        'wrap' => true,
-                        'color' => '#888888',
-                      ],
-                    ],
-                  ],
-                ],
-              ],
-            ],
-          ],
+          flex_payment_received($info['sender'] ?? null, $info['date'] ?? null, $info['amount'] ?? null),
         ]);
       }
       continue;
@@ -1265,7 +1574,7 @@ foreach ($events as $event) {
   // C) สินค้าอื่น
   if ($textIn === 'สินค้าอื่น' || $textIn === 'อื่นๆ' || $textUpper === 'OTHER') {
     line_reply($replyToken, [
-      ['type' => 'text', 'text' => "หากต้องการสินค้าอื่น ๆ พิมพ์แจ้งแอดมินได้เลยนะคะ 🙏"],
+      flex_other_products(),
     ]);
     continue;
   }
@@ -1320,4 +1629,3 @@ foreach ($events as $event) {
 }
 
 echo 'OK';
-
