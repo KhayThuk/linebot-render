@@ -15,13 +15,8 @@ date_default_timezone_set('Asia/Bangkok');
 /* =========================
    1) CONFIG (ต้องใส่ให้ถูก)
    ========================= */
-define('CHANNEL_SECRET', getenv('CHANNEL_SECRET') ?: '');
-define('CHANNEL_ACCESS_TOKEN', getenv('CHANNEL_ACCESS_TOKEN') ?: '');
-
-if (CHANNEL_SECRET === '' || CHANNEL_ACCESS_TOKEN === '') {
-  // ถ้ายังไม่ตั้งค่า ENV บน Render หรือเครื่อง local ให้ตั้ง CHANNEL_SECRET และ CHANNEL_ACCESS_TOKEN ก่อน
-  log_debug('Missing CHANNEL_SECRET or CHANNEL_ACCESS_TOKEN env');
-}
+const CHANNEL_SECRET = 'e199ef9743b63f115ec71b13cac7d26d';
+const CHANNEL_ACCESS_TOKEN = 'e5OY4stR82I+KRN4o3UbQVPrrCX4sEKoGAo1eLGQvGzaX4ddDlmNr6b/ip7FbjwE9wJn/EC69WqYiqhSKghNxNY8GMSdE0byZBf3ITivOIpf8oOg8s7PK4iiJMkAqt9fNMlvrVeMJygnRJ4GJgRlOQdB04t89/1O/w1cDnyilFU=';
 
 // พร้อมเพย์ (เบอร์) สำหรับสร้าง QR
 const PROMPTPAY_PHONE = '0828129100';
@@ -1301,423 +1296,6 @@ function flex_invoice_truewallet(string $productLine, int $price): array {
 
 
 /* =========================
-   6.x) SLIP OCR (Google Cloud Vision) + FLEX RECEIPT
-   - ตั้งค่า ENV บน Render: GCP_VISION_SA_B64 (base64 ของ service-account json)
-   ========================= */
-
-function flex_payment_received(?string $sender, ?string $date, ?string $amount): array {
-  $sender = ($sender && trim($sender) !== '') ? $sender : '-';
-  $date   = ($date && trim($date) !== '') ? $date : '-';
-  $amount = ($amount && trim($amount) !== '') ? $amount : '-';
-
-  return [
-    'type' => 'flex',
-    'altText' => 'รับหลักฐานการชำระเงินแล้ว',
-    'contents' => [
-      'type' => 'bubble',
-      'size' => 'mega',
-      'body' => [
-        'type' => 'box',
-        'layout' => 'vertical',
-        'spacing' => 'md',
-        'contents' => [
-          [
-            'type' => 'text',
-            'text' => '✅ รับหลักฐานการชำระเงินแล้ว',
-            'weight' => 'bold',
-            'size' => 'lg',
-            'align' => 'center',
-            'wrap' => true,
-          ],
-          [
-            'type' => 'separator',
-            'margin' => 'md',
-          ],
-          [
-            'type' => 'box',
-            'layout' => 'vertical',
-            'spacing' => 'sm',
-            'margin' => 'md',
-            'contents' => [
-              [
-                'type' => 'box',
-                'layout' => 'baseline',
-                'contents' => [
-                  ['type' => 'text', 'text' => 'ชื่อผู้โอน:', 'flex' => 4, 'size' => 'sm', 'color' => '#666666'],
-                  ['type' => 'text', 'text' => $sender,     'flex' => 8, 'size' => 'sm', 'wrap' => true],
-                ],
-              ],
-              [
-                'type' => 'box',
-                'layout' => 'baseline',
-                'contents' => [
-                  ['type' => 'text', 'text' => 'วันที่โอน:', 'flex' => 4, 'size' => 'sm', 'color' => '#666666'],
-                  ['type' => 'text', 'text' => $date,       'flex' => 8, 'size' => 'sm', 'wrap' => true],
-                ],
-              ],
-              [
-                'type' => 'box',
-                'layout' => 'baseline',
-                'contents' => [
-                  ['type' => 'text', 'text' => 'จำนวนเงิน:', 'flex' => 4, 'size' => 'sm', 'color' => '#666666'],
-                  ['type' => 'text', 'text' => $amount,      'flex' => 8, 'size' => 'sm', 'wrap' => true],
-                ],
-              ],
-            ],
-          ],
-          [
-            'type' => 'text',
-            'text' => "เวลาทำการ 10.00-00.00น\nโปรดรอส่งตามคิว",
-            'size' => 'xs',
-            'color' => '#888888',
-            'wrap' => true,
-            'margin' => 'md',
-            'align' => 'center',
-          ],
-        ],
-      ],
-    ],
-  ];
-}
-
-function base64url(string $data): string {
-  return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
-}
-
-function gcp_get_access_token(array $saJson): ?string {
-  $now = time();
-  $header = ['alg' => 'RS256', 'typ' => 'JWT'];
-  $claim  = [
-    'iss' => $saJson['client_email'] ?? '',
-    'scope' => 'https://www.googleapis.com/auth/cloud-platform',
-    'aud' => 'https://oauth2.googleapis.com/token',
-    'iat' => $now,
-    'exp' => $now + 3600,
-  ];
-
-  if (($claim['iss'] ?? '') === '' || ($saJson['private_key'] ?? '') === '') return null;
-
-  $jwt = base64url(json_encode($header)) . '.' . base64url(json_encode($claim));
-
-  if (!function_exists('openssl_pkey_get_private') || !function_exists('openssl_sign')) {
-    error_log('[OCR] OpenSSL functions not available in PHP runtime');
-    return null;
-  }
-
-  $pkey = openssl_pkey_get_private($saJson['private_key']);
-  if (!$pkey) return null;
-
-  $sig = '';
-  $ok = openssl_sign($jwt, $sig, $pkey, OPENSSL_ALGO_SHA256);
-  $jwt .= '.' . base64url($sig);
-  if (!$ok) {
-    error_log('[OCR] openssl_sign failed (invalid private_key?)');
-    return null;
-  }
-
-  $post = http_build_query([
-    'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-    'assertion' => $jwt,
-  ]);
-
-  $ch = curl_init('https://oauth2.googleapis.com/token');
-  curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_POST => true,
-    CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'],
-    CURLOPT_POSTFIELDS => $post,
-    CURLOPT_TIMEOUT => 20,
-  ]);
-  $res = curl_exec($ch);
-  if ($res === false) {
-    error_log('[OCR] token request curl error: ' . curl_error($ch));
-  }
-  $http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-  curl_close($ch);
-
-  if ($http < 200 || $http >= 300) {
-    error_log('[OCR] token request HTTP ' . $http . ': ' . substr((string)$res, 0, 300));
-    return null;
-  }
-
-  $json = json_decode($res ?: '', true);
-  if (!is_array($json) || empty($json['access_token'])) {
-    error_log('[OCR] token response missing access_token: ' . substr((string)$res, 0, 300));
-    return null;
-  }
-  return $json['access_token'];
-}
-
-function gcp_vision_ocr_text(string $imageBytes): ?string {
-  // Render ENV อาจถูกใส่มาพร้อมช่องว่าง/ขึ้นบรรทัดใหม่/มีข้อความอื่นปน
-  // ทำให้ทนทานขึ้น: รองรับทั้ง base64 ของ JSON และ JSON ตรงๆ
-  $raw = getenv('GCP_VISION_SA_B64') ?: '';
-  if ($raw === '') return null;
-
-  // ตัดช่องว่าง/ขึ้นบรรทัดใหม่ทั้งหมด
-  // *** สำคัญ: ค่า ENV ต้องเป็น base64 ล้วนๆ (ห้ามมี "PS C:\\..." หรือข้อความอื่นติดมาด้วย) ***
-  $raw = trim($raw);
-  $raw = preg_replace('/\s+/', '', $raw);
-
-  // ถ้าก๊อปจาก PowerShell แล้วมี "PS C:\..." ติดมาด้วย ให้ตัดทิ้งอัตโนมัติ
-  if (preg_match('/PS[A-Z]:\\\\/i', $raw, $m, PREG_OFFSET_CAPTURE)) {
-    $raw = substr($raw, 0, $m[0][1]);
-  }
-
-  $saJson = null;
-  // 1) เผื่อผู้ใช้วาง JSON ตรงๆ
-  if (strlen($raw) > 0 && $raw[0] === '{') {
-    $saJson = json_decode($raw, true);
-  } else {
-    // 2) ปกติคือ base64
-    $decoded = base64_decode($raw, true);
-    if ($decoded !== false) {
-      $saJson = json_decode($decoded, true);
-    }
-  }
-  if (!is_array($saJson)) {
-    error_log('[OCR] Invalid GCP_VISION_SA_B64 (not JSON after decode)');
-    return null;
-  }
-
-  // minimal validation
-  foreach (['client_email','private_key','token_uri'] as $k) {
-    if (empty($saJson[$k])) {
-      error_log('[OCR] Service account JSON missing key: ' . $k);
-      return null;
-    }
-  }
-
-  $token = gcp_get_access_token($saJson);
-  if (!$token) {
-    error_log('[OCR] Failed to obtain GCP access token');
-    return null;
-  }
-
-  $payload = [
-    'requests' => [[
-      'image' => ['content' => base64_encode($imageBytes)],
-      'features' => [['type' => 'TEXT_DETECTION']],
-    ]],
-  ];
-
-  $ch = curl_init('https://vision.googleapis.com/v1/images:annotate');
-  curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_POST => true,
-    CURLOPT_HTTPHEADER => [
-      'Authorization: Bearer ' . $token,
-      'Content-Type: application/json',
-    ],
-    CURLOPT_POSTFIELDS => json_encode($payload),
-    CURLOPT_TIMEOUT => 30,
-  ]);
-  $res = curl_exec($ch);
-  if ($res === false) {
-    error_log('[OCR] vision request curl error: ' . curl_error($ch));
-  }
-  curl_close($ch);
-
-  $json = json_decode($res ?: '', true);
-  if (!is_array($json)) {
-    error_log('[OCR] Vision response not JSON: ' . substr((string)$res, 0, 300));
-    return null;
-  }
-
-  $apiErr = $json['responses'][0]['error']['message'] ?? null;
-  if ($apiErr) {
-    error_log('[OCR] Vision API error: ' . $apiErr);
-    return null;
-  }
-
-  $text = $json['responses'][0]['fullTextAnnotation']['text'] ?? '';
-  $text = is_string($text) ? trim($text) : '';
-  return $text !== '' ? $text : null;
-}
-
-function normalize_date_dd_mm_yyyy(?string $dateStr): ?string {
-  if (!$dateStr) return null;
-  $dateStr = trim($dateStr);
-  $dateStr = str_replace('/', '-', $dateStr);
-
-  // dd-mm-yy
-  if (preg_match('/^(\d{1,2})-(\d{1,2})-(\d{2})$/', $dateStr, $m)) {
-    return sprintf('%02d-%02d-20%s', (int)$m[1], (int)$m[2], $m[3]);
-  }
-  // dd-mm-yyyy
-  if (preg_match('/^(\d{1,2})-(\d{1,2})-(\d{4})$/', $dateStr, $m)) {
-    return sprintf('%02d-%02d-%04d', (int)$m[1], (int)$m[2], (int)$m[3]);
-  }
-  return $dateStr;
-}
-
-function normalize_thai_date_to_dd_mm_yyyy(?string $text): ?string {
-  if (!$text) return null;
-  $t = trim($text);
-
-  // ไทยย่อ: 18 ก.พ. 69 10:06 (ปีเป็น พ.ศ. 2 หลัก)
-  $months = [
-    'ม.ค.' => 1, 'ก.พ.' => 2, 'มี.ค.' => 3, 'เม.ย.' => 4, 'พ.ค.' => 5, 'มิ.ย.' => 6,
-    'ก.ค.' => 7, 'ส.ค.' => 8, 'ก.ย.' => 9, 'ต.ค.' => 10, 'พ.ย.' => 11, 'ธ.ค.' => 12,
-  ];
-
-  if (preg_match('/(\d{1,2})\s*(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*(\d{2,4})/u', $t, $m)) {
-    $day = (int)$m[1];
-    $monKey = $m[2];
-    $yy = (int)$m[3];
-    $month = $months[$monKey] ?? null;
-    if (!$month) return null;
-
-    // ปี: ถ้า 2 หลัก -> 25xx (พ.ศ.)
-    if ($yy < 100) {
-      $be = 2500 + $yy;
-      $year = $be - 543;
-    } else {
-      // ถ้าเป็น พ.ศ. (>=2400) แปลงเป็น ค.ศ.
-      $year = ($yy >= 2400) ? ($yy - 543) : $yy;
-    }
-
-    return sprintf('%02d-%02d-%04d', $day, $month, $year);
-  }
-
-  return null;
-}
-
-
-function normalize_amount_xx_xxx_xx(?string $amountStr): ?string {
-  if (!$amountStr) return null;
-  $amountStr = str_replace([',', ' '], '', trim($amountStr));
-  if ($amountStr === '' || !is_numeric($amountStr)) return null;
-  return number_format((float)$amountStr, 2, '.', ',');
-}
-
-function parse_slip_fields(string $ocrText): array {
-  // Normalize
-  $t = str_replace("\r", "", $ocrText);
-  $t = preg_replace('/[\t ]+/', ' ', $t);
-  $lines = array_values(array_filter(array_map('trim', explode("\n", $t)), fn($v) => $v !== ''));
-
-  // ---------- AMOUNT (รองรับ KBank / SCB / Krungthai / Bangkok Bank) ----------
-  $amount = null;
-
-  // 1) บรรทัดที่มีคำว่า จำนวนเงิน / จำนวน / Amount
-  foreach ($lines as $line) {
-    if (preg_match('/(จำนวนเงิน|จำนวน|amount)/iu', $line)) {
-      if (preg_match('/(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)/u', $line, $m)) {
-        $amount = $m[1];
-        break;
-      }
-    }
-  }
-
-  // 2) รูปแบบ "110.00 บาท" หรือ "39.00 THB"
-  if (!$amount && preg_match('/(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)\s*(บาท|THB)/iu', $t, $m)) {
-    $amount = $m[1];
-  }
-
-  // 3) fallback: เลขที่เหมือนยอดเงิน (เลือกตัวที่ใหญ่สุดที่มี .xx)
-  if (!$amount) {
-    preg_match_all('/\b(\d{1,3}(?:,\d{3})*\.\d{2})\b/u', $t, $ms);
-    if (!empty($ms[1])) {
-      $cand = $ms[1];
-      usort($cand, function($a,$b){
-        $fa = (float)str_replace(',', '', $a);
-        $fb = (float)str_replace(',', '', $b);
-        return $fb <=> $fa;
-      });
-      $amount = $cand[0];
-    }
-  }
-
-  // ---------- DATE ----------
-  $date = null;
-
-  // 1) ไทยย่อ เช่น 18 ก.พ. 69 หรือ 18 ก.พ. 2569
-  $date = normalize_thai_date_to_dd_mm_yyyy($t);
-
-  // 2) บางธนาคารมีรูปแบบ "17 ก.พ. 69, 16:06" (มี comma)
-  if (!$date && preg_match('/(\d{1,2}\s*(?:ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*\d{2,4})/u', $t, $m)) {
-    $date = normalize_thai_date_to_dd_mm_yyyy($m[1]);
-  }
-
-  // 3) รูปแบบ dd/mm/yyyy หรือ dd-mm-yyyy
-  if (!$date && preg_match('/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/u', $t, $m)) {
-    $date = normalize_date_dd_mm_yyyy($m[1]);
-  }
-
-  // ---------- SENDER ----------
-  $sender = null;
-
-  // 0) ถ้าขึ้นต้นด้วย "จาก" (SCB / Krungthai / Bangkok Bank)
-  for ($i = 0; $i < count($lines); $i++) {
-    $ln = $lines[$i];
-
-    // กรณี "จาก นาย ..." อยู่บรรทัดเดียว
-    if (preg_match('/^จาก\s+(.+)/u', $ln, $m)) {
-      $cand = trim($m[1]);
-      if ($cand !== '' && !preg_match('/\d/u', $cand) && stripos($cand, 'xxx') === false) {
-        $sender = $cand;
-        break;
-      }
-      // ถ้า "จาก" เดี่ยวๆ ให้ดูบรรทัดถัดไป
-      if ($cand === '' && isset($lines[$i+1])) {
-        $cand2 = trim($lines[$i+1]);
-        if ($cand2 !== '' && !preg_match('/\d/u', $cand2) && stripos($cand2, 'xxx') === false) {
-          $sender = $cand2;
-          break;
-        }
-      }
-    }
-
-    // บาง OCR แยกเป็น "จาก" บรรทัดเดียว
-    if ($ln === 'จาก' && isset($lines[$i+1])) {
-      $cand = trim($lines[$i+1]);
-      if ($cand !== '' && !preg_match('/\d/u', $cand) && stripos($cand, 'xxx') === false) {
-        $sender = $cand;
-        break;
-      }
-    }
-  }
-
-  // 1) ถ้ายังไม่เจอ: เลือกบรรทัดชื่อคนแบบไทย (นาย/นางสาว/นาง) ที่ไม่มีตัวเลข/บาท/ธนาคาร/xxx
-  if (!$sender) {
-    $stopWords = ['ธ.', 'ธนาคาร', 'บาท', 'THB', 'รายการ', 'ค่าธรรมเนียม', 'สแกน', 'ตรวจสอบ', 'QR', 'K+', 'K PLUS', 'Meta', 'Ads', 'PromptPay', 'โอนเงินสำเร็จ', 'ชำระเงินสำเร็จ', 'รายการสำเร็จ', 'ไปยัง', 'พร้อมเพย์', 'รหัสอ้างอิง', 'เลขที่', 'หมายเลข'];
-    foreach ($lines as $line) {
-      $lineTrim = trim($line);
-      if ($lineTrim === '') continue;
-
-      if (preg_match('/\d/u', $lineTrim)) continue;
-      if (stripos($lineTrim, 'xxx') !== false) continue;
-      if (mb_strlen($lineTrim) < 5) continue;
-
-      $isName = preg_match('/^(นาย|นางสาว|นาง)\s*/u', $lineTrim) === 1;
-      if (!$isName) {
-        if (preg_match('/[\x{0E00}-\x{0E7F}]/u', $lineTrim) && mb_strpos($lineTrim, ' ') !== false) {
-          $isName = true;
-        }
-      }
-
-      if ($isName) {
-        $bad = false;
-        foreach ($stopWords as $w) {
-          if (mb_stripos($lineTrim, $w) !== false) { $bad = true; break; }
-        }
-        if (!$bad) { $sender = $lineTrim; break; }
-      }
-    }
-  }
-
-  return [
-    'sender' => $sender ?: null,
-    'date'   => $date ?: null,
-    'amount' => normalize_amount_xx_xxx_xx($amount),
-    'raw'    => $t,
-  ];
-}
-
-
-
-/* =========================
    7) WEBHOOK ENTRY
    ========================= */
 
@@ -1777,31 +1355,77 @@ foreach ($events as $event) {
 
       $bytes = ($messageId !== '') ? line_get_message_content($messageId) : null;
 
-      // รูป: พยายาม OCR อ่านสลิปก่อน (ถ้าอ่านไม่ได้ค่อยไม่ตอบ หรือให้ผู้ใช้ส่งใหม่)
-      if ($bytes !== null && $replyToken !== '') {
-        $ocrText = gcp_vision_ocr_text($bytes);
-
-        if ($ocrText) {
-          $info = parse_slip_fields($ocrText);
-
-          // ถ้าได้อย่างน้อย 1 ช่อง ให้ส่ง Flex ยืนยัน
-          if (!empty($info['sender']) || !empty($info['date']) || !empty($info['amount'])) {
-            line_reply($replyToken, [
-              flex_payment_received($info['sender'] ?? null, $info['date'] ?? null, $info['amount'] ?? null),
-            ]);
-            continue;
-          }
-        }
-
-        // ถ้ายังอ่านไม่ออก แต่รูปมี QR ให้ส่ง Flex แบบช่องว่าง (กันกรณี OCR ยังไม่ตั้งค่า)
-        if (image_has_qr($bytes)) {
-          line_reply($replyToken, [
-            flex_payment_received(null, null, null),
-          ]);
-        } else {
-          // ไม่ใช่สลิป/ไม่ใช่ QR -> ไม่ตอบ (หรือจะให้แจ้งเตือนก็ได้)
-          // line_reply($replyToken, [['type' => 'text', 'text' => 'อ่านสลิปไม่สำเร็จ กรุณาส่งรูปให้ชัดขึ้นอีกครั้งค่ะ']]);
-        }
+      // รูปทั่วไปไม่ตอบ / ตอบเฉพาะรูปที่มี QR
+      if ($bytes !== null && $replyToken !== '' && image_has_qr($bytes)) {
+        line_reply($replyToken, [
+          [
+            'type' => 'flex',
+            'altText' => 'ใบยืนยันคำสั่งซื้อ',
+            'contents' => [
+              'type' => 'bubble',
+              'size' => 'mega',
+              'body' => [
+                'type' => 'box',
+                'layout' => 'vertical',
+                'spacing' => 'md',
+                'contents' => [
+                  [
+                    'type' => 'text',
+                    'text' => '✅ รับหลักฐานการชำระเงินแล้ว',
+                    'weight' => 'bold',
+                    'size' => 'lg',
+                    'align' => 'center',
+                  ],
+                  [
+                    'type' => 'text',
+                    'text' => 'OFFICIAL NOTICE',
+                    'size' => 'xs',
+                    'align' => 'center',
+                    'color' => '#888888',
+                  ],
+                  [
+                    'type' => 'separator',
+                    'margin' => 'md',
+                  ],
+                  [
+                    'type' => 'box',
+                    'layout' => 'vertical',
+                    'margin' => 'md',
+                    'spacing' => 'sm',
+                    'contents' => [
+                      [
+                        'type' => 'text',
+                        'text' => 'สถานะ: รับออเดอร์เรียบร้อย',
+                        'weight' => 'bold',
+                        'size' => 'sm',
+                        'wrap' => true,
+                      ],
+                      [
+                        'type' => 'text',
+                        'text' => 'ระบบตรวจพบ QR ในรูปของคุณแล้ว และส่งรายการไปยังแอดมินเรียบร้อยค่ะ',
+                        'size' => 'sm',
+                        'wrap' => true,
+                      ],
+                      [
+                        'type' => 'text',
+                        'text' => 'เวลาทำการ: 10.00 – 00.00 น.',
+                        'size' => 'sm',
+                        'wrap' => true,
+                      ],
+                      [
+                        'type' => 'text',
+                        'text' => 'นอกเวลาทำการ อาจมีแอดมินเข้ามาเช็คเป็นช่วง ๆ นะคะ',
+                        'size' => 'xs',
+                        'wrap' => true,
+                        'color' => '#888888',
+                      ],
+                    ],
+                  ],
+                ],
+              ],
+            ],
+          ],
+        ]);
       }
       continue;
     }
