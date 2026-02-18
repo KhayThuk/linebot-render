@@ -1394,12 +1394,21 @@ function gcp_get_access_token(array $saJson): ?string {
 
   $jwt = base64url(json_encode($header)) . '.' . base64url(json_encode($claim));
 
+  if (!function_exists('openssl_pkey_get_private') || !function_exists('openssl_sign')) {
+    error_log('[OCR] OpenSSL functions not available in PHP runtime');
+    return null;
+  }
+
   $pkey = openssl_pkey_get_private($saJson['private_key']);
   if (!$pkey) return null;
 
   $sig = '';
-  openssl_sign($jwt, $sig, $pkey, OPENSSL_ALGO_SHA256);
+  $ok = openssl_sign($jwt, $sig, $pkey, OPENSSL_ALGO_SHA256);
   $jwt .= '.' . base64url($sig);
+  if (!$ok) {
+    error_log('[OCR] openssl_sign failed (invalid private_key?)');
+    return null;
+  }
 
   $post = http_build_query([
     'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
@@ -1415,10 +1424,23 @@ function gcp_get_access_token(array $saJson): ?string {
     CURLOPT_TIMEOUT => 20,
   ]);
   $res = curl_exec($ch);
+  if ($res === false) {
+    error_log('[OCR] token request curl error: ' . curl_error($ch));
+  }
+  $http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
   curl_close($ch);
 
+  if ($http < 200 || $http >= 300) {
+    error_log('[OCR] token request HTTP ' . $http . ': ' . substr((string)$res, 0, 300));
+    return null;
+  }
+
   $json = json_decode($res ?: '', true);
-  return $json['access_token'] ?? null;
+  if (!is_array($json) || empty($json['access_token'])) {
+    error_log('[OCR] token response missing access_token: ' . substr((string)$res, 0, 300));
+    return null;
+  }
+  return $json['access_token'];
 }
 
 function gcp_vision_ocr_text(string $imageBytes): ?string {
@@ -1428,7 +1450,14 @@ function gcp_vision_ocr_text(string $imageBytes): ?string {
   if ($raw === '') return null;
 
   // ตัดช่องว่าง/ขึ้นบรรทัดใหม่ทั้งหมด
+  // *** สำคัญ: ค่า ENV ต้องเป็น base64 ล้วนๆ (ห้ามมี "PS C:\\..." หรือข้อความอื่นติดมาด้วย) ***
+  $raw = trim($raw);
   $raw = preg_replace('/\s+/', '', $raw);
+
+  // ถ้าก๊อปจาก PowerShell แล้วมี "PS C:\..." ติดมาด้วย ให้ตัดทิ้งอัตโนมัติ
+  if (preg_match('/PS[A-Z]:\\\\/i', $raw, $m, PREG_OFFSET_CAPTURE)) {
+    $raw = substr($raw, 0, $m[0][1]);
+  }
 
   $saJson = null;
   // 1) เผื่อผู้ใช้วาง JSON ตรงๆ
@@ -1444,6 +1473,14 @@ function gcp_vision_ocr_text(string $imageBytes): ?string {
   if (!is_array($saJson)) {
     error_log('[OCR] Invalid GCP_VISION_SA_B64 (not JSON after decode)');
     return null;
+  }
+
+  // minimal validation
+  foreach (['client_email','private_key','token_uri'] as $k) {
+    if (empty($saJson[$k])) {
+      error_log('[OCR] Service account JSON missing key: ' . $k);
+      return null;
+    }
   }
 
   $token = gcp_get_access_token($saJson);
@@ -1471,6 +1508,9 @@ function gcp_vision_ocr_text(string $imageBytes): ?string {
     CURLOPT_TIMEOUT => 30,
   ]);
   $res = curl_exec($ch);
+  if ($res === false) {
+    error_log('[OCR] vision request curl error: ' . curl_error($ch));
+  }
   curl_close($ch);
 
   $json = json_decode($res ?: '', true);
