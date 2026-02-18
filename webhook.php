@@ -15,8 +15,13 @@ date_default_timezone_set('Asia/Bangkok');
 /* =========================
    1) CONFIG (ต้องใส่ให้ถูก)
    ========================= */
-const CHANNEL_SECRET = 'e199ef9743b63f115ec71b13cac7d26d';
-const CHANNEL_ACCESS_TOKEN = 'e5OY4stR82I+KRN4o3UbQVPrrCX4sEKoGAo1eLGQvGzaX4ddDlmNr6b/ip7FbjwE9wJn/EC69WqYiqhSKghNxNY8GMSdE0byZBf3ITivOIpf8oOg8s7PK4iiJMkAqt9fNMlvrVeMJygnRJ4GJgRlOQdB04t89/1O/w1cDnyilFU=';
+define('CHANNEL_SECRET', getenv('CHANNEL_SECRET') ?: '');
+define('CHANNEL_ACCESS_TOKEN', getenv('CHANNEL_ACCESS_TOKEN') ?: '');
+
+if (CHANNEL_SECRET === '' || CHANNEL_ACCESS_TOKEN === '') {
+  // ถ้ายังไม่ตั้งค่า ENV บน Render หรือเครื่อง local ให้ตั้ง CHANNEL_SECRET และ CHANNEL_ACCESS_TOKEN ก่อน
+  log_debug('Missing CHANNEL_SECRET or CHANNEL_ACCESS_TOKEN env');
+}
 
 // พร้อมเพย์ (เบอร์) สำหรับสร้าง QR
 const PROMPTPAY_PHONE = '0828129100';
@@ -49,9 +54,6 @@ const VERIFY_SIGNATURE = true;
    2) UTIL
    ========================= */
 function log_debug(string $msg): void {
-  // Render จะโชว์ error_log ในหน้า Logs
-  @error_log('[DEBUG] ' . $msg);
-  // และยังเก็บไฟล์ไว้ดู (ถ้าเขียนได้)
   $file = __DIR__ . '/debug.log';
   $line = '[' . date('Y-m-d H:i:s') . '] ' . $msg . PHP_EOL;
   @file_put_contents($file, $line, FILE_APPEND);
