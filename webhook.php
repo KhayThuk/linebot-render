@@ -1422,14 +1422,35 @@ function gcp_get_access_token(array $saJson): ?string {
 }
 
 function gcp_vision_ocr_text(string $imageBytes): ?string {
-  $saB64 = getenv('GCP_VISION_SA_B64') ?: '';
-  if ($saB64 === '') return null;
+  // Render ENV อาจถูกใส่มาพร้อมช่องว่าง/ขึ้นบรรทัดใหม่/มีข้อความอื่นปน
+  // ทำให้ทนทานขึ้น: รองรับทั้ง base64 ของ JSON และ JSON ตรงๆ
+  $raw = getenv('GCP_VISION_SA_B64') ?: '';
+  if ($raw === '') return null;
 
-  $saJson = json_decode(base64_decode($saB64), true);
-  if (!is_array($saJson)) return null;
+  // ตัดช่องว่าง/ขึ้นบรรทัดใหม่ทั้งหมด
+  $raw = preg_replace('/\s+/', '', $raw);
+
+  $saJson = null;
+  // 1) เผื่อผู้ใช้วาง JSON ตรงๆ
+  if (strlen($raw) > 0 && $raw[0] === '{') {
+    $saJson = json_decode($raw, true);
+  } else {
+    // 2) ปกติคือ base64
+    $decoded = base64_decode($raw, true);
+    if ($decoded !== false) {
+      $saJson = json_decode($decoded, true);
+    }
+  }
+  if (!is_array($saJson)) {
+    error_log('[OCR] Invalid GCP_VISION_SA_B64 (not JSON after decode)');
+    return null;
+  }
 
   $token = gcp_get_access_token($saJson);
-  if (!$token) return null;
+  if (!$token) {
+    error_log('[OCR] Failed to obtain GCP access token');
+    return null;
+  }
 
   $payload = [
     'requests' => [[
@@ -1453,6 +1474,17 @@ function gcp_vision_ocr_text(string $imageBytes): ?string {
   curl_close($ch);
 
   $json = json_decode($res ?: '', true);
+  if (!is_array($json)) {
+    error_log('[OCR] Vision response not JSON: ' . substr((string)$res, 0, 300));
+    return null;
+  }
+
+  $apiErr = $json['responses'][0]['error']['message'] ?? null;
+  if ($apiErr) {
+    error_log('[OCR] Vision API error: ' . $apiErr);
+    return null;
+  }
+
   $text = $json['responses'][0]['fullTextAnnotation']['text'] ?? '';
   $text = is_string($text) ? trim($text) : '';
   return $text !== '' ? $text : null;
@@ -1515,40 +1547,55 @@ function normalize_amount_xx_xxx_xx(?string $amountStr): ?string {
 }
 
 function parse_slip_fields(string $ocrText): array {
+  // Normalize
   $t = str_replace("\r", "", $ocrText);
-  $lines = array_values(array_filter(array_map('trim', explode("\n", $t))));
+  $t = preg_replace('/[\t ]+/', ' ', $t);
+  $lines = array_values(array_filter(array_map('trim', explode("\n", $t)), fn($v) => $v !== ''));
 
-  // ---------- AMOUNT ----------
+  // ---------- AMOUNT (รองรับ KBank / SCB / Krungthai / Bangkok Bank) ----------
   $amount = null;
 
-  // 1) จับจากบรรทัดที่มีคำว่า "จำนวน" หรือ "จำนวนเงิน"
+  // 1) บรรทัดที่มีคำว่า จำนวนเงิน / จำนวน / Amount
   foreach ($lines as $line) {
-    if (mb_strpos($line, 'จำนวน') !== false) {
-      if (preg_match('/([\d,]+\.\d{2})/u', $line, $m)) {
+    if (preg_match('/(จำนวนเงิน|จำนวน|amount)/iu', $line)) {
+      if (preg_match('/(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)/u', $line, $m)) {
         $amount = $m[1];
+        break;
       }
     }
   }
 
-  // 2) จับจากรูปแบบ "... 104.22 บาท"
-  if (!$amount && preg_match('/([\d,]+\.\d{2})\s*บาท/u', $t, $m)) {
+  // 2) รูปแบบ "110.00 บาท" หรือ "39.00 THB"
+  if (!$amount && preg_match('/(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)\s*(บาท|THB)/iu', $t, $m)) {
     $amount = $m[1];
   }
 
-  // 3) fallback: เลขทศนิยม 2 ตำแหน่งครั้งแรก
+  // 3) fallback: เลขที่เหมือนยอดเงิน (เลือกตัวที่ใหญ่สุดที่มี .xx)
   if (!$amount) {
-    if (preg_match('/(\d{1,3}(?:,\d{3})*(?:\.\d{2}))/u', $t, $m)) {
-      $amount = $m[1];
+    preg_match_all('/\b(\d{1,3}(?:,\d{3})*\.\d{2})\b/u', $t, $ms);
+    if (!empty($ms[1])) {
+      $cand = $ms[1];
+      usort($cand, function($a,$b){
+        $fa = (float)str_replace(',', '', $a);
+        $fb = (float)str_replace(',', '', $b);
+        return $fb <=> $fa;
+      });
+      $amount = $cand[0];
     }
   }
 
   // ---------- DATE ----------
   $date = null;
 
-  // 1) ไทยย่อ เช่น 18 ก.พ. 69 10:06
+  // 1) ไทยย่อ เช่น 18 ก.พ. 69 หรือ 18 ก.พ. 2569
   $date = normalize_thai_date_to_dd_mm_yyyy($t);
 
-  // 2) รูปแบบ dd/mm/yyyy หรือ dd-mm-yyyy
+  // 2) บางธนาคารมีรูปแบบ "17 ก.พ. 69, 16:06" (มี comma)
+  if (!$date && preg_match('/(\d{1,2}\s*(?:ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*\d{2,4})/u', $t, $m)) {
+    $date = normalize_thai_date_to_dd_mm_yyyy($m[1]);
+  }
+
+  // 3) รูปแบบ dd/mm/yyyy หรือ dd-mm-yyyy
   if (!$date && preg_match('/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/u', $t, $m)) {
     $date = normalize_date_dd_mm_yyyy($m[1]);
   }
@@ -1556,31 +1603,62 @@ function parse_slip_fields(string $ocrText): array {
   // ---------- SENDER ----------
   $sender = null;
 
-  // เลือกบรรทัดชื่อคนแบบไทย (นาย/นางสาว/นาง) ที่ไม่มีตัวเลข/บาท/ธนาคาร/xxx
-  $stopWords = ['ธ.', 'ธนาคาร', 'บาท', 'รายการ', 'ค่าธรรมเนียม', 'สแกน', 'ตรวจสอบ', 'QR', 'K+', 'K PLUS', 'Meta', 'Ads', 'PromptPay'];
-  foreach ($lines as $line) {
-    $lineTrim = trim($line);
-    if ($lineTrim === '') continue;
+  // 0) ถ้าขึ้นต้นด้วย "จาก" (SCB / Krungthai / Bangkok Bank)
+  for ($i = 0; $i < count($lines); $i++) {
+    $ln = $lines[$i];
 
-    // ตัดพวกเลขบัญชี/รหัส/xxx
-    if (preg_match('/\d/u', $lineTrim)) continue;
-    if (stripos($lineTrim, 'xxx') !== false) continue;
-
-    $isName = preg_match('/^(นาย|นางสาว|นาง)\s*/u', $lineTrim) === 1;
-
-    // ถ้าไม่ขึ้นต้นด้วยคำนำหน้า ให้พิจารณาเป็นชื่อไทยที่มีเว้นวรรคและยาวพอ
-    if (!$isName) {
-      if (preg_match('/[\x{0E00}-\x{0E7F}]/u', $lineTrim) && mb_strlen($lineTrim) >= 6 && mb_strpos($lineTrim, ' ') !== false) {
-        $isName = true;
+    // กรณี "จาก นาย ..." อยู่บรรทัดเดียว
+    if (preg_match('/^จาก\s+(.+)/u', $ln, $m)) {
+      $cand = trim($m[1]);
+      if ($cand !== '' && !preg_match('/\d/u', $cand) && stripos($cand, 'xxx') === false) {
+        $sender = $cand;
+        break;
+      }
+      // ถ้า "จาก" เดี่ยวๆ ให้ดูบรรทัดถัดไป
+      if ($cand === '' && isset($lines[$i+1])) {
+        $cand2 = trim($lines[$i+1]);
+        if ($cand2 !== '' && !preg_match('/\d/u', $cand2) && stripos($cand2, 'xxx') === false) {
+          $sender = $cand2;
+          break;
+        }
       }
     }
 
-    if ($isName) {
-      $bad = false;
-      foreach ($stopWords as $w) {
-        if (mb_stripos($lineTrim, $w) !== false) { $bad = true; break; }
+    // บาง OCR แยกเป็น "จาก" บรรทัดเดียว
+    if ($ln === 'จาก' && isset($lines[$i+1])) {
+      $cand = trim($lines[$i+1]);
+      if ($cand !== '' && !preg_match('/\d/u', $cand) && stripos($cand, 'xxx') === false) {
+        $sender = $cand;
+        break;
       }
-      if (!$bad) { $sender = $lineTrim; break; }
+    }
+  }
+
+  // 1) ถ้ายังไม่เจอ: เลือกบรรทัดชื่อคนแบบไทย (นาย/นางสาว/นาง) ที่ไม่มีตัวเลข/บาท/ธนาคาร/xxx
+  if (!$sender) {
+    $stopWords = ['ธ.', 'ธนาคาร', 'บาท', 'THB', 'รายการ', 'ค่าธรรมเนียม', 'สแกน', 'ตรวจสอบ', 'QR', 'K+', 'K PLUS', 'Meta', 'Ads', 'PromptPay', 'โอนเงินสำเร็จ', 'ชำระเงินสำเร็จ', 'รายการสำเร็จ', 'ไปยัง', 'พร้อมเพย์', 'รหัสอ้างอิง', 'เลขที่', 'หมายเลข'];
+    foreach ($lines as $line) {
+      $lineTrim = trim($line);
+      if ($lineTrim === '') continue;
+
+      if (preg_match('/\d/u', $lineTrim)) continue;
+      if (stripos($lineTrim, 'xxx') !== false) continue;
+      if (mb_strlen($lineTrim) < 5) continue;
+
+      $isName = preg_match('/^(นาย|นางสาว|นาง)\s*/u', $lineTrim) === 1;
+      if (!$isName) {
+        if (preg_match('/[\x{0E00}-\x{0E7F}]/u', $lineTrim) && mb_strpos($lineTrim, ' ') !== false) {
+          $isName = true;
+        }
+      }
+
+      if ($isName) {
+        $bad = false;
+        foreach ($stopWords as $w) {
+          if (mb_stripos($lineTrim, $w) !== false) { $bad = true; break; }
+        }
+        if (!$bad) { $sender = $lineTrim; break; }
+      }
     }
   }
 
