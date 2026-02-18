@@ -49,6 +49,9 @@ const VERIFY_SIGNATURE = true;
    2) UTIL
    ========================= */
 function log_debug(string $msg): void {
+  // Render จะโชว์ error_log ในหน้า Logs
+  @error_log('[DEBUG] ' . $msg);
+  // และยังเก็บไฟล์ไว้ดู (ถ้าเขียนได้)
   $file = __DIR__ . '/debug.log';
   $line = '[' . date('Y-m-d H:i:s') . '] ' . $msg . PHP_EOL;
   @file_put_contents($file, $line, FILE_APPEND);
