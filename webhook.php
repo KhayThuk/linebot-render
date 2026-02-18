@@ -795,140 +795,241 @@ function flex_main_menu(): array {
 }
 
 
+
 // ==========================
-// FLEX: สินค้าเพิ่มเติม (สินค้าอื่น)
+// FLEX: เมนูสินค้าเพิ่มเติม (สินค้าอื่นๆ) — แบบสวย + มีรูป + แยกสินค้า
 // ==========================
-function flex_other_products(): array {
+function flex_other_products_menu(): array {
+  $items = [
+    [
+      'key' => 'VIU',
+      'title' => 'VIU',
+      'subtitle' => 'กดเพื่อดูแพ็กเกจ/ราคา',
+      'image' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Viu_logo.svg/512px-Viu_logo.svg.png',
+      'actionText' => 'VIU',
+    ],
+    [
+      'key' => 'PRIME',
+      'title' => 'Prime Video',
+      'subtitle' => 'กดเพื่อดูแพ็กเกจ/ราคา',
+      'image' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Amazon_Prime_Video_logo.svg/512px-Amazon_Prime_Video_logo.svg.png',
+      'actionText' => 'PRIME',
+    ],
+    [
+      'key' => 'YOUKU',
+      'title' => 'YOUKU',
+      'subtitle' => 'กดเพื่อดูแพ็กเกจ/ราคา',
+      'image' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Youku_logo.svg/512px-Youku_logo.svg.png',
+      'actionText' => 'YOUKU',
+    ],
+    [
+      'key' => 'YOUTUBE',
+      'title' => 'YOUTUBE',
+      'subtitle' => 'กดเพื่อดูแพ็กเกจ/ราคา',
+      'image' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/YouTube_Logo_2017.svg/512px-YouTube_Logo_2017.svg.png',
+      'actionText' => 'YOUTUBE',
+    ],
+  ];
+
   $bubbles = [];
-
-  // 1) VIU
-  $bubbles[] = [
-    'type' => 'bubble',
-    'size' => 'mega',
-    'body' => [
-      'type' => 'box',
-      'layout' => 'vertical',
-      'spacing' => 'md',
-      'contents' => [
-        ['type' => 'text', 'text' => 'VIU', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
-        ['type' => 'text', 'text' => 'ราคา VIU', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
-        ['type' => 'separator', 'margin' => 'md'],
-        ['type' => 'text', 'text' => 'หัวข้อที่ 1: หาร 4 มีชน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
-        [
-          'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [
-            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30วัน 39', 'text' => 'VIU หาร4 30วัน 39']],
-            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '60วัน 59', 'text' => 'VIU หาร4 60วัน 59']],
-            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '90วัน 69', 'text' => 'VIU หาร4 90วัน 69']],
-          ]
+  foreach ($items as $it) {
+    $bubbles[] = [
+      'type' => 'bubble',
+      'size' => 'mega',
+      'hero' => [
+        'type' => 'image',
+        'url' => $it['image'],
+        'size' => 'full',
+        'aspectRatio' => '16:9',
+        'aspectMode' => 'fit',
+        'backgroundColor' => '#FFFFFF',
+      ],
+      'body' => [
+        'type' => 'box',
+        'layout' => 'vertical',
+        'spacing' => 'sm',
+        'contents' => [
+          ['type' => 'text', 'text' => $it['title'], 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'wrap' => true],
+          ['type' => 'text', 'text' => $it['subtitle'], 'size' => 'sm', 'color' => '#888888', 'align' => 'center', 'wrap' => true],
+          [
+            'type' => 'button',
+            'style' => 'primary',
+            'height' => 'sm',
+            'action' => ['type' => 'message', 'label' => 'ดูตัวเลือกสินค้า', 'text' => $it['actionText']],
+          ],
         ],
-        ['type' => 'text', 'text' => 'หัวข้อที่ 2: แอคส่วนตัว', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
-        [
-          'type' => 'button',
-          'style' => 'secondary',
-          'height' => 'sm',
-          'action' => ['type' => 'message', 'label' => '30วัน 79', 'text' => 'VIU ส่วนตัว 30วัน 79'],
-        ],
-      ]
-    ]
-  ];
-
-  // 2) Prime Video
-  $bubbles[] = [
-    'type' => 'bubble',
-    'size' => 'mega',
-    'body' => [
-      'type' => 'box',
-      'layout' => 'vertical',
-      'spacing' => 'md',
-      'contents' => [
-        ['type' => 'text', 'text' => 'Prime Video', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'wrap' => true],
-        ['type' => 'text', 'text' => 'ราคา Prime', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
-        ['type' => 'separator', 'margin' => 'md'],
-        ['type' => 'text', 'text' => 'หัวข้อที่ 1: 7 วัน แบบมีชน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
-        [
-          'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [
-            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '7วัน 29 (หาร6)', 'text' => 'PRIME 7วัน 29 หาร6']],
-            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '7วัน 49 (หาร4)', 'text' => 'PRIME 7วัน 49 หาร4']],
-          ]
-        ],
-        ['type' => 'text', 'text' => 'หัวข้อที่ 2: 30 วัน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
-        [
-          'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [
-            ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30วัน 79 (ชน)', 'text' => 'PRIME 30วัน 79 ชน']],
-            ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30วัน 99 (ไม่ชน)', 'text' => 'PRIME 30วัน 99 ไม่ชน']],
-          ]
-        ],
-      ]
-    ]
-  ];
-
-  // 3) YOUKU
-  $bubbles[] = [
-    'type' => 'bubble',
-    'size' => 'mega',
-    'body' => [
-      'type' => 'box',
-      'layout' => 'vertical',
-      'spacing' => 'md',
-      'contents' => [
-        ['type' => 'text', 'text' => 'YOUKU', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
-        ['type' => 'text', 'text' => 'ราคา YOUKU', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
-        ['type' => 'separator', 'margin' => 'md'],
-        ['type' => 'text', 'text' => 'หัวข้อที่ 1: เลือกรายการ', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
-        [
-          'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [
-            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30วัน 49 (ชน)', 'text' => 'YOUKU 30วัน 49 ชน']],
-            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30วัน 59 (ชนน้อย)', 'text' => 'YOUKU 30วัน 59 ชนน้อย']],
-            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30วัน 69 (ไม่ชน)', 'text' => 'YOUKU 30วัน 69 ไม่ชน']],
-          ]
-        ],
-      ]
-    ]
-  ];
-
-  // 4) YouTube
-  $bubbles[] = [
-    'type' => 'bubble',
-    'size' => 'mega',
-    'body' => [
-      'type' => 'box',
-      'layout' => 'vertical',
-      'spacing' => 'md',
-      'contents' => [
-        ['type' => 'text', 'text' => 'YOUTUBE', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
-        ['type' => 'text', 'text' => 'แบบต่อเมลได้ ใช้เมลลูกค้าเท่านั้น', 'size' => 'xs', 'color' => '#888888', 'wrap' => true, 'align' => 'center'],
-        ['type' => 'separator', 'margin' => 'md'],
-
-        ['type' => 'text', 'text' => 'หัวข้อที่ 1: แบบบุคคล (เมลติด 12 เดือนสมัครได้)', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
-        [
-          'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [
-            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '1ด. 139', 'text' => 'YOUTUBE บุคคล 1เดือน 139']],
-            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '2ด. 229', 'text' => 'YOUTUBE บุคคล 2เดือน 229']],
-            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '3ด. 309', 'text' => 'YOUTUBE บุคคล 3เดือน 309']],
-            ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => 'รายปี 1400', 'text' => 'YOUTUBE บุคคล รายปี 1400']],
-          ]
-        ],
-
-        ['type' => 'text', 'text' => 'หัวข้อที่ 2: แบบแฟมิลี่', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
-        [
-          'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [
-            ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '1ด. 129', 'text' => 'YOUTUBE แฟมิลี่ 1เดือน 129']],
-            ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '2ด. 219', 'text' => 'YOUTUBE แฟมิลี่ 2เดือน 219']],
-            ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '3ด. 299', 'text' => 'YOUTUBE แฟมิลี่ 3เดือน 299']],
-            ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => 'รายปี 1390', 'text' => 'YOUTUBE แฟมิลี่ รายปี 1390']],
-          ]
-        ],
-      ]
-    ]
-  ];
+      ],
+    ];
+  }
 
   return [
     'type' => 'flex',
     'altText' => 'สินค้าเพิ่มเติม',
     'contents' => [
       'type' => 'carousel',
-      'contents' => $bubbles
-    ]
+      'contents' => $bubbles,
+    ],
+  ];
+}
+
+function flex_viu_options(): array {
+  return [
+    'type' => 'flex',
+    'altText' => 'VIU ราคา/แพ็กเกจ',
+    'contents' => [
+      'type' => 'bubble',
+      'size' => 'mega',
+      'hero' => [
+        'type' => 'image',
+        'url' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Viu_logo.svg/512px-Viu_logo.svg.png',
+        'size' => 'full',
+        'aspectRatio' => '16:9',
+        'aspectMode' => 'fit',
+        'backgroundColor' => '#FFFFFF',
+      ],
+      'body' => [
+        'type' => 'box',
+        'layout' => 'vertical',
+        'spacing' => 'md',
+        'contents' => [
+          ['type' => 'text', 'text' => 'VIU', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
+          ['type' => 'text', 'text' => 'ราคา VIU', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
+          ['type' => 'separator', 'margin' => 'md'],
+
+          ['type' => 'text', 'text' => 'หัวข้อที่ 1: หาร 4 มีชน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 39.-', 'text' => 'VIU หาร4 30วัน 39']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '60 วัน 59.-', 'text' => 'VIU หาร4 60วัน 59']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '90 วัน 69.-', 'text' => 'VIU หาร4 90วัน 69']],
+
+          ['type' => 'text', 'text' => 'หัวข้อที่ 2: แอคส่วนตัว', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 79.-', 'text' => 'VIU ส่วนตัว 30วัน 79']],
+
+          ['type' => 'separator', 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'link', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '⬅️ กลับสินค้าอื่นๆ', 'text' => 'สินค้าอื่น']],
+        ],
+      ],
+    ],
+  ];
+}
+
+function flex_prime_options(): array {
+  return [
+    'type' => 'flex',
+    'altText' => 'Prime Video ราคา/แพ็กเกจ',
+    'contents' => [
+      'type' => 'bubble',
+      'size' => 'mega',
+      'hero' => [
+        'type' => 'image',
+        'url' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Amazon_Prime_Video_logo.svg/512px-Amazon_Prime_Video_logo.svg.png',
+        'size' => 'full',
+        'aspectRatio' => '16:9',
+        'aspectMode' => 'fit',
+        'backgroundColor' => '#FFFFFF',
+      ],
+      'body' => [
+        'type' => 'box',
+        'layout' => 'vertical',
+        'spacing' => 'md',
+        'contents' => [
+          ['type' => 'text', 'text' => 'Prime Video', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'wrap' => true],
+          ['type' => 'text', 'text' => 'ราคา Prime', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
+          ['type' => 'separator', 'margin' => 'md'],
+
+          ['type' => 'text', 'text' => 'หัวข้อที่ 1: 7 วัน แบบมีชน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '7 วัน 29.- (หาร6)', 'text' => 'PRIME 7วัน 29 หาร6']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '7 วัน 49.- (หาร4)', 'text' => 'PRIME 7วัน 49 หาร4']],
+
+          ['type' => 'text', 'text' => 'หัวข้อที่ 2: 30 วัน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 79.- (ชน)', 'text' => 'PRIME 30วัน 79 ชน']],
+          ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 99.- (ไม่ชน)', 'text' => 'PRIME 30วัน 99 ไม่ชน']],
+
+          ['type' => 'separator', 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'link', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '⬅️ กลับสินค้าอื่นๆ', 'text' => 'สินค้าอื่น']],
+        ],
+      ],
+    ],
+  ];
+}
+
+function flex_youku_options(): array {
+  return [
+    'type' => 'flex',
+    'altText' => 'YOUKU ราคา/แพ็กเกจ',
+    'contents' => [
+      'type' => 'bubble',
+      'size' => 'mega',
+      'hero' => [
+        'type' => 'image',
+        'url' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Youku_logo.svg/512px-Youku_logo.svg.png',
+        'size' => 'full',
+        'aspectRatio' => '16:9',
+        'aspectMode' => 'fit',
+        'backgroundColor' => '#FFFFFF',
+      ],
+      'body' => [
+        'type' => 'box',
+        'layout' => 'vertical',
+        'spacing' => 'md',
+        'contents' => [
+          ['type' => 'text', 'text' => 'YOUKU', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
+          ['type' => 'text', 'text' => 'ราคา YOUKU', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
+          ['type' => 'separator', 'margin' => 'md'],
+
+          ['type' => 'text', 'text' => 'หัวข้อที่ 1: เลือกรายการ', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 49.- (ชน)', 'text' => 'YOUKU 30วัน 49 ชน']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 59.- (ชนน้อย)', 'text' => 'YOUKU 30วัน 59 ชนน้อย']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 69.- (ไม่ชน)', 'text' => 'YOUKU 30วัน 69 ไม่ชน']],
+
+          ['type' => 'separator', 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'link', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '⬅️ กลับสินค้าอื่นๆ', 'text' => 'สินค้าอื่น']],
+        ],
+      ],
+    ],
+  ];
+}
+
+function flex_youtube_options(): array {
+  return [
+    'type' => 'flex',
+    'altText' => 'YOUTUBE ราคา/แพ็กเกจ',
+    'contents' => [
+      'type' => 'bubble',
+      'size' => 'mega',
+      'hero' => [
+        'type' => 'image',
+        'url' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/YouTube_Logo_2017.svg/512px-YouTube_Logo_2017.svg.png',
+        'size' => 'full',
+        'aspectRatio' => '16:9',
+        'aspectMode' => 'fit',
+        'backgroundColor' => '#FFFFFF',
+      ],
+      'body' => [
+        'type' => 'box',
+        'layout' => 'vertical',
+        'spacing' => 'md',
+        'contents' => [
+          ['type' => 'text', 'text' => 'YOUTUBE', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
+          ['type' => 'text', 'text' => 'แบบต่อเมลได้ ใช้เมลลูกค้าเท่านั้น', 'size' => 'xs', 'color' => '#888888', 'wrap' => true, 'align' => 'center'],
+          ['type' => 'separator', 'margin' => 'md'],
+
+          ['type' => 'text', 'text' => 'หัวข้อที่ 1: แบบบุคคล (เมลติด 12 เดือนสมัครได้)', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '1 เดือน 139.-', 'text' => 'YOUTUBE บุคคล 1เดือน 139']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '2 เดือน 229.-', 'text' => 'YOUTUBE บุคคล 2เดือน 229']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '3 เดือน 309.-', 'text' => 'YOUTUBE บุคคล 3เดือน 309']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => 'รายปี 1400.-', 'text' => 'YOUTUBE บุคคล รายปี 1400']],
+
+          ['type' => 'text', 'text' => 'หัวข้อที่ 2: แบบแฟมิลี่', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '1 เดือน 129.-', 'text' => 'YOUTUBE แฟมิลี่ 1เดือน 129']],
+          ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '2 เดือน 219.-', 'text' => 'YOUTUBE แฟมิลี่ 2เดือน 219']],
+          ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '3 เดือน 299.-', 'text' => 'YOUTUBE แฟมิลี่ 3เดือน 299']],
+          ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => 'รายปี 1390.-', 'text' => 'YOUTUBE แฟมิลี่ รายปี 1390']],
+
+          ['type' => 'separator', 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'link', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '⬅️ กลับสินค้าอื่นๆ', 'text' => 'สินค้าอื่น']],
+        ],
+      ],
+    ],
   ];
 }
 
@@ -1362,14 +1463,49 @@ function normalize_date_dd_mm_yyyy(?string $dateStr): ?string {
   $dateStr = trim($dateStr);
   $dateStr = str_replace('/', '-', $dateStr);
 
+  // dd-mm-yy
   if (preg_match('/^(\d{1,2})-(\d{1,2})-(\d{2})$/', $dateStr, $m)) {
     return sprintf('%02d-%02d-20%s', (int)$m[1], (int)$m[2], $m[3]);
   }
+  // dd-mm-yyyy
   if (preg_match('/^(\d{1,2})-(\d{1,2})-(\d{4})$/', $dateStr, $m)) {
     return sprintf('%02d-%02d-%04d', (int)$m[1], (int)$m[2], (int)$m[3]);
   }
   return $dateStr;
 }
+
+function normalize_thai_date_to_dd_mm_yyyy(?string $text): ?string {
+  if (!$text) return null;
+  $t = trim($text);
+
+  // ไทยย่อ: 18 ก.พ. 69 10:06 (ปีเป็น พ.ศ. 2 หลัก)
+  $months = [
+    'ม.ค.' => 1, 'ก.พ.' => 2, 'มี.ค.' => 3, 'เม.ย.' => 4, 'พ.ค.' => 5, 'มิ.ย.' => 6,
+    'ก.ค.' => 7, 'ส.ค.' => 8, 'ก.ย.' => 9, 'ต.ค.' => 10, 'พ.ย.' => 11, 'ธ.ค.' => 12,
+  ];
+
+  if (preg_match('/(\d{1,2})\s*(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*(\d{2,4})/u', $t, $m)) {
+    $day = (int)$m[1];
+    $monKey = $m[2];
+    $yy = (int)$m[3];
+    $month = $months[$monKey] ?? null;
+    if (!$month) return null;
+
+    // ปี: ถ้า 2 หลัก -> 25xx (พ.ศ.)
+    if ($yy < 100) {
+      $be = 2500 + $yy;
+      $year = $be - 543;
+    } else {
+      // ถ้าเป็น พ.ศ. (>=2400) แปลงเป็น ค.ศ.
+      $year = ($yy >= 2400) ? ($yy - 543) : $yy;
+    }
+
+    return sprintf('%02d-%02d-%04d', $day, $month, $year);
+  }
+
+  return null;
+}
+
 
 function normalize_amount_xx_xxx_xx(?string $amountStr): ?string {
   if (!$amountStr) return null;
@@ -1382,43 +1518,80 @@ function parse_slip_fields(string $ocrText): array {
   $t = str_replace("\r", "", $ocrText);
   $lines = array_values(array_filter(array_map('trim', explode("\n", $t))));
 
-  // จำนวนเงิน: จับตัวเลขทศนิยม 2 ตำแหน่งก่อน
+  // ---------- AMOUNT ----------
   $amount = null;
-  if (preg_match('/(\d{1,3}(?:,\d{3})*(?:\.\d{2}))/u', $t, $m)) {
-    $amount = $m[1];
-  } elseif (preg_match('/(\d+(?:\.\d{2}))/u', $t, $m)) {
-    $amount = $m[1];
-  }
 
-  // วันที่: dd/mm/yyyy หรือ dd-mm-yyyy
-  $date = null;
-  if (preg_match('/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/u', $t, $m)) {
-    $date = $m[1];
-  }
-
-  // ชื่อผู้โอน: หา keyword แล้วหยิบบรรทัดถัดไป (ปรับเพิ่มได้ภายหลังตามธนาคาร)
-  $sender = null;
-  $keys = ['ผู้โอน', 'จาก', 'โอนจาก', 'sender', 'from'];
-  foreach ($lines as $i => $line) {
-    $lower = mb_strtolower($line);
-    foreach ($keys as $k) {
-      if (mb_strpos($lower, mb_strtolower($k)) !== false) {
-        $candidate = $lines[$i + 1] ?? null;
-        if (is_string($candidate) && mb_strlen(trim($candidate)) >= 2) {
-          $sender = trim($candidate);
-          break 2;
-        }
+  // 1) จับจากบรรทัดที่มีคำว่า "จำนวน" หรือ "จำนวนเงิน"
+  foreach ($lines as $line) {
+    if (mb_strpos($line, 'จำนวน') !== false) {
+      if (preg_match('/([\d,]+\.\d{2})/u', $line, $m)) {
+        $amount = $m[1];
       }
+    }
+  }
+
+  // 2) จับจากรูปแบบ "... 104.22 บาท"
+  if (!$amount && preg_match('/([\d,]+\.\d{2})\s*บาท/u', $t, $m)) {
+    $amount = $m[1];
+  }
+
+  // 3) fallback: เลขทศนิยม 2 ตำแหน่งครั้งแรก
+  if (!$amount) {
+    if (preg_match('/(\d{1,3}(?:,\d{3})*(?:\.\d{2}))/u', $t, $m)) {
+      $amount = $m[1];
+    }
+  }
+
+  // ---------- DATE ----------
+  $date = null;
+
+  // 1) ไทยย่อ เช่น 18 ก.พ. 69 10:06
+  $date = normalize_thai_date_to_dd_mm_yyyy($t);
+
+  // 2) รูปแบบ dd/mm/yyyy หรือ dd-mm-yyyy
+  if (!$date && preg_match('/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/u', $t, $m)) {
+    $date = normalize_date_dd_mm_yyyy($m[1]);
+  }
+
+  // ---------- SENDER ----------
+  $sender = null;
+
+  // เลือกบรรทัดชื่อคนแบบไทย (นาย/นางสาว/นาง) ที่ไม่มีตัวเลข/บาท/ธนาคาร/xxx
+  $stopWords = ['ธ.', 'ธนาคาร', 'บาท', 'รายการ', 'ค่าธรรมเนียม', 'สแกน', 'ตรวจสอบ', 'QR', 'K+', 'K PLUS', 'Meta', 'Ads', 'PromptPay'];
+  foreach ($lines as $line) {
+    $lineTrim = trim($line);
+    if ($lineTrim === '') continue;
+
+    // ตัดพวกเลขบัญชี/รหัส/xxx
+    if (preg_match('/\d/u', $lineTrim)) continue;
+    if (stripos($lineTrim, 'xxx') !== false) continue;
+
+    $isName = preg_match('/^(นาย|นางสาว|นาง)\s*/u', $lineTrim) === 1;
+
+    // ถ้าไม่ขึ้นต้นด้วยคำนำหน้า ให้พิจารณาเป็นชื่อไทยที่มีเว้นวรรคและยาวพอ
+    if (!$isName) {
+      if (preg_match('/[\x{0E00}-\x{0E7F}]/u', $lineTrim) && mb_strlen($lineTrim) >= 6 && mb_strpos($lineTrim, ' ') !== false) {
+        $isName = true;
+      }
+    }
+
+    if ($isName) {
+      $bad = false;
+      foreach ($stopWords as $w) {
+        if (mb_stripos($lineTrim, $w) !== false) { $bad = true; break; }
+      }
+      if (!$bad) { $sender = $lineTrim; break; }
     }
   }
 
   return [
     'sender' => $sender ?: null,
-    'date'   => normalize_date_dd_mm_yyyy($date),
+    'date'   => $date ?: null,
     'amount' => normalize_amount_xx_xxx_xx($amount),
     'raw'    => $t,
   ];
 }
+
 
 
 /* =========================
@@ -1481,19 +1654,31 @@ foreach ($events as $event) {
 
       $bytes = ($messageId !== '') ? line_get_message_content($messageId) : null;
 
-      // รูปทั่วไปไม่ตอบ / ตอบเฉพาะรูปที่มี QR
-      if ($bytes !== null && $replyToken !== '' && image_has_qr($bytes)) {
-        // OCR สลิป (Google Cloud Vision) แล้วดึง ชื่อผู้โอน / วันที่ / จำนวนเงิน
+      // รูป: พยายาม OCR อ่านสลิปก่อน (ถ้าอ่านไม่ได้ค่อยไม่ตอบ หรือให้ผู้ใช้ส่งใหม่)
+      if ($bytes !== null && $replyToken !== '') {
         $ocrText = gcp_vision_ocr_text($bytes);
-        $info = ['sender' => null, 'date' => null, 'amount' => null];
 
         if ($ocrText) {
           $info = parse_slip_fields($ocrText);
+
+          // ถ้าได้อย่างน้อย 1 ช่อง ให้ส่ง Flex ยืนยัน
+          if (!empty($info['sender']) || !empty($info['date']) || !empty($info['amount'])) {
+            line_reply($replyToken, [
+              flex_payment_received($info['sender'] ?? null, $info['date'] ?? null, $info['amount'] ?? null),
+            ]);
+            continue;
+          }
         }
 
-        line_reply($replyToken, [
-          flex_payment_received($info['sender'] ?? null, $info['date'] ?? null, $info['amount'] ?? null),
-        ]);
+        // ถ้ายังอ่านไม่ออก แต่รูปมี QR ให้ส่ง Flex แบบช่องว่าง (กันกรณี OCR ยังไม่ตั้งค่า)
+        if (image_has_qr($bytes)) {
+          line_reply($replyToken, [
+            flex_payment_received(null, null, null),
+          ]);
+        } else {
+          // ไม่ใช่สลิป/ไม่ใช่ QR -> ไม่ตอบ (หรือจะให้แจ้งเตือนก็ได้)
+          // line_reply($replyToken, [['type' => 'text', 'text' => 'อ่านสลิปไม่สำเร็จ กรุณาส่งรูปให้ชัดขึ้นอีกครั้งค่ะ']]);
+        }
       }
       continue;
     }
@@ -1574,8 +1759,27 @@ foreach ($events as $event) {
   // C) สินค้าอื่น
   if ($textIn === 'สินค้าอื่น' || $textIn === 'อื่นๆ' || $textUpper === 'OTHER') {
     line_reply($replyToken, [
-      flex_other_products(),
+      flex_other_products_menu(),
     ]);
+    continue;
+  }
+
+
+  // C.1) สินค้าเพิ่มเติม: เลือกสินค้า (VIU / PRIME / YOUKU / YOUTUBE)
+  if ($textUpper === 'VIU') {
+    line_reply($replyToken, [ flex_viu_options() ]);
+    continue;
+  }
+  if ($textUpper === 'PRIME' || $textUpper === 'PRIMEVIDEO' || $textUpper === 'PRIME VIDEO') {
+    line_reply($replyToken, [ flex_prime_options() ]);
+    continue;
+  }
+  if ($textUpper === 'YOUKU') {
+    line_reply($replyToken, [ flex_youku_options() ]);
+    continue;
+  }
+  if ($textUpper === 'YOUTUBE' || $textUpper === 'YOUTUBE PREMIUM' || $textUpper === 'YTPREMIUM') {
+    line_reply($replyToken, [ flex_youtube_options() ]);
     continue;
   }
 
