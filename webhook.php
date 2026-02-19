@@ -61,50 +61,35 @@ function json_response(int $code, array $payload): void {
   exit;
 }
 
-function line_api_post(string $path, array $payload): array {
-  // returns [http_code, response_body]
-  $ch = curl_init(LINE_API_BASE . $path);
-  curl_setopt($ch, CURLOPT_POST, true);
-  curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    'Content-Type: application/json',
-    'Authorization: Bearer ' . LINE_CHANNEL_ACCESS_TOKEN,
-  ]);
-  curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE));
-  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-  curl_setopt($ch, CURLOPT_TIMEOUT, 12);
-  curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
-  $resp = curl_exec($ch);
-  $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-  curl_close($ch);
-  return [$code, $resp === false ? '' : $resp];
-}
-
-function line_reply(string $replyToken, array $messages): bool {
-  [$code, $resp] = line_api_post('/v2/bot/message/reply', [
+function line_reply(string $replyToken, array $messages): void {
+  $url = 'https://api.line.me/v2/bot/message/reply';
+  $body = json_encode([
     'replyToken' => $replyToken,
-    'messages' => $messages
-  ]);
-  // 200 OK = success
-  return $code >= 200 && $code < 300;
-}
+    'messages'   => $messages,
+  ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
-function line_push(string $toUserId, array $messages): bool {
-  if ($toUserId === '') return false;
-  [$code, $resp] = line_api_post('/v2/bot/message/push', [
-    'to' => $toUserId,
-    'messages' => $messages
+  $ch = curl_init($url);
+  curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => [
+      'Content-Type: application/json',
+      'Authorization: Bearer ' . CHANNEL_ACCESS_TOKEN,
+    ],
+    CURLOPT_POSTFIELDS => $body,
+    CURLOPT_TIMEOUT => 8,
   ]);
-  return $code >= 200 && $code < 300;
-}
 
-function line_reply_or_push(string $replyToken, string $toUserId, array $messages): void {
-  // ถ้า reply ช้า (เช่นเครื่องเพิ่งตื่นจาก sleep) replyToken อาจหมดอายุ → fallback เป็น push
-  $ok = false;
-  if ($replyToken !== '') {
-    $ok = line_reply_or_push($replyToken, $userId, $messages);
-  }
-  if (!$ok && $toUserId !== '') {
-    line_push($toUserId, $messages);
+  $resp = curl_exec($ch);
+  $errno = curl_errno($ch);
+  $err = curl_error($ch);
+  $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+
+  if ($errno !== 0 || $http >= 300) {
+    log_debug("LINE reply failed http={$http} errno={$errno} err={$err} resp={$resp}");
+  } else {
+    log_debug("LINE reply ok http={$http}");
   }
 }
 
@@ -1354,7 +1339,7 @@ foreach ($events as $event) {
   if ($type === 'follow' && $userId !== '') {
     if (!welcome_has_sent($userId)) {
       welcome_mark_sent($userId);
-      line_reply_or_push($event['replyToken'], $userId, [
+      line_reply($event['replyToken'], [
         welcome_flex_message(),
       ]);
     }
@@ -1372,7 +1357,7 @@ foreach ($events as $event) {
 
       // รูปทั่วไปไม่ตอบ / ตอบเฉพาะรูปที่มี QR
       if ($bytes !== null && $replyToken !== '' && image_has_qr($bytes)) {
-        line_reply_or_push($replyToken, $userId, [
+        line_reply($replyToken, [
           [
             'type' => 'flex',
             'altText' => 'ใบยืนยันคำสั่งซื้อ',
@@ -1460,7 +1445,7 @@ foreach ($events as $event) {
   // ส่งข้อความแนะนำแค่ "ครั้งแรกที่ทัก" (ถ้ายังไม่เคย)
   if ($userId !== '' && !welcome_has_sent($userId)) {
     welcome_mark_sent($userId);
-    line_reply_or_push($replyToken, $userId, [
+    line_reply($replyToken, [
       welcome_flex_message(),
     ]);
     continue;
@@ -1471,13 +1456,13 @@ foreach ($events as $event) {
   $method = payment_method_from_text($textIn);
   if ($method !== null) {
     if ($userId === '') {
-      line_reply_or_push($replyToken, $userId, [['type' => 'text', 'text' => 'กรุณาเลือกรหัสสินค้าก่อนนะคะ']]);
+      line_reply($replyToken, [['type' => 'text', 'text' => 'กรุณาเลือกรหัสสินค้าก่อนนะคะ']]);
       continue;
     }
 
     $order = pending_order_get($userId);
     if (!$order) {
-      line_reply_or_push($replyToken, $userId, [['type' => 'text', 'text' => 'ยังไม่พบรายการสั่งซื้อค่ะ กรุณาพิมพ์รหัสสินค้า (เช่น NF1) ก่อนนะคะ']]);
+      line_reply($replyToken, [['type' => 'text', 'text' => 'ยังไม่พบรายการสั่งซื้อค่ะ กรุณาพิมพ์รหัสสินค้า (เช่น NF1) ก่อนนะคะ']]);
       continue;
     }
 
@@ -1490,7 +1475,7 @@ foreach ($events as $event) {
       ? flex_invoice_truewallet($productLine, $price)
       : flex_invoice_promptpay($productLine, $price);
 
-    line_reply_or_push($replyToken, $userId, [
+    line_reply($replyToken, [
       ['type' => 'flex', 'altText' => 'ใบเสนอราคา', 'contents' => $contents],
     ]);
 
@@ -1500,7 +1485,7 @@ foreach ($events as $event) {
 
   // A) เมนูหลัก
   if ($textIn === 'เมนู' || $textUpper === 'MENU') {
-    line_reply_or_push($replyToken, $userId, [
+    line_reply($replyToken, [
       ['type' => 'flex', 'altText' => 'เมนูสินค้า', 'contents' => flex_main_menu()],
     ]);
     continue;
@@ -1511,7 +1496,7 @@ foreach ($events as $event) {
   if (isset($cats[$textUpper])) {
     $flex = flex_product($textUpper);
     if ($flex) {
-      line_reply_or_push($replyToken, $userId, [
+      line_reply($replyToken, [
         ['type' => 'flex', 'altText' => 'รายการแพ็กเกจ', 'contents' => $flex],
       ]);
     }
@@ -1520,7 +1505,7 @@ foreach ($events as $event) {
 
   // C) สินค้าอื่น
   if ($textIn === 'สินค้าอื่น' || $textIn === 'อื่นๆ' || $textUpper === 'OTHER') {
-    line_reply_or_push($replyToken, $userId, [
+    line_reply($replyToken, [
       flex_other_products_menu(),
     ]);
     continue;
@@ -1529,19 +1514,19 @@ foreach ($events as $event) {
 
   // C.1) สินค้าเพิ่มเติม: เลือกสินค้า (VIU / PRIME / YOUKU / YOUTUBE)
   if ($textUpper === 'VIU') {
-    line_reply_or_push($replyToken, $userId, [ flex_viu_options() ]);
+    line_reply($replyToken, [ flex_viu_options() ]);
     continue;
   }
   if ($textUpper === 'PRIME' || $textUpper === 'PRIMEVIDEO' || $textUpper === 'PRIME VIDEO') {
-    line_reply_or_push($replyToken, $userId, [ flex_prime_options() ]);
+    line_reply($replyToken, [ flex_prime_options() ]);
     continue;
   }
   if ($textUpper === 'YOUKU') {
-    line_reply_or_push($replyToken, $userId, [ flex_youku_options() ]);
+    line_reply($replyToken, [ flex_youku_options() ]);
     continue;
   }
   if ($textUpper === 'YOUTUBE' || $textUpper === 'YOUTUBE PREMIUM' || $textUpper === 'YTPREMIUM') {
-    line_reply_or_push($replyToken, $userId, [ flex_youtube_options() ]);
+    line_reply($replyToken, [ flex_youtube_options() ]);
     continue;
   }
 
@@ -1566,13 +1551,13 @@ foreach ($events as $event) {
       ]);
 
       // ส่งการ์ดให้เลือกช่องทางชำระเงิน (PromptPay / TrueWallet)
-      line_reply_or_push($replyToken, $userId, [
+      line_reply($replyToken, [
         ['type' => 'flex', 'altText' => 'เลือกช่องทางชำระเงิน', 'contents' => flex_payment_options()],
       ]);
     } else {
       // fallback (กรณีไม่มี userId) ใช้แบบเดิม
       $sum = flex_order_summary($found);
-      line_reply_or_push($replyToken, $userId, [
+      line_reply($replyToken, [
         ['type' => 'text', 'text' => $sum['text']],
         ['type' => 'image', 'originalContentUrl' => $sum['qrUrl'], 'previewImageUrl' => $sum['qrUrl']],
       ]);
@@ -1582,7 +1567,7 @@ foreach ($events as $event) {
 
   // E) ถ้าพิมพ์ว่ามีสลิป/โอนแล้ว (เป็นข้อความ)
   if (mb_stripos($textIn, 'สลิป') !== false || mb_stripos($textIn, 'โอน') !== false) {
-    line_reply_or_push($replyToken, $userId, [
+    line_reply($replyToken, [
       ['type' => 'text', 'text' => 'ส่งสลิปยืนยันด้วยนะคะหากส่งเเล้ว
 รอดำเนินการนะคะหากล่าช้าต้องขออภัยด้วยค่ะ'],
     ]);
@@ -1591,7 +1576,7 @@ foreach ($events as $event) {
 
   // ไม่เข้าใจ -> ไม่ส่งซ้ำๆ (กันสแปม)
   // ถ้าต้องการให้ตอบกลับ ให้ปลดคอมเมนต์ด้านล่าง
-  // line_reply_or_push($replyToken, $userId, [['type' => 'text', 'text' => 'พิมพ์ "เมนู" เพื่อดูรายการสินค้า หรือพิมพ์รหัส (เช่น NF1) ได้เลยค่ะ']]);
+  // line_reply($replyToken, [['type' => 'text', 'text' => 'พิมพ์ "เมนู" เพื่อดูรายการสินค้า หรือพิมพ์รหัส (เช่น NF1) ได้เลยค่ะ']]);
 }
 
 echo 'OK';
