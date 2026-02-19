@@ -1,14 +1,12 @@
 <?php
 declare(strict_types=1);
 
-// ====== Health Check สำหรับ UptimeRobot ======
-if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+// ===== Health Check สำหรับ UptimeRobot =====
+if ($_SERVER['REQUEST_METHOD'] === 'GET' || $_SERVER['REQUEST_METHOD'] === 'HEAD') {
     http_response_code(200);
-    header('Content-Type: text/plain; charset=utf-8');
     echo "OK";
     exit;
 }
-
 
 date_default_timezone_set('Asia/Bangkok');
 
