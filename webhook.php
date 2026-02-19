@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
 
-/**
- * LINE OA Webhook (XAMPP / PHP)
- * - เมนูสินค้า + เลือกแพ็กเกจด้วยปุ่ม (ส่งรหัสอัตโนมัติ) หรือพิมพ์รหัสเอง
- * - สรุปรายการ + ช่องทางชำระเงิน + QR PromptPay (ตามยอด)
- * - ส่งข้อความ “พิมพ์ เมนู …” แค่ครั้งเดียวต่อ user (ครั้งแรกที่ทัก / หรือ follow)
- *
- * ไฟล์นี้วางที่: C:\xampp\htdocs\linebot\webhook.php
- */
+// ====== Health Check สำหรับ UptimeRobot ======
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    http_response_code(200);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "OK";
+    exit;
+}
+
 
 date_default_timezone_set('Asia/Bangkok');
 
