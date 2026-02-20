@@ -359,6 +359,9 @@ function slipok_verify_line_image(string $messageId, ?float $expectedAmount = nu
 // - ตั้งเป็น 0   = ส่งครั้งเดียว "ตลอดไป" (ถ้าเคยส่งแล้ว จะไม่ส่งอีก)
 // - ตั้งเป็น 10800 = ส่งได้ไม่เกินทุก 3 ชั่วโมง (ตามที่ขอ 2–3 ชม/ครั้ง)
 const WELCOME_COOLDOWN_SECONDS = 10800;
+// เปิด/ปิดข้อความทักทายอัตโนมัติ (ผู้ใช้ขอปิด เพื่อไม่ให้ส่งซ้ำเวลาเจ้าของกดคีย์เวิร์ด)
+const ENABLE_WELCOME = false;
+
 
 function welcome_store_path(): string {
   $dir = __DIR__ . '/data';
@@ -1230,7 +1233,7 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
           'type' => 'button',
           'style' => 'primary',
           'color' => '#1D4E89',
-          'action' => ['type' => 'message', 'label' => '📄 แจ้งโอน 📄', 'text' => 'แจ้งโอน'],
+          'action' => ['type' => 'clipboard', 'label' => '📋 คัดลอกพร้อมเพย์', 'clipboardText' => STORE_BANK_ACCOUNT_NO],
         ],
       ],
     ],
@@ -1273,24 +1276,18 @@ function flex_invoice_truewallet(string $productLine, int $price): array {
       ],
     ],
     'footer' => [
-      'type' => 'box',
-      'layout' => 'vertical',
-      'spacing' => 'sm',
-      'contents' => [
-        [
-          'type' => 'button',
-          'style' => 'primary',
-          'color' => '#B91C1C',
-          'action' => ['type' => 'uri', 'label' => 'เปิดแอพ', 'uri' => WALLET_DEEPLINK_URL],
-        ],
-        [
-          'type' => 'button',
-          'style' => 'primary',
-          'color' => '#F59E0B',
-          'action' => ['type' => 'message', 'label' => '📄 แจ้งโอน 📄', 'text' => 'แจ้งโอน'],
-        ],
-      ],
+  'type' => 'box',
+  'layout' => 'vertical',
+  'spacing' => 'sm',
+  'contents' => [
+    [
+      'type' => 'button',
+      'style' => 'primary',
+      'color' => '#F59E0B',
+      'action' => ['type' => 'clipboard', 'label' => '📋 คัดลอกวอเลต', 'clipboardText' => STORE_WALLET_NO],
     ],
+  ],
+],
   ];
 }
 
@@ -1336,7 +1333,7 @@ foreach ($events as $event) {
   $userId = $event['source']['userId'] ?? '';
 
   // 1) ตอนเพิ่มเพื่อน (follow) -> ส่งข้อความครั้งเดียว
-  if ($type === 'follow' && $userId !== '') {
+  if (ENABLE_WELCOME && $type === 'follow' && $userId !== '') {
     if (!welcome_has_sent($userId)) {
       welcome_mark_sent($userId);
       line_reply($event['replyToken'], [
@@ -1441,15 +1438,8 @@ foreach ($events as $event) {
   if ($replyToken === '' || $textIn === '') continue;
 
   $textUpper = strtoupper($textIn);
-
-  // ส่งข้อความแนะนำแค่ "ครั้งแรกที่ทัก" (ถ้ายังไม่เคย)
-  if ($userId !== '' && !welcome_has_sent($userId)) {
-    welcome_mark_sent($userId);
-    line_reply($replyToken, [
-      welcome_flex_message(),
-    ]);
-    continue;
-  }
+  // (ปิด) ไม่ส่งข้อความทักทาย/แนะนำอัตโนมัติ
+  // ผู้ใช้สามารถพิมพ์ "เมนู" เพื่อดูรายการได้เอง
 
 
   // ===== เลือกช่องทางชำระเงิน (หลังจากเลือกรหัสสินค้า) =====
