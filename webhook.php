@@ -1233,7 +1233,7 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
           'type' => 'button',
           'style' => 'primary',
           'color' => '#1D4E89',
-          'action' => ['type' => 'clipboard', 'label' => '📋 คัดลอกพร้อมเพย์', 'clipboardText' => STORE_BANK_ACCOUNT_NO],
+          'action' => ['type' => 'clipboard', 'label' => '📋 คัดลอกเลขบัญชี', 'clipboardText' => STORE_BANK_ACCOUNT_NO],
         ],
       ],
     ],
@@ -1570,3 +1570,4 @@ foreach ($events as $event) {
 }
 
 echo 'OK';
+
