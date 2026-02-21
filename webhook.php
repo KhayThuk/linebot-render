@@ -360,7 +360,7 @@ function slipok_verify_line_image(string $messageId, ?float $expectedAmount = nu
 // - ตั้งเป็น 10800 = ส่งได้ไม่เกินทุก 3 ชั่วโมง (ตามที่ขอ 2–3 ชม/ครั้ง)
 const WELCOME_COOLDOWN_SECONDS = 10800;
 // เปิด/ปิดข้อความทักทายอัตโนมัติ (ผู้ใช้ขอปิด เพื่อไม่ให้ส่งซ้ำเวลาเจ้าของกดคีย์เวิร์ด)
-const ENABLE_WELCOME = false;
+const ENABLE_WELCOME = true;
 
 
 function welcome_store_path(): string {
@@ -436,7 +436,7 @@ function welcome_flex_message(): array {
           ],
           [
             'type' => 'text',
-            'text' => 'ถ้ากดแล้วไม่ขึ้น ให้กดอีกรอบนะคะ',
+            'text' => 'ถ้ากดแล้วไม่ขึ้น รอสักครู่ ระบบกำลังโหลดนะคะ',
             'size' => 'sm',
             'color' => '#888888',
             'wrap' => true
@@ -1233,7 +1233,7 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
           'type' => 'button',
           'style' => 'primary',
           'color' => '#1D4E89',
-          'action' => ['type' => 'clipboard', 'label' => '📋 คัดลอกเลขบัญชี', 'clipboardText' => STORE_BANK_ACCOUNT_NO],
+          'action' => ['type' => 'clipboard', 'label' => '📋 คัดลอกพร้อมเพย์', 'clipboardText' => STORE_BANK_ACCOUNT_NO],
         ],
       ],
     ],
@@ -1326,6 +1326,15 @@ if (!is_array($events) || count($events) === 0) {
   echo 'OK';
   exit;
 }
+
+// ===== ส่ง 200 ให้ LINE เร็วที่สุด แล้วค่อยประมวลผลต่อ =====
+// ช่วยลดปัญหา LINE รอ/รีไทร และลดอาการลูกค้าต้องกดย้ำเมื่อระบบหน่วง
+header('Content-Type: text/plain; charset=utf-8');
+echo 'OK';
+if (function_exists('fastcgi_finish_request')) {
+  @fastcgi_finish_request(); // ปล่อย response ให้ LINE ก่อน (ถ้าเป็น PHP-FPM)
+}
+@ignore_user_abort(true);
 
 foreach ($events as $event) {
   $type = $event['type'] ?? '';
@@ -1438,10 +1447,19 @@ foreach ($events as $event) {
   if ($replyToken === '' || $textIn === '') continue;
 
   $textUpper = strtoupper($textIn);
-  // (ปิด) ไม่ส่งข้อความทักทาย/แนะนำอัตโนมัติ
-  // ผู้ใช้สามารถพิมพ์ "เมนู" เพื่อดูรายการได้เอง
 
 
+  // ===== ทักทายอัตโนมัติ (ส่งตาม cooldown) =====
+  // - ไม่ทักทายเมื่อผู้ใช้พิมพ์ "เมนู" (ให้โชว์เมนูทันที)
+  $isMenuKeyword = ($textIn === 'เมนู' || $textUpper === 'MENU');
+  if (ENABLE_WELCOME && $userId !== '' && !$isMenuKeyword) {
+    if (!welcome_has_sent($userId)) {
+      welcome_mark_sent($userId);
+      line_reply($replyToken, [ welcome_flex_message() ]);
+      continue; // กัน replyToken ถูกใช้ซ้ำในอีเวนต์เดียว
+    }
+  }
+  
   // ===== เลือกช่องทางชำระเงิน (หลังจากเลือกรหัสสินค้า) =====
   $method = payment_method_from_text($textIn);
   if ($method !== null) {
@@ -1570,4 +1588,3 @@ foreach ($events as $event) {
 }
 
 echo 'OK';
-
