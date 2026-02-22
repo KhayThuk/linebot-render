@@ -1197,7 +1197,7 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
       'layout' => 'vertical',
       'spacing' => 'sm',
       'contents' => [
-        ['type' => 'text', 'text' => '📋 ใบเสนอราคา', 'weight' => 'bold', 'size' => 'xl', 'color' => '#1D4E89'],
+        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#1D4E89'],
         ['type' => 'separator', 'margin' => 'md'],
 
         ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#334155'],
@@ -1233,7 +1233,7 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
           'type' => 'button',
           'style' => 'primary',
           'color' => '#1D4E89',
-          'action' => ['type' => 'clipboard', 'label' => '📋 คัดลอกพร้อมเพย์', 'clipboardText' => STORE_BANK_ACCOUNT_NO],
+          'action' => ['type' => 'clipboard', 'label' => '📋 คัดลอกเลขบัญชี', 'clipboardText' => STORE_BANK_ACCOUNT_NO],
         ],
       ],
     ],
@@ -1248,7 +1248,7 @@ function flex_invoice_truewallet(string $productLine, int $price): array {
       'layout' => 'vertical',
       'spacing' => 'sm',
       'contents' => [
-        ['type' => 'text', 'text' => '📋 ใบเสนอราคา', 'weight' => 'bold', 'size' => 'xl', 'color' => '#F97316'],
+        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#F97316'],
         ['type' => 'separator', 'margin' => 'md'],
 
         ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#334155'],
@@ -1588,3 +1588,4 @@ foreach ($events as $event) {
 }
 
 echo 'OK';
+
