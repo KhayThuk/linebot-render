@@ -1,29 +1,6 @@
 <?php
 declare(strict_types=1);
 
-function line_get_display_name($userId, $channelAccessToken) {
-  if (!$userId) return null;
-
-  $url = "https://api.line.me/v2/bot/profile/" . urlencode($userId);
-
-  $ch = curl_init($url);
-  curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => [
-      "Authorization: Bearer {$channelAccessToken}"
-    ],
-    CURLOPT_TIMEOUT => 8,
-  ]);
-
-  $res = curl_exec($ch);
-  $http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-  curl_close($ch);
-
-  if ($http !== 200 || !$res) return null;
-
-  $json = json_decode($res, true);
-  return $json['displayName'] ?? null;
-}
 /**
  * LINE OA Webhook (XAMPP / PHP)
  * - เมนูสินค้า + เลือกแพ็กเกจด้วยปุ่ม (ส่งรหัสอัตโนมัติ) หรือพิมพ์รหัสเอง
@@ -1228,7 +1205,7 @@ function flex_payment_options(): array {
   ];
 }
 
-function flex_invoice_promptpay(string $productLine, int $price, string $displayName): array {
+function flex_invoice_promptpay(string $productLine, int $price): array {
   return [
     'type' => 'bubble',
     'body' => [
@@ -1236,18 +1213,7 @@ function flex_invoice_promptpay(string $productLine, int $price, string $display
       'layout' => 'vertical',
       'spacing' => 'sm',
       'contents' => [
-        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า',
-                  'weight' => 'bold',
-                  'size' => 'lg',
-                ],
-                [
-                  'type' => 'text',
-                  'text' => "คุณ {$displayName}",
-                  'size' => 'sm',
-                  'color' => '#555555',
-                  'wrap' => true,
-                ],
-                ['type' => 'spacer', 'size' => 'sm'],
+        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#1D4E89'],
         ['type' => 'separator', 'margin' => 'md'],
 
         ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#334155'],
@@ -1298,19 +1264,7 @@ function flex_invoice_truewallet(string $productLine, int $price): array {
       'layout' => 'vertical',
       'spacing' => 'sm',
       'contents' => [
-        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า',
-                  'weight' => 'bold',
-                  'size' => 'lg',
-                ],
-                [
-                  'type' => 'text',
-                  'text' => "คุณ {$displayName}",
-                  'size' => 'sm',
-                  'color' => '#555555',
-                  'wrap' => true,
-                ],
-                [
-                  'type' => 'text', 'weight' => 'bold', 'size' => 'xl', 'color' => '#F97316'],
+        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#F97316'],
         ['type' => 'separator', 'margin' => 'md'],
 
         ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#334155'],
@@ -1402,9 +1356,6 @@ foreach ($events as $event) {
   $type = $event['type'] ?? '';
   $sourceType = $event['source']['type'] ?? '';
   $userId = $event['source']['userId'] ?? '';
-  $displayName = ($userId !== '') ? (line_get_display_name($userId, CHANNEL_ACCESS_TOKEN) ?? '') : '';
-  if ($displayName === '') { $displayName = 'ลูกค้า'; }
-
   $chatKey = chat_key($event);
 
   // 1) ตอนเพิ่มเพื่อน (follow) -> ส่งข้อความครั้งเดียว
@@ -1455,7 +1406,6 @@ foreach ($events as $event) {
                     'align' => 'center',
                     'color' => '#888888',
                   ],
-                  
                   [
                     'type' => 'separator',
                     'margin' => 'md',
@@ -1535,7 +1485,7 @@ foreach ($events as $event) {
 
     $contents = ($method === 'wallet')
       ? flex_invoice_truewallet($productLine, $price)
-      : flex_invoice_promptpay($productLine, $price, $displayName);
+      : flex_invoice_promptpay($productLine, $price);
 
     line_reply($replyToken, [
       ['type' => 'flex', 'altText' => 'ใบเสนอราคา', 'contents' => $contents],
