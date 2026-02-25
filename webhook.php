@@ -1236,7 +1236,19 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
       'layout' => 'vertical',
       'spacing' => 'sm',
       'contents' => [
-        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#1D4E89'],
+        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า',
+                  'weight' => 'bold',
+                  'size' => 'lg',
+                ],
+                [
+                  'type' => 'text',
+                  'text' => "คุณ {$displayName}",
+                  'size' => 'sm',
+                  'color' => '#555555',
+                  'wrap' => true,
+                ],
+                [
+                  'type' => 'text', 'weight' => 'bold', 'size' => 'xl', 'color' => '#1D4E89'],
         ['type' => 'separator', 'margin' => 'md'],
 
         ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#334155'],
@@ -1287,7 +1299,19 @@ function flex_invoice_truewallet(string $productLine, int $price): array {
       'layout' => 'vertical',
       'spacing' => 'sm',
       'contents' => [
-        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#F97316'],
+        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า',
+                  'weight' => 'bold',
+                  'size' => 'lg',
+                ],
+                [
+                  'type' => 'text',
+                  'text' => "คุณ {$displayName}",
+                  'size' => 'sm',
+                  'color' => '#555555',
+                  'wrap' => true,
+                ],
+                [
+                  'type' => 'text', 'weight' => 'bold', 'size' => 'xl', 'color' => '#F97316'],
         ['type' => 'separator', 'margin' => 'md'],
 
         ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#334155'],
@@ -1429,14 +1453,7 @@ foreach ($events as $event) {
                     'align' => 'center',
                     'color' => '#888888',
                   ],
-                  [
-                    'type' => 'text',
-                    'text' => "คุณ {$displayName}",
-                    'size' => 'sm',
-                    'align' => 'center',
-                    'color' => '#444444',
-                    'wrap' => true,
-                  ],
+                  
                   [
                     'type' => 'text',
                     'size' => 'xs',
