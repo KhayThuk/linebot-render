@@ -1,29 +1,6 @@
 <?php
 declare(strict_types=1);
 
-function line_get_display_name($userId, $channelAccessToken) {
-  if (!$userId) return null;
-
-  $url = "https://api.line.me/v2/bot/profile/" . urlencode($userId);
-
-  $ch = curl_init($url);
-  curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => [
-      "Authorization: Bearer {$channelAccessToken}"
-    ],
-    CURLOPT_TIMEOUT => 8,
-  ]);
-
-  $res = curl_exec($ch);
-  $http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-  curl_close($ch);
-
-  if ($http !== 200 || !$res) return null;
-
-  $json = json_decode($res, true);
-  return $json['displayName'] ?? null;
-}
 /**
  * LINE OA Webhook (XAMPP / PHP)
  * - เมนูสินค้า + เลือกแพ็กเกจด้วยปุ่ม (ส่งรหัสอัตโนมัติ) หรือพิมพ์รหัสเอง
@@ -1236,19 +1213,7 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
       'layout' => 'vertical',
       'spacing' => 'sm',
       'contents' => [
-        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า',
-                  'weight' => 'bold',
-                  'size' => 'lg',
-                ],
-                [
-                  'type' => 'text',
-                  'text' => "คุณ {$displayName}",
-                  'size' => 'sm',
-                  'color' => '#555555',
-                  'wrap' => true,
-                ],
-                [
-                  'type' => 'text', 'weight' => 'bold', 'size' => 'xl', 'color' => '#1D4E89'],
+        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#1D4E89'],
         ['type' => 'separator', 'margin' => 'md'],
 
         ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#334155'],
@@ -1299,19 +1264,7 @@ function flex_invoice_truewallet(string $productLine, int $price): array {
       'layout' => 'vertical',
       'spacing' => 'sm',
       'contents' => [
-        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า',
-                  'weight' => 'bold',
-                  'size' => 'lg',
-                ],
-                [
-                  'type' => 'text',
-                  'text' => "คุณ {$displayName}",
-                  'size' => 'sm',
-                  'color' => '#555555',
-                  'wrap' => true,
-                ],
-                [
-                  'type' => 'text', 'weight' => 'bold', 'size' => 'xl', 'color' => '#F97316'],
+        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#F97316'],
         ['type' => 'separator', 'margin' => 'md'],
 
         ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#334155'],
@@ -1449,13 +1402,6 @@ foreach ($events as $event) {
                   [
                     'type' => 'text',
                     'text' => 'OFFICIAL NOTICE',
-                    'size' => 'xs',
-                    'align' => 'center',
-                    'color' => '#888888',
-                  ],
-                  
-                  [
-                    'type' => 'text',
                     'size' => 'xs',
                     'align' => 'center',
                     'color' => '#888888',
