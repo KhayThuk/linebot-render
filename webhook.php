@@ -93,6 +93,263 @@ function line_reply(string $replyToken, array $messages): void {
   }
 }
 
+
+/* =========================
+   2.2) LINE GET PROFILE (ดึงรูป+ชื่อ)
+   ========================= */
+function line_get_profile(string $userId): ?array {
+  if ($userId === '') return null;
+  $url = 'https://api.line.me/v2/bot/profile/' . rawurlencode($userId);
+
+  $ch = curl_init($url);
+  curl_setopt_array($ch, [
+    CURLOPT_HTTPGET => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => [
+      'Authorization: Bearer ' . CHANNEL_ACCESS_TOKEN,
+    ],
+    CURLOPT_TIMEOUT => 8,
+  ]);
+
+  $resp = curl_exec($ch);
+  $errno = curl_errno($ch);
+  $err = curl_error($ch);
+  $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+
+  if (!is_string($resp) || $errno !== 0 || $http >= 300) {
+    log_debug("LINE get profile failed http={$http} errno={$errno} err={$err} resp={$resp}");
+    return null;
+  }
+
+  $j = json_decode($resp, true);
+  if (!is_array($j)) return null;
+
+  return [
+    'displayName' => (string)($j['displayName'] ?? ''),
+    'pictureUrl'  => (string)($j['pictureUrl'] ?? ''),
+    'statusMessage' => (string)($j['statusMessage'] ?? ''),
+  ];
+}
+
+/* =========================
+   2.3) SUPPORT FLOW STATE (แจ้งปัญหาแบบถามทีละข้อ)
+   ========================= */
+function support_store_path(): string {
+  $dir = __DIR__ . '/data';
+  if (!is_dir($dir)) @mkdir($dir, 0777, true);
+  return $dir . '/support_state.json';
+}
+function support_get(string $userId): ?array {
+  if ($userId === '') return null;
+  $path = support_store_path();
+  if (!is_file($path)) return null;
+  $raw = @file_get_contents($path);
+  if (!$raw) return null;
+  $data = json_decode((string)$raw, true);
+  if (!is_array($data)) return null;
+  $st = $data[$userId] ?? null;
+  return is_array($st) ? $st : null;
+}
+function support_set(string $userId, array $state): void {
+  if ($userId === '') return;
+  $path = support_store_path();
+  $data = [];
+  if (is_file($path)) {
+    $raw = @file_get_contents($path);
+    $j = json_decode((string)$raw, true);
+    if (is_array($j)) $data = $j;
+  }
+  $state['ts'] = time();
+  $data[$userId] = $state;
+  @file_put_contents($path, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+}
+function support_clear(string $userId): void {
+  if ($userId === '') return;
+  $path = support_store_path();
+  if (!is_file($path)) return;
+  $raw = @file_get_contents($path);
+  $data = json_decode((string)$raw, true);
+  if (!is_array($data)) return;
+  unset($data[$userId]);
+  @file_put_contents($path, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+}
+
+/* =========================
+   2.4) FLEX: โปรไฟล์/หน้าแรก (โทนครีม)
+   ========================= */
+function flex_profile_home(string $displayName, string $pictureUrl): array {
+  $name = trim($displayName) !== '' ? $displayName : 'ลูกค้า';
+  $pic  = trim($pictureUrl) !== '' ? $pictureUrl : 'https://dummyimage.com/200x200/ddd/000.png&text=USER';
+
+  return [
+    'type' => 'bubble',
+    'size' => 'mega',
+    'styles' => [
+      'body' => ['backgroundColor' => '#FFF7E6'],
+      'footer' => ['backgroundColor' => '#FFF7E6'],
+    ],
+    'body' => [
+      'type' => 'box',
+      'layout' => 'vertical',
+      'spacing' => 'md',
+      'contents' => [
+        [
+          'type' => 'box',
+          'layout' => 'vertical',
+          'contents' => [
+            [
+              'type' => 'image',
+              'url' => $pic,
+              'size' => 'xxl',
+              'aspectMode' => 'cover',
+              'aspectRatio' => '1:1',
+            ],
+          ],
+          'cornerRadius' => '100px',
+          'width' => '120px',
+          'height' => '120px',
+          'align' => 'center',
+          'borderWidth' => '3px',
+          'borderColor' => '#F2C94C',
+        ],
+        [
+          'type' => 'text',
+          'text' => $name,
+          'weight' => 'bold',
+          'size' => 'xl',
+          'align' => 'center',
+          'wrap' => true,
+          'color' => '#3B2F2F',
+        ],
+        [
+          'type' => 'text',
+          'text' => 'ยินดีต้อนรับ 👋 เลือกเมนูด้านล่างได้เลย',
+          'size' => 'sm',
+          'align' => 'center',
+          'wrap' => true,
+          'color' => '#6B5B4D',
+        ],
+        [
+          'type' => 'separator',
+          'margin' => 'md',
+          'color' => '#E8DCC8',
+        ],
+        [
+          'type' => 'box',
+          'layout' => 'vertical',
+          'spacing' => 'sm',
+          'margin' => 'md',
+          'contents' => [
+            [
+              'type' => 'button',
+              'style' => 'primary',
+              'color' => '#F2C94C',
+              'action' => ['type' => 'message', 'label' => 'สั่งซื้อสินค้า', 'text' => 'เมนู'],
+            ],
+            [
+              'type' => 'button',
+              'style' => 'secondary',
+              'action' => ['type' => 'message', 'label' => 'วิธีการสมัคร / วิธีสั่งซื้อ', 'text' => 'วิธีการสมัคร'],
+            ],
+            [
+              'type' => 'button',
+              'style' => 'secondary',
+              'action' => ['type' => 'message', 'label' => 'แจ้งปัญหาการใช้งาน', 'text' => 'แจ้งปัญหา'],
+            ],
+          ],
+        ],
+      ],
+    ],
+    'footer' => [
+      'type' => 'box',
+      'layout' => 'vertical',
+      'spacing' => 'sm',
+      'contents' => [
+        [
+          'type' => 'text',
+          'text' => 'เวลาทำการ 10:00–00:00 น. (งดเร่ง ทีมงานตอบตามคิว)',
+          'size' => 'xs',
+          'wrap' => true,
+          'align' => 'center',
+          'color' => '#8B7E74',
+        ],
+      ],
+    ],
+  ];
+}
+
+function flex_howto(): array {
+  return [
+    'type' => 'bubble',
+    'size' => 'mega',
+    'styles' => [
+      'body' => ['backgroundColor' => '#FFF7E6'],
+    ],
+    'body' => [
+      'type' => 'box',
+      'layout' => 'vertical',
+      'spacing' => 'md',
+      'contents' => [
+        ['type' => 'text', 'text' => 'วิธีการสมัคร / วิธีสั่งซื้อ', 'weight' => 'bold', 'size' => 'xl', 'wrap' => true, 'color' => '#3B2F2F'],
+        ['type' => 'separator', 'margin' => 'md', 'color' => '#E8DCC8'],
+        [
+          'type' => 'box',
+          'layout' => 'vertical',
+          'spacing' => 'sm',
+          'margin' => 'md',
+          'contents' => [
+            ['type' => 'text', 'text' => '1) กด “สั่งซื้อสินค้า” หรือพิมพ์คำว่า เมนู', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => '2) เลือกแอพ/แพ็กเกจที่ต้องการ ระบบจะสรุปยอดให้', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => '3) เลือกช่องทางชำระเงิน (พร้อมเพย์/วอเลต) ระบบจะส่งเลข/QR ให้', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => '4) โอนเงินแล้ว “ส่งสลิป” ในแชทนี้ได้เลย', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => '5) ทีมงานตรวจสอบ แล้วส่งข้อมูลใช้งาน/รหัสให้ในแชทนี้', 'wrap' => true, 'color' => '#6B5B4D'],
+          ],
+        ],
+      ],
+    ],
+  ];
+}
+
+function flex_support_info(): array {
+  return [
+    'type' => 'bubble',
+    'size' => 'mega',
+    'styles' => [
+      'body' => ['backgroundColor' => '#FFF7E6'],
+    ],
+    'body' => [
+      'type' => 'box',
+      'layout' => 'vertical',
+      'spacing' => 'md',
+      'contents' => [
+        ['type' => 'text', 'text' => 'แจ้งปัญหาการใช้งาน', 'weight' => 'bold', 'size' => 'xl', 'wrap' => true, 'color' => '#3B2F2F'],
+        ['type' => 'separator', 'margin' => 'md', 'color' => '#E8DCC8'],
+        [
+          'type' => 'box',
+          'layout' => 'vertical',
+          'spacing' => 'sm',
+          'margin' => 'md',
+          'contents' => [
+            ['type' => 'text', 'text' => 'เตรียมข้อมูลก่อนแจ้ง', 'weight' => 'bold', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => '1) ชื่อแอพที่สมัคร', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => '2) ปัญหาการใช้งานคืออะไร', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => '3) แคป/ถ่ายภาพหน้าจอที่มีปัญหา', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => 'เวลาทำการ 10:00-00:00 น. งดเร่ง ทีมงานตอบตามคิว', 'size' => 'xs', 'wrap' => true, 'color' => '#8B7E74', 'margin' => 'md'],
+          ],
+        ],
+        [
+          'type' => 'button',
+          'style' => 'primary',
+          'color' => '#F2C94C',
+          'action' => ['type' => 'message', 'label' => 'เริ่มแจ้งปัญหา', 'text' => 'เริ่มแจ้งปัญหา'],
+        ],
+      ],
+    ],
+  ];
+}
+
+
 /* =========================
    2.5) LINE GET CONTENT + SLIPOK CHECK
    ========================= */
@@ -426,11 +683,11 @@ function welcome_mark_sent(string $chatKey): void {
   );
 }
 
-// Flex Message: ข้อความต้อนรับ + ปุ่ม "เมนู"
+// Flex Message: ข้อความต้อนรับ + 3 ปุ่ม (เหมือนรูปที่ 2)
 function welcome_flex_message(): array {
   return [
     'type' => 'flex',
-    'altText' => 'สวัสดีค่ะ 😊 กดเมนูเพื่อสมัครแอพ',
+    'altText' => 'สวัสดีค่ะ 😊 กดเลือกรายการที่ท่านต้องการ',
     'contents' => [
       'type' => 'bubble',
       'body' => [
@@ -447,11 +704,6 @@ function welcome_flex_message(): array {
           ],
           [
             'type' => 'text',
-            'text' => 'หากต้องการสมัครแอพ กดที่คำว่า “เมนู” ได้เลยค่ะ',
-            'wrap' => true
-          ],
-          [
-            'type' => 'text',
             'text' => 'ถ้ากดแล้วไม่ขึ้น รอสักครู่ ระบบกำลังโหลดนะคะ',
             'size' => 'sm',
             'color' => '#888888',
@@ -464,13 +716,34 @@ function welcome_flex_message(): array {
         'layout' => 'vertical',
         'spacing' => 'sm',
         'contents' => [
+          // ปุ่ม 1: สีเขียว
           [
             'type' => 'button',
             'style' => 'primary',
             'action' => [
               'type' => 'message',
-              'label' => 'เมนู',
+              'label' => 'สั่งซื้อสินค้า',
               'text' => 'เมนู'
+            ]
+          ],
+          // ปุ่ม 2: สีเทา
+          [
+            'type' => 'button',
+            'style' => 'secondary',
+            'action' => [
+              'type' => 'message',
+              'label' => 'วิธีการสมัคร / วิธีสั่งซื้อ',
+              'text' => 'วิธีการสมัคร'
+            ]
+          ],
+          // ปุ่ม 3: สีเทา
+          [
+            'type' => 'button',
+            'style' => 'secondary',
+            'action' => [
+              'type' => 'message',
+              'label' => 'แจ้งปัญหาการใช้งาน',
+              'text' => 'แจ้งปัญหาการใช้งาน'
             ]
           ],
         ],
@@ -494,7 +767,7 @@ function last_order_get(string $userId): ?float {
   if (!$raw) return null;
   $data = json_decode($raw, true);
   if (!is_array($data)) return null;
-  if (!isset($data[$chatKey])) return null;
+  if (!isset($data[$userId])) return null;
   $v = $data[$userId];
   if (!is_numeric($v)) return null;
   return (float)$v;
@@ -1362,8 +1635,11 @@ foreach ($events as $event) {
   if (ENABLE_WELCOME && $type === 'follow' && $chatKey !== '') {
     if (!welcome_has_sent($chatKey)) {
       welcome_mark_sent($chatKey);
+        $p = ($userId !== '') ? line_get_profile($userId) : null;
+      $name = is_array($p) ? (string)($p['displayName'] ?? '') : '';
+      $pic  = is_array($p) ? (string)($p['pictureUrl'] ?? '') : '';
       line_reply($event['replyToken'], [
-        welcome_flex_message(),
+        ['type' => 'flex', 'altText' => 'เมนูหลัก', 'contents' => flex_profile_home($name, $pic)],
       ]);
     }
     continue;
@@ -1377,6 +1653,42 @@ foreach ($events as $event) {
       $messageId  = $event['message']['id'] ?? '';
 
       $bytes = ($messageId !== '') ? line_get_message_content($messageId) : null;
+
+// ถ้ากำลังอยู่ในโหมดแจ้งปัญหา (รอรูป) ให้รับรูปนี้เป็นหลักฐาน แล้วปิดเคส
+if ($userId !== '') {
+  $st = support_get($userId);
+  if (is_array($st) && (int)($st['step'] ?? 0) === 3) {
+    $app = (string)($st['app'] ?? '');
+    $issue = (string)($st['issue'] ?? '');
+    support_clear($userId);
+
+    line_reply($replyToken, [
+      [
+        'type' => 'flex',
+        'altText' => 'รับแจ้งปัญหาแล้ว',
+        'contents' => [
+          'type' => 'bubble',
+          'styles' => ['body' => ['backgroundColor' => '#FFF7E6']],
+          'body' => [
+            'type' => 'box',
+            'layout' => 'vertical',
+            'spacing' => 'md',
+            'contents' => [
+              ['type' => 'text', 'text' => '✅ รับแจ้งปัญหาแล้ว', 'weight' => 'bold', 'size' => 'lg', 'align' => 'center', 'color' => '#3B2F2F'],
+              ['type' => 'separator', 'margin' => 'md', 'color' => '#E8DCC8'],
+              ['type' => 'text', 'text' => 'ชื่อแอพ: ' . ($app !== '' ? $app : '-'), 'wrap' => true, 'color' => '#6B5B4D'],
+              ['type' => 'text', 'text' => 'ปัญหา: ' . ($issue !== '' ? $issue : '-'), 'wrap' => true, 'color' => '#6B5B4D'],
+              ['type' => 'text', 'text' => 'ได้รับภาพหน้าจอแล้ว ทีมงานจะตรวจสอบและตอบกลับในแชทนี้ค่ะ', 'wrap' => true, 'color' => '#6B5B4D'],
+              ['type' => 'text', 'text' => 'เวลาทำการ 10:00–00:00 น. งดเร่ง ทีมงานตอบตามคิว', 'size' => 'xs', 'wrap' => true, 'color' => '#8B7E74'],
+            ],
+          ],
+        ],
+      ],
+    ]);
+    continue;
+  }
+}
+
 
       // รูปทั่วไปไม่ตอบ / ตอบเฉพาะรูปที่มี QR
       if ($bytes !== null && $replyToken !== '' && image_has_qr($bytes)) {
@@ -1464,6 +1776,76 @@ foreach ($events as $event) {
   if ($replyToken === '' || $textIn === '') continue;
 
   $textUpper = strtoupper($textIn);
+
+// ===== เมนูโปรไฟล์ (ตามรูปตัวอย่าง) =====
+if ($textIn === 'โปรไฟล์' || $textUpper === 'PROFILE') {
+  $p = ($userId !== '') ? line_get_profile($userId) : null;
+  $name = is_array($p) ? (string)($p['displayName'] ?? '') : '';
+  $pic  = is_array($p) ? (string)($p['pictureUrl'] ?? '') : '';
+  line_reply($replyToken, [
+    ['type' => 'flex', 'altText' => 'เมนูหลัก', 'contents' => flex_profile_home($name, $pic)],
+  ]);
+  continue;
+}
+
+// ===== วิธีการสมัคร / วิธีสั่งซื้อ =====
+if ($textIn === 'วิธีการสมัคร' || $textIn === 'วิธีใช้' || $textUpper === 'HOWTO') {
+  line_reply($replyToken, [
+    ['type' => 'flex', 'altText' => 'วิธีการสมัคร', 'contents' => flex_howto()],
+  ]);
+  continue;
+}
+
+// ===== แจ้งปัญหา =====
+if ($textIn === 'แจ้งปัญหา' || $textIn === 'แจ้งปัญหาการใช้งาน') {
+  line_reply($replyToken, [
+    ['type' => 'flex', 'altText' => 'แจ้งปัญหาการใช้งาน', 'contents' => flex_support_info()],
+  ]);
+  continue;
+}
+
+// ===== เริ่มแจ้งปัญหา (ถามทีละข้อ) =====
+if ($textIn === 'เริ่มแจ้งปัญหา') {
+  if ($userId === '') {
+    line_reply($replyToken, [['type' => 'text', 'text' => 'ขออภัย ระบบไม่พบ userId (กรณีห้องแชทบางแบบ) กรุณาพิมพ์รายละเอียดปัญหามาได้เลยค่ะ']]);
+    continue;
+  }
+  support_set($userId, ['step' => 1, 'app' => '', 'issue' => '']);
+  line_reply($replyToken, [['type' => 'text', 'text' => "กรุณาพิมพ์ “ชื่อแอพที่สมัคร” เช่น Netflix / iQIYI / Disney+"]]);
+  continue;
+}
+
+// ===== ถ้ากำลังอยู่ในโหมดแจ้งปัญหา ให้รับข้อความตาม step =====
+if ($userId !== '') {
+  $st = support_get($userId);
+  if (is_array($st)) {
+    $step = (int)($st['step'] ?? 0);
+
+    if ($step === 1) {
+      $st['app'] = $textIn;
+      $st['step'] = 2;
+      support_set($userId, $st);
+      line_reply($replyToken, [['type' => 'text', 'text' => "ขอบคุณค่ะ ✅\nตอนนี้พิมพ์ “ปัญหาการใช้งาน” ที่เจอ (อธิบายสั้นๆได้เลย)"]]);
+      continue;
+    }
+
+    if ($step === 2) {
+      $st['issue'] = $textIn;
+      $st['step'] = 3;
+      support_set($userId, $st);
+      line_reply($replyToken, [['type' => 'text', 'text' => "รับทราบค่ะ ✅\nขั้นตอนสุดท้าย: ส่ง “แคป/ภาพหน้าจอ” ที่มีปัญหาในแชทนี้ได้เลย"]]);
+      continue;
+    }
+
+    if ($step === 3) {
+      // รอรูป ถ้าลูกค้าพิมพ์มา ให้เตือนส่งรูป
+      line_reply($replyToken, [['type' => 'text', 'text' => "ตอนนี้ระบบรอ “ภาพหน้าจอ” อยู่ค่ะ 🙏\nกรุณาส่งรูปในแชทนี้ได้เลย"]]);
+      continue;
+    }
+  }
+}
+
+
   // ===== เลือกช่องทางชำระเงิน (หลังจากเลือกรหัสสินค้า) =====
   $method = payment_method_from_text($textIn);
   if ($method !== null) {
@@ -1591,7 +1973,10 @@ foreach ($events as $event) {
   // ถ้าไม่เข้าใจ และยังไม่เคยทักทายภายใน 24 ชม. ของ "แชทนั้นๆ" -> ส่งทักทาย 1 ครั้ง
   if (ENABLE_WELCOME && $chatKey !== '' && !welcome_has_sent($chatKey)) {
     welcome_mark_sent($chatKey);
-    line_reply($replyToken, [ welcome_flex_message() ]);
+      $p = ($userId !== '') ? line_get_profile($userId) : null;
+    $name = is_array($p) ? (string)($p['displayName'] ?? '') : '';
+    $pic  = is_array($p) ? (string)($p['pictureUrl'] ?? '') : '';
+    line_reply($replyToken, [ ['type' => 'flex', 'altText' => 'เมนูหลัก', 'contents' => flex_profile_home($name, $pic)] ]);
     continue;
   }
 
@@ -1601,3 +1986,4 @@ foreach ($events as $event) {
 }
 
 echo 'OK';
+
