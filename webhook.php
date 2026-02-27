@@ -342,7 +342,7 @@ function flex_support_info(): array {
           'type' => 'button',
           'style' => 'primary',
           'color' => '#F2C94C',
-          'action' => ['type' => 'message', 'label' => 'เริ่มแจ้งปัญหา', 'text' => 'เริ่มแจ้งปัญหา'],
+          'action' => ['type' => 'message', 'label' => 'แจ้งปัญหา', 'text' => 'แจ้งปัญหา'],
         ],
       ],
     ],
@@ -733,31 +733,25 @@ function should_greet_by_inactivity(string $chatKey): bool {
 function welcome_flex_message(): array {
   return [
     'type' => 'flex',
-    'altText' => 'สวัสดีค่ะ 😊 กดเมนูเพื่อสมัครแอพ',
+    'altText' => 'สวัสดีค่ะ 😊 เลือกรายการที่ต้องการได้เลย',
     'contents' => [
       'type' => 'bubble',
+      'size' => 'mega',
       'body' => [
         'type' => 'box',
         'layout' => 'vertical',
-        'spacing' => 'sm',
+        'spacing' => 'md',
         'contents' => [
           [
             'type' => 'text',
-            'text' => 'สวัสดีค่ะ 😊',
+            'text' => 'สวัสดีค่า 😊',
             'weight' => 'bold',
-            'size' => 'lg',
+            'size' => 'xl',
             'wrap' => true
           ],
           [
             'type' => 'text',
-            'text' => 'หากต้องการสมัครแอพ กดที่คำว่า “เมนู” ได้เลยค่ะ',
-            'wrap' => true
-          ],
-          [
-            'type' => 'text',
-            'text' => 'ถ้ากดแล้วไม่ขึ้น รอสักครู่ ระบบกำลังโหลดนะคะ',
-            'size' => 'sm',
-            'color' => '#888888',
+            'text' => 'กดเลือกรายการที่ท่านต้องการได้เลยนะคะ',
             'wrap' => true
           ],
         ],
@@ -772,8 +766,26 @@ function welcome_flex_message(): array {
             'style' => 'primary',
             'action' => [
               'type' => 'message',
-              'label' => 'เมนู',
+              'label' => 'สั่งซื้อสินค้า',
               'text' => 'เมนู'
+            ]
+          ],
+          [
+            'type' => 'button',
+            'style' => 'secondary',
+            'action' => [
+              'type' => 'message',
+              'label' => 'วิธีการสมัคร',
+              'text' => 'วิธีการสมัคร'
+            ]
+          ],
+          [
+            'type' => 'button',
+            'style' => 'secondary',
+            'action' => [
+              'type' => 'message',
+              'label' => 'แจ้งปัญหาการใช้งาน',
+              'text' => 'แจ้งปัญหาการใช้งาน'
             ]
           ],
         ],
@@ -781,6 +793,7 @@ function welcome_flex_message(): array {
     ],
   ];
 }
+
 
 /* =========================
    3.5) LAST ORDER (เก็บยอดล่าสุดต่อ user)
@@ -1810,35 +1823,37 @@ if ($userId !== '') {
   if ($chatKey !== '') inbound_mark_now($chatKey);
 
   // ===== ทักทายครั้งแรก: ส่ง FLEX ตามรูป (ปุ่มกดได้ -> ส่งคำว่า "เมนู") =====
-  // เงื่อนไขใหม่:
-  // - ถ้าข้อความแรกเป็น "คีย์เวิร์ด/ปุ่มเมนู" ที่ตั้งไว้ (เช่น NETFLIX, IQIYI, เมนู ฯลฯ)
-  //   => ไม่ต้องส่งคำทักทาย แต่ "มาร์คว่าเคยทักแล้ว" เพื่อกันไม่ให้ข้อความถัดไปโดนทักทายย้อนหลัง
-  // - ถ้าข้อความแรกไม่ใช่คีย์เวิร์ด
-  //   => ส่งคำทักทาย 1 ครั้ง แล้วค่อยให้ผู้ใช้พิมพ์/กดเมนูต่อ
+  // เงื่อนไขตามที่ขอ:
+  // - ถ้าลูกค้า "ไม่เคยทัก" แล้วทักมาเป็นคีย์เวิร์ดที่ตั้งไว้ (เช่น เมนู/ชื่อสินค้า/วิธีการสมัคร/แจ้งปัญหา) -> ไม่ต้องส่งทักทาย
+  //   แต่ต้อง mark ว่าเคยทักแล้ว เพื่อไม่ให้ข้อความถัดไปโดนทักทายย้อนหลัง
+  // - ถ้าข้อความไม่ใช่คีย์เวิร์ด -> ส่งทักทายตามปกติ
+
   if (ENABLE_WELCOME && $chatKey !== '' && !welcome_has_sent($chatKey)) {
 
-    // คีย์เวิร์ดที่ถือว่าเป็น "เริ่มใช้งานด้วยเมนู" (ไม่ต้องทักทาย)
+    // กลุ่มคีย์เวิร์ดที่ "ไม่ต้องทักทาย" (เพิ่มได้ตามต้องการ)
     $noWelcomeKeywords = [
       'เมนู','MENU',
-      'NETFLIX','IQYI','DISNEY+','DISNEY','WETV','HBO MAX','HBOMAX','HBO',
-      'สินค้าอื่นๆ',
-      'สั่งซื้อสินค้า',
-      'วิธีการสมัคร','วิธีสมัคร','วิธีใช้','HOWTO',
-      'แจ้งปัญหาการใช้งาน','แจ้งปัญหา',
-      'โปรไฟล์','PROFILE',
+      // เมนู/บริการ
+      'สั่งซื้อสินค้า','BUY','ORDER',
+      'วิธีการสมัคร','วิธีใช้','HOWTO',
+      'แจ้งปัญหาการใช้งาน','แจ้งปัญหา','เริ่มแจ้งปัญหา',
+      // หมวดสินค้า (ตามปุ่มเมนูสินค้า)
+      'NETFLIX','IQYI','DISNEY+','DISNEY PLUS','WETV','HBO MAX','HBO',
+      'สินค้าอื่นๆ','สินค้าอื่นๆ'
     ];
 
-    $isKeywordFirst = in_array($textIn, $noWelcomeKeywords, true) || in_array($textUpper, $noWelcomeKeywords, true);
+    // normalize ข้อความ
+    $t = trim($textIn);
+    $tUpper = strtoupper($t);
 
-    // รหัสแพ็กเกจแบบสั้น (ตัวอย่าง: NF1, DS4, IQ2) => ถือว่าเป็นคีย์เวิร์ดเช่นกัน
-    if (!$isKeywordFirst && preg_match('/^[A-Z]{1,5}\d{1,4}$/', $textUpper)) {
-      $isKeywordFirst = true;
-    }
+    $isKeyword = in_array($t, $noWelcomeKeywords, true) || in_array($tUpper, $noWelcomeKeywords, true);
 
-    if ($isKeywordFirst) {
-      // ไม่ส่งทักทาย แต่กันไม่ให้ข้อความถัดไปโดนทักทายย้อนหลัง
+    if ($isKeyword) {
+      // mark ว่าเคยทักแล้ว แต่ "ไม่ส่ง" ข้อความทักทาย
       welcome_mark_sent($chatKey);
+      // ปล่อยให้ไหลไปทำงานตามคีย์เวิร์ดด้านล่าง
     } else {
+      // ไม่ใช่คีย์เวิร์ด -> ส่งทักทายตามปกติ
       welcome_mark_sent($chatKey);
       line_reply($replyToken, [ welcome_flex_message() ]);
       continue;
@@ -1846,14 +1861,9 @@ if ($userId !== '') {
   }
 
 
-// ===== เมนูโปรไฟล์ (ตามรูปตัวอย่าง) =====
+// ===== เมนู (ไม่ดึงโปรไฟล์) =====
 if ($textIn === 'โปรไฟล์' || $textUpper === 'PROFILE') {
-  $p = ($userId !== '') ? line_get_profile($userId) : null;
-  $name = is_array($p) ? (string)($p['displayName'] ?? '') : '';
-  $pic  = is_array($p) ? (string)($p['pictureUrl'] ?? '') : '';
-  line_reply($replyToken, [
-    ['type' => 'flex', 'altText' => 'เมนูหลัก', 'contents' => flex_profile_home($name, $pic)],
-  ]);
+  line_reply($replyToken, [ welcome_flex_message() ]);
   continue;
 }
 
@@ -1865,22 +1875,25 @@ if ($textIn === 'วิธีการสมัคร' || $textIn === 'วิธ
   continue;
 }
 
-// ===== แจ้งปัญหา =====
-if ($textIn === 'แจ้งปัญหา' || $textIn === 'แจ้งปัญหาการใช้งาน') {
+// ===== แจ้งปัญหาการใช้งาน (แสดงขั้นตอน + ปุ่ม "แจ้งปัญหา") =====
+if ($textIn === 'แจ้งปัญหาการใช้งาน') {
   line_reply($replyToken, [
     ['type' => 'flex', 'altText' => 'แจ้งปัญหาการใช้งาน', 'contents' => flex_support_info()],
   ]);
   continue;
 }
 
-// ===== เริ่มแจ้งปัญหา (ถามทีละข้อ) =====
-if ($textIn === 'เริ่มแจ้งปัญหา') {
+// ===== แจ้งปัญหา (ถามทีละข้อ) =====
+if ($textIn === 'แจ้งปัญหา' || $textIn === 'เริ่มแจ้งปัญหา') {
   if ($userId === '') {
     line_reply($replyToken, [['type' => 'text', 'text' => 'ขออภัย ระบบไม่พบ userId (กรณีห้องแชทบางแบบ) กรุณาพิมพ์รายละเอียดปัญหามาได้เลยค่ะ']]);
     continue;
   }
   support_set($userId, ['step' => 1, 'app' => '', 'issue' => '']);
-  line_reply($replyToken, [['type' => 'text', 'text' => "กรุณาพิมพ์ “ชื่อแอพที่สมัคร” เช่น Netflix / iQIYI / Disney+"]]);
+  line_reply($replyToken, [['type' => 'text', 'text' => "กรุณาพิมพ์ “ชื่อแอพที่สมัคร” เช่น Netflix / iQIYI / Disney+
+
+เวลาทำการ 10:00-00:00 น.
+งดเร่งระยะเวลา ทีมงานตอบตามคิว และติดต่อผู้บริการตามขั้นตอน"]]);
   continue;
 }
 
