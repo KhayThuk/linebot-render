@@ -1810,11 +1810,39 @@ if ($userId !== '') {
   if ($chatKey !== '') inbound_mark_now($chatKey);
 
   // ===== ทักทายครั้งแรก: ส่ง FLEX ตามรูป (ปุ่มกดได้ -> ส่งคำว่า "เมนู") =====
-  // หมายเหตุ: ถ้าผู้ใช้พิมพ์ "เมนู" มาแล้ว ให้ไปที่เมนูหลักเลย (ไม่ต้องทักทายซ้ำ)
-  if (ENABLE_WELCOME && $chatKey !== '' && !welcome_has_sent($chatKey) && !($textIn === 'เมนู' || $textUpper === 'MENU')) {
-    welcome_mark_sent($chatKey);
-    line_reply($replyToken, [ welcome_flex_message() ]);
-    continue;
+  // เงื่อนไขใหม่:
+  // - ถ้าข้อความแรกเป็น "คีย์เวิร์ด/ปุ่มเมนู" ที่ตั้งไว้ (เช่น NETFLIX, IQIYI, เมนู ฯลฯ)
+  //   => ไม่ต้องส่งคำทักทาย แต่ "มาร์คว่าเคยทักแล้ว" เพื่อกันไม่ให้ข้อความถัดไปโดนทักทายย้อนหลัง
+  // - ถ้าข้อความแรกไม่ใช่คีย์เวิร์ด
+  //   => ส่งคำทักทาย 1 ครั้ง แล้วค่อยให้ผู้ใช้พิมพ์/กดเมนูต่อ
+  if (ENABLE_WELCOME && $chatKey !== '' && !welcome_has_sent($chatKey)) {
+
+    // คีย์เวิร์ดที่ถือว่าเป็น "เริ่มใช้งานด้วยเมนู" (ไม่ต้องทักทาย)
+    $noWelcomeKeywords = [
+      'เมนู','MENU',
+      'NETFLIX','IQYI','DISNEY+','DISNEY','WETV','HBO MAX','HBOMAX','HBO',
+      'สินค้าอื่นๆ',
+      'สั่งซื้อสินค้า',
+      'วิธีการสมัคร','วิธีสมัคร','วิธีใช้','HOWTO',
+      'แจ้งปัญหาการใช้งาน','แจ้งปัญหา',
+      'โปรไฟล์','PROFILE',
+    ];
+
+    $isKeywordFirst = in_array($textIn, $noWelcomeKeywords, true) || in_array($textUpper, $noWelcomeKeywords, true);
+
+    // รหัสแพ็กเกจแบบสั้น (ตัวอย่าง: NF1, DS4, IQ2) => ถือว่าเป็นคีย์เวิร์ดเช่นกัน
+    if (!$isKeywordFirst && preg_match('/^[A-Z]{1,5}\d{1,4}$/', $textUpper)) {
+      $isKeywordFirst = true;
+    }
+
+    if ($isKeywordFirst) {
+      // ไม่ส่งทักทาย แต่กันไม่ให้ข้อความถัดไปโดนทักทายย้อนหลัง
+      welcome_mark_sent($chatKey);
+    } else {
+      welcome_mark_sent($chatKey);
+      line_reply($replyToken, [ welcome_flex_message() ]);
+      continue;
+    }
   }
 
 
