@@ -615,7 +615,7 @@ function slipok_verify_line_image(string $messageId, ?float $expectedAmount = nu
 // ปรับได้ตามต้องการ: ส่งข้อความต้อนรับซ้ำได้เมื่อห่างจากครั้งล่าสุดกี่วินาที
 // - ตั้งเป็น 0   = ส่งครั้งเดียว "ตลอดไป" (ถ้าเคยส่งแล้ว จะไม่ส่งอีก)
 // - ตั้งเป็น 10800 = ส่งได้ไม่เกินทุก 3 ชั่วโมง (ตามที่ขอ 2–3 ชม/ครั้ง)
-const WELCOME_COOLDOWN_SECONDS = 86400;
+const WELCOME_COOLDOWN_SECONDS = 10800; // 3 ชั่วโมง (ปรับได้)
 // เปิด/ปิดข้อความทักทายอัตโนมัติ (ผู้ใช้ขอปิด เพื่อไม่ให้ส่งซ้ำเวลาเจ้าของกดคีย์เวิร์ด)
 const ENABLE_WELCOME = true;
 
@@ -683,11 +683,57 @@ function welcome_mark_sent(string $chatKey): void {
   );
 }
 
-// Flex Message: ข้อความต้อนรับ + 3 ปุ่ม (เหมือนรูปที่ 2)
+
+/* =========================
+   3.2) INACTIVITY GREETING (ทักเมื่อผู้ใช้เงียบไปนาน)
+   ========================= */
+// เกณฑ์ความเงียบ (วินาที) ก่อนจะทักเมนูหลักอีกครั้ง
+// - 10800 = 3 ชั่วโมง
+// - 18000 = 5 ชั่วโมง
+const INACTIVITY_SECONDS = 10800;
+
+function inbound_store_path(): string {
+  $dir = __DIR__ . '/data';
+  if (!is_dir($dir)) @mkdir($dir, 0777, true);
+  return $dir . '/inbound_last.json';
+}
+
+function inbound_last_ts(string $chatKey): int {
+  $path = inbound_store_path();
+  if (!is_file($path)) return 0;
+  $raw = @file_get_contents($path);
+  if (!$raw) return 0;
+  $data = json_decode($raw, true);
+  if (!is_array($data)) return 0;
+  return (int)($data[$chatKey] ?? 0);
+}
+
+function inbound_mark_now(string $chatKey): void {
+  $path = inbound_store_path();
+  $data = [];
+  if (is_file($path)) {
+    $raw = @file_get_contents($path);
+    $j = json_decode((string)$raw, true);
+    if (is_array($j)) $data = $j;
+  }
+  $data[$chatKey] = time();
+  @file_put_contents($path, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+}
+
+function should_greet_by_inactivity(string $chatKey): bool {
+  if ($chatKey === '') return false;
+  $last = inbound_last_ts($chatKey);
+  if ($last <= 0) return true; // ไม่เคยทักมาก่อน => ทักเมนูหลัก
+  if (INACTIVITY_SECONDS <= 0) return false;
+  return (time() - $last) >= INACTIVITY_SECONDS;
+}
+
+
+// Flex Message: ข้อความต้อนรับ + ปุ่ม "เมนู"
 function welcome_flex_message(): array {
   return [
     'type' => 'flex',
-    'altText' => 'สวัสดีค่ะ 😊 กดเลือกรายการที่ท่านต้องการ',
+    'altText' => 'สวัสดีค่ะ 😊 กดเมนูเพื่อสมัครแอพ',
     'contents' => [
       'type' => 'bubble',
       'body' => [
@@ -704,6 +750,11 @@ function welcome_flex_message(): array {
           ],
           [
             'type' => 'text',
+            'text' => 'หากต้องการสมัครแอพ กดที่คำว่า “เมนู” ได้เลยค่ะ',
+            'wrap' => true
+          ],
+          [
+            'type' => 'text',
             'text' => 'ถ้ากดแล้วไม่ขึ้น รอสักครู่ ระบบกำลังโหลดนะคะ',
             'size' => 'sm',
             'color' => '#888888',
@@ -716,34 +767,13 @@ function welcome_flex_message(): array {
         'layout' => 'vertical',
         'spacing' => 'sm',
         'contents' => [
-          // ปุ่ม 1: สีเขียว
           [
             'type' => 'button',
             'style' => 'primary',
             'action' => [
               'type' => 'message',
-              'label' => 'สั่งซื้อสินค้า',
+              'label' => 'เมนู',
               'text' => 'เมนู'
-            ]
-          ],
-          // ปุ่ม 2: สีเทา
-          [
-            'type' => 'button',
-            'style' => 'secondary',
-            'action' => [
-              'type' => 'message',
-              'label' => 'วิธีการสมัคร / วิธีสั่งซื้อ',
-              'text' => 'วิธีการสมัคร'
-            ]
-          ],
-          // ปุ่ม 3: สีเทา
-          [
-            'type' => 'button',
-            'style' => 'secondary',
-            'action' => [
-              'type' => 'message',
-              'label' => 'แจ้งปัญหาการใช้งาน',
-              'text' => 'แจ้งปัญหาการใช้งาน'
             ]
           ],
         ],
@@ -1635,11 +1665,8 @@ foreach ($events as $event) {
   if (ENABLE_WELCOME && $type === 'follow' && $chatKey !== '') {
     if (!welcome_has_sent($chatKey)) {
       welcome_mark_sent($chatKey);
-        $p = ($userId !== '') ? line_get_profile($userId) : null;
-      $name = is_array($p) ? (string)($p['displayName'] ?? '') : '';
-      $pic  = is_array($p) ? (string)($p['pictureUrl'] ?? '') : '';
       line_reply($event['replyToken'], [
-        ['type' => 'flex', 'altText' => 'เมนูหลัก', 'contents' => flex_profile_home($name, $pic)],
+        welcome_flex_message(),
       ]);
     }
     continue;
@@ -1651,6 +1678,8 @@ foreach ($events as $event) {
     if ($msgType === 'image') {
       $replyToken = $event['replyToken'] ?? '';
       $messageId  = $event['message']['id'] ?? '';
+
+      if ($chatKey !== '') inbound_mark_now($chatKey);
 
       $bytes = ($messageId !== '') ? line_get_message_content($messageId) : null;
 
@@ -1777,6 +1806,18 @@ if ($userId !== '') {
 
   $textUpper = strtoupper($textIn);
 
+  // บันทึกเวลา "ข้อความล่าสุดจากลูกค้า" เสมอ
+  if ($chatKey !== '') inbound_mark_now($chatKey);
+
+  // ===== ทักทายครั้งแรก: ส่ง FLEX ตามรูป (ปุ่มกดได้ -> ส่งคำว่า "เมนู") =====
+  // หมายเหตุ: ถ้าผู้ใช้พิมพ์ "เมนู" มาแล้ว ให้ไปที่เมนูหลักเลย (ไม่ต้องทักทายซ้ำ)
+  if (ENABLE_WELCOME && $chatKey !== '' && !welcome_has_sent($chatKey) && !($textIn === 'เมนู' || $textUpper === 'MENU')) {
+    welcome_mark_sent($chatKey);
+    line_reply($replyToken, [ welcome_flex_message() ]);
+    continue;
+  }
+
+
 // ===== เมนูโปรไฟล์ (ตามรูปตัวอย่าง) =====
 if ($textIn === 'โปรไฟล์' || $textUpper === 'PROFILE') {
   $p = ($userId !== '') ? line_get_profile($userId) : null;
@@ -1879,7 +1920,6 @@ if ($userId !== '') {
 
   // A) เมนูหลัก
   if ($textIn === 'เมนู' || $textUpper === 'MENU') {
-    if (ENABLE_WELCOME && $chatKey !== '' && !welcome_has_sent($chatKey)) { welcome_mark_sent($chatKey); }
     line_reply($replyToken, [
       ['type' => 'flex', 'altText' => 'เมนูสินค้า', 'contents' => flex_main_menu()],
     ]);
@@ -1890,7 +1930,6 @@ if ($userId !== '') {
   $cats = catalog();
   if (isset($cats[$textUpper])) {
     $flex = flex_product($textUpper);
-    if (ENABLE_WELCOME && $chatKey !== '' && !welcome_has_sent($chatKey)) { welcome_mark_sent($chatKey); }
     if ($flex) {
       line_reply($replyToken, [
         ['type' => 'flex', 'altText' => 'รายการแพ็กเกจ', 'contents' => $flex],
@@ -1967,16 +2006,6 @@ if ($userId !== '') {
       ['type' => 'text', 'text' => 'ส่งสลิปยืนยันด้วยนะคะหากส่งเเล้ว
 รอดำเนินการนะคะหากล่าช้าต้องขออภัยด้วยค่ะ'],
     ]);
-    continue;
-  }
-
-  // ถ้าไม่เข้าใจ และยังไม่เคยทักทายภายใน 24 ชม. ของ "แชทนั้นๆ" -> ส่งทักทาย 1 ครั้ง
-  if (ENABLE_WELCOME && $chatKey !== '' && !welcome_has_sent($chatKey)) {
-    welcome_mark_sent($chatKey);
-      $p = ($userId !== '') ? line_get_profile($userId) : null;
-    $name = is_array($p) ? (string)($p['displayName'] ?? '') : '';
-    $pic  = is_array($p) ? (string)($p['pictureUrl'] ?? '') : '';
-    line_reply($replyToken, [ ['type' => 'flex', 'altText' => 'เมนูหลัก', 'contents' => flex_profile_home($name, $pic)] ]);
     continue;
   }
 
