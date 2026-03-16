@@ -961,14 +961,14 @@ function catalog(): array {
         [
           'name' => 'มือถือ iPad คอม🍁',
           'items' => [
-            ['code' => 'NF1', 'label' => '7วัน 39฿',  'price' => 39],
+            ['code' => 'NF1', 'label' => '7วัน 49฿',  'price' => 49],
             ['code' => 'NF2', 'label' => '30วัน 110฿', 'price' => 110],
           ],
         ],
         [
           'name' => 'ทีวีและอุปกรณ์ต่างๆ',
           'items' => [
-            ['code' => 'NF3', 'label' => '7วัน 55฿',  'price' => 55],
+            ['code' => 'NF3', 'label' => '7วัน 69฿',  'price' => 69],
             ['code' => 'NF4', 'label' => '30วัน 170฿', 'price' => 170],
           ],
         ],
