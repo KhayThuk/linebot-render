@@ -1348,7 +1348,7 @@ function flex_youtube_options(): array {
           ['type' => 'text', 'text' => 'แบบต่อเมลได้ ใช้เมลลูกค้าเท่านั้น', 'size' => 'xs', 'color' => '#888888', 'wrap' => true, 'align' => 'center'],
           ['type' => 'separator', 'margin' => 'md'],
 
-          ['type' => 'text', 'text' => 'หัวข้อที่ 1: แบบบุคคล (เมลติด 12 เดือนสมัครได้)', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'text', 'text' => 'หัวข้อที่ 1: แบบบุคคล มีปัญหาน้อย ต้องใช้เมลใหม่', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
           ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '1 เดือน 139.-', 'text' => 'YOUTUBE บุคคล 1เดือน 139']],
           ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '2 เดือน 229.-', 'text' => 'YOUTUBE บุคคล 2เดือน 229']],
           ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '3 เดือน 309.-', 'text' => 'YOUTUBE บุคคล 3เดือน 309']],
