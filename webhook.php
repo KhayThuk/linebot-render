@@ -962,21 +962,21 @@ function catalog(): array {
           'name' => 'มือถือ iPad คอม🍁',
           'items' => [
             ['code' => 'NF1', 'label' => '7วัน 49฿',  'price' => 49],
-            ['code' => 'NF2', 'label' => '30วัน 110฿', 'price' => 110],
+            ['code' => 'NF2', 'label' => '30วัน 129฿', 'price' => 129],
           ],
         ],
         [
           'name' => 'ทีวีและอุปกรณ์ต่างๆ',
           'items' => [
             ['code' => 'NF3', 'label' => '7วัน 69฿',  'price' => 69],
-            ['code' => 'NF4', 'label' => '30วัน 170฿', 'price' => 170],
+            ['code' => 'NF4', 'label' => '30วัน 199฿', 'price' => 199],
           ],
         ],
         [
           'name' => 'จอเสริมส่วนตัวไม่ชนไม่หารกับใคร',
           'items' => [
-            ['code' => 'NF5', 'label' => '7วัน 89฿',  'price' => 89],
-            ['code' => 'NF6', 'label' => '30วัน 199฿', 'price' => 199],
+            ['code' => 'NF5', 'label' => '7วัน 99฿',  'price' => 99],
+            ['code' => 'NF6', 'label' => '30วัน 210฿', 'price' => 210],
           ],
         ],
       ],
@@ -1051,15 +1051,15 @@ function catalog(): array {
         [
           'name' => 'FULL HD🍍',
           'items' => [
-            ['code' => 'HB1', 'label' => '30วัน 79฿ จอชน', 'price' => 79],
-            ['code' => 'HB2', 'label' => '30วัน 99฿ ไม่ชน', 'price' => 99],
+            ['code' => 'HB1', 'label' => '30วัน 89฿ จอชน', 'price' => 89],
+            ['code' => 'HB2', 'label' => '30วัน 119฿ ไม่ชน', 'price' => 119],
           ],
         ],
         [
           'name' => '4K',
           'items' => [
-            ['code' => 'HB3', 'label' => '30วัน 129฿ จอชน', 'price' => 129],
-            ['code' => 'HB4', 'label' => '30วัน 139฿ ไม่ชน', 'price' => 139],
+            ['code' => 'HB3', 'label' => '30วัน 139฿ จอชน', 'price' => 139],
+            ['code' => 'HB4', 'label' => '30วัน 149฿ ไม่ชน', 'price' => 149],
           ],
         ],
       ],
