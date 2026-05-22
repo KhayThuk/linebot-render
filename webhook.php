@@ -335,7 +335,7 @@ function flex_support_info(): array {
             ['type' => 'text', 'text' => '1) ชื่อแอพที่สมัคร', 'wrap' => true, 'color' => '#6B5B4D'],
             ['type' => 'text', 'text' => '2) ปัญหาการใช้งานคืออะไร', 'wrap' => true, 'color' => '#6B5B4D'],
             ['type' => 'text', 'text' => '3) แคป/ถ่ายภาพหน้าจอที่มีปัญหา', 'wrap' => true, 'color' => '#6B5B4D'],
-            ['type' => 'text', 'text' => 'เวลาทำการ 10:00-00:00 น. งดเร่ง ทีมงานตอบตามคิว', 'size' => 'xs', 'wrap' => true, 'color' => '#8B7E74', 'margin' => 'md'],
+            ['type' => 'text', 'text' => 'เวลาทำการ 10:00-00:00 น. งดเร่ง ทีมงานตอบตามคิว หากกดเเจ้งปัญหาเเล้วรบกวนตอบคำถามให้ครบทุกครั้ง', 'size' => 'xs', 'wrap' => true, 'color' => '#8B7E74', 'margin' => 'md'],
           ],
         ],
         [
@@ -751,7 +751,7 @@ function welcome_flex_message(): array {
           ],
           [
             'type' => 'text',
-            'text' => 'กดเลือกรายการที่ท่านต้องการได้เลยนะคะ',
+            'text' => 'กดเลือกรายการที่ท่านต้องการ',
             'wrap' => true
           ],
         ],
@@ -934,7 +934,7 @@ function promptpay_payload_phone_amount(string $phone, float $amount): string {
     tlv('53', '764') .             // THB
     tlv('54', $amt) .              // Amount
     tlv('58', 'TH') .              // Country
-    tlv('59', 'THIRATIKORN') .     // Merchant Name (ปรับได้)
+    tlv('59', 'TIRATIKORN') .     // Merchant Name (ปรับได้)
     tlv('60', 'BANGKOK');          // City (ปรับได้)
 
   // CRC (63)
