@@ -1036,7 +1036,7 @@ function catalog(): array {
           'items' => [
             ['code' => 'WE1', 'label' => '30วัน 49฿ ชน', 'price' => 49],
             ['code' => 'WE2', 'label' => '30วัน 79฿ ไม่ชน', 'price' => 79],
-            ['code' => 'WE3', 'label' => '30วัน 120฿ ยกแอค', 'price' => 120],
+            ['code' => 'WE3', 'label' => '30วัน 110฿ ยกแอค', 'price' => 110],
             ['code' => 'WE4', 'label' => '90วัน 99฿ หาร4ชน', 'price' => 99],
           ],
         ],
