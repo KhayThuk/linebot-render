@@ -1907,7 +1907,7 @@ if ($userId !== '') {
       $st['app'] = $textIn;
       $st['step'] = 2;
       support_set($userId, $st);
-      line_reply($replyToken, [['type' => 'text', 'text' => "ขอบคุณค่ะ ✅\nตอนนี้พิมพ์ “ปัญหาการใช้งาน” ที่เจอ (อธิบายสั้นๆได้เลย)"]]);
+      line_reply($replyToken, [['type' => 'text', 'text' => "ขอบคุณค่ะ ✅ \n(อ่านเเล้วตอบให้ตรงคำถามนะคะงดส่งรูป) \nตอนนี้พิมพ์ “ปัญหาการใช้งาน” ที่เจอ (อธิบายสั้นๆได้เลย) "]]);
       continue;
     }
 
