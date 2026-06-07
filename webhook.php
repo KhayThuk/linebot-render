@@ -959,21 +959,21 @@ function catalog(): array {
       'image' => 'https://platform.theverge.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/15844974/netflixlogo.0.0.1466448626.png?quality=90&strip=all&crop=1.2535702951444%2C0%2C97.492859409711%2C100&w=2400',
       'groups' => [
         [
-          'name' => 'มือถือ iPad คอม🍁',
+          'name' => 'มือถือ iPad คอม🍁 แอค5จอพร้อมกัน4จอ',
           'items' => [
             ['code' => 'NF1', 'label' => '7วัน 49฿',  'price' => 49],
             ['code' => 'NF2', 'label' => '30วัน 129฿', 'price' => 129],
           ],
         ],
         [
-          'name' => 'ทีวีและอุปกรณ์ต่างๆ',
+          'name' => 'ทีวีและอุปกรณ์ต่างๆ แอค5จอพร้อมกัน4จอ',
           'items' => [
             ['code' => 'NF3', 'label' => '7วัน 69฿',  'price' => 69],
             ['code' => 'NF4', 'label' => '30วัน 199฿', 'price' => 199],
           ],
         ],
         [
-          'name' => 'จอเสริมส่วนตัวไม่ชนไม่หารกับใคร',
+          'name' => 'จอเสริมส่วนตัวไม่ชนไม่หารกับใคร แอค5จอพร้อมกัน4จอ',
           'items' => [
             ['code' => 'NF5', 'label' => '7วัน 99฿',  'price' => 99],
             ['code' => 'NF6', 'label' => '30วัน 210฿', 'price' => 210],
