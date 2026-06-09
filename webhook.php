@@ -1354,11 +1354,14 @@ function flex_youtube_options(): array {
           ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '3 เดือน 309.-', 'text' => 'YOUTUBE บุคคล 3เดือน 309']],
           ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => 'รายปี 1400.-', 'text' => 'YOUTUBE บุคคล รายปี 1400']],
 
-          ['type' => 'text', 'text' => 'หัวข้อที่ 2: แบบแฟมิลี่', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'text', 'text' => 'หัวข้อที่ 2: แบบแฟมิลี่ ต่อเมลเดิมได้ ', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
           ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '1 เดือน 129.-', 'text' => 'YOUTUBE แฟมิลี่ 1เดือน 129']],
           ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '2 เดือน 219.-', 'text' => 'YOUTUBE แฟมิลี่ 2เดือน 219']],
           ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '3 เดือน 299.-', 'text' => 'YOUTUBE แฟมิลี่ 3เดือน 299']],
           ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => 'รายปี 1390.-', 'text' => 'YOUTUBE แฟมิลี่ รายปี 1390']],
+
+          ['type' => 'text', 'text' => 'หัวข้อที่ 3: แบบแฟมิลี่ ไม่ต่อเมล', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '1 เดือน 59.-', 'text' => 'YOUTUBE แฟมิลี่ 1เดือน 59']],
 
           ['type' => 'separator', 'margin' => 'md'],
           ['type' => 'button', 'style' => 'link', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '⬅️ กลับสินค้าอื่นๆ', 'text' => 'สินค้าอื่น']],
