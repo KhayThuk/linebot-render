@@ -354,20 +354,20 @@ function flex_other_products_menu(): array {
       'body' => ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [['type' => 'text', 'text' => $it['title'], 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'], ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => 'ดูตัวเลือกสินค้า', 'text' => $it['text']]]]]
     ];
   }
-  return ['type' => 'flex', 'altText' => 'สินค้าเพิ่มเติม', 'contents' => ['type' => 'carousel', 'contents' => $bubbles]];
+  return ['type' => 'carousel', 'contents' => $bubbles];
 }
 
 function flex_viu_options(): array {
-  return ['type' => 'flex', 'altText' => 'VIU', 'contents' => ['type' => 'bubble', 'body' => ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [['type' => 'text', 'text' => 'VIU แพ็กเกจ', 'weight' => 'bold'], ['type' => 'button', 'style' => 'primary', 'action' => ['type' => 'message', 'label' => '30 วัน 39.-', 'text' => 'VIU 30วัน 39']]]]]];
+  return ['type' => 'bubble', 'body' => ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [['type' => 'text', 'text' => 'VIU แพ็กเกจ', 'weight' => 'bold'], ['type' => 'button', 'style' => 'primary', 'action' => ['type' => 'message', 'label' => '30 วัน 39.-', 'text' => 'VIU 30วัน 39']]]]];
 }
 function flex_prime_options(): array {
-  return ['type' => 'flex', 'altText' => 'PRIME', 'contents' => ['type' => 'bubble', 'body' => ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [['type' => 'text', 'text' => 'PRIME แพ็กเกจ', 'weight' => 'bold'], ['type' => 'button', 'style' => 'primary', 'action' => ['type' => 'message', 'label' => '30 วัน 79.-', 'text' => 'PRIME 30วัน 79']]]]]];
+  return ['type' => 'bubble', 'body' => ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [['type' => 'text', 'text' => 'PRIME แพ็กเกจ', 'weight' => 'bold'], ['type' => 'button', 'style' => 'primary', 'action' => ['type' => 'message', 'label' => '30 วัน 79.-', 'text' => 'PRIME 30วัน 79']]]]];
 }
 function flex_youku_options(): array {
-  return ['type' => 'flex', 'altText' => 'YOUKU', 'contents' => ['type' => 'bubble', 'body' => ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [['type' => 'text', 'text' => 'YOUKU แพ็กเกจ', 'weight' => 'bold'], ['type' => 'button', 'style' => 'primary', 'action' => ['type' => 'message', 'label' => '30 วัน 49.-', 'text' => 'YOUKU 30วัน 49']]]]]];
+  return ['type' => 'bubble', 'body' => ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [['type' => 'text', 'text' => 'YOUKU แพ็กเกจ', 'weight' => 'bold'], ['type' => 'button', 'style' => 'primary', 'action' => ['type' => 'message', 'label' => '30 วัน 49.-', 'text' => 'YOUKU 30วัน 49']]]]];
 }
 function flex_youtube_options(): array {
-  return ['type' => 'flex', 'altText' => 'YOUTUBE', 'contents' => ['type' => 'bubble', 'body' => ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [['type' => 'text', 'text' => 'YOUTUBE แพ็กเกจ', 'weight' => 'bold'], ['type' => 'button', 'style' => 'primary', 'action' => ['type' => 'message', 'label' => '1 เดือน 129.-', 'text' => 'YOUTUBE 1เดือน 129']]]]]];
+  return ['type' => 'bubble', 'body' => ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'contents' => [['type' => 'text', 'text' => 'YOUTUBE แพ็กเกจ', 'weight' => 'bold'], ['type' => 'button', 'style' => 'primary', 'action' => ['type' => 'message', 'label' => '1 เดือน 129.-', 'text' => 'YOUTUBE 1เดือน 129']]]]];
 }
 
 function flex_product(string $productKey): ?array {
@@ -459,7 +459,7 @@ foreach ($events as $event) {
         }
       }
 
-      // --- เพิ่มการเช็คสลิปด้วย SlipOK ตรงนี้ตามเงื่อนไขหลักที่สั่ง ---
+      // ตรวจสอบสลิปด้วย SlipOK
       $slipResultText = slipok_check_slip_bytes($bytes);
       if ($slipResultText !== null) {
         line_reply($replyToken, [
@@ -477,7 +477,7 @@ foreach ($events as $event) {
         continue;
       }
 
-      // รูปทั่วไปไม่ตอบ / ตอบเฉพาะรูปที่มี QR (กันเหนียวหากไม่ผ่าน SlipOK แต่อยากแจ้งเตือนปกติ)
+      // กรณีไม่ผ่าน SlipOK แต่ตรวจพบ QR
       if (image_has_qr($bytes)) {
         line_reply($replyToken, [
           ['type' => 'flex', 'altText' => 'ใบยืนยันคำสั่งซื้อ', 'contents' => [
@@ -567,10 +567,10 @@ foreach ($events as $event) {
         line_reply($replyToken, [flex_other_products_menu()]);
         continue;
       }
-      if ($textUpper === 'VIU') { line_reply($replyToken, [flex_viu_options()]); continue; }
-      if ($textUpper === 'PRIME') { line_reply($replyToken, [flex_prime_options()]); continue; }
-      if ($textUpper === 'YOUKU') { line_reply($replyToken, [flex_youku_options()]); continue; }
-      if ($textUpper === 'YOUTUBE') { line_reply($replyToken, [flex_youtube_options()]); continue; }
+      if ($textUpper === 'VIU') { line_reply($replyToken, [['type' => 'flex', 'altText' => 'VIU', 'contents' => flex_viu_options()]]); continue; }
+      if ($textUpper === 'PRIME') { line_reply($replyToken, [['type' => 'flex', 'altText' => 'PRIME', 'contents' => flex_prime_options()]]); continue; }
+      if ($textUpper === 'YOUKU') { line_reply($replyToken, [['type' => 'flex', 'altText' => 'YOUKU', 'contents' => flex_youku_options()]]); continue; }
+      if ($textUpper === 'YOUTUBE') { line_reply($replyToken, [['type' => 'flex', 'altText' => 'YOUTUBE', 'contents' => flex_youtube_options()]]); continue; }
 
       // การเลือกรหัสสินค้า (เช่น NF1, DS2)
       $found = find_by_code($textUpper);
