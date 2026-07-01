@@ -1735,28 +1735,12 @@ if ($userId !== '') {
 }
 
 
-      // ==========================================
-      // 💡 แทนที่กรอบสีส้มเดิมด้วยโค้ดชุดนี้ได้เลยครับ
-      // ==========================================
-      
       // รูปทั่วไปไม่ตอบ / ตอบเฉพาะรูปที่มี QR
       if ($bytes !== null && $replyToken !== '' && image_has_qr($bytes)) {
-        
-        // 1. ส่งรูปภาพสลิปแบบ Bytes ไปให้ GPT-4o ประมวลผลดึงข้อมูล
-        $slipData = analyze_slip_with_gpt4o($bytes);
-
-        // ดึงค่ามาใส่ตัวแปร (ถ้าโมเดลหาไม่เจอหรืออ่านไม่ได้ให้ใส่เครื่องหมาย - ไว้ก่อน)
-        $amount   = isset($slipData['amount']) ? $slipData['amount'] : '-';
-        $sender   = isset($slipData['sender_name']) ? $slipData['sender_name'] : '-';
-        $receiver = isset($slipData['receiver_name']) ? $slipData['receiver_name'] : '-';
-        $date     = isset($slipData['transfer_date']) ? $slipData['transfer_date'] : '-';
-        $channel  = isset($slipData['channel']) ? $slipData['channel'] : '-';
-
-        // 2. ส่งใบยืนยันรูปแบบ Flex Message ตอบกลับไปในแชท LINE
         line_reply($replyToken, [
           [
             'type' => 'flex',
-            'altText' => 'ใบตรวจสอบหลักฐานการชำระเงิน',
+            'altText' => 'ใบยืนยันคำสั่งซื้อ',
             'contents' => [
               'type' => 'bubble',
               'size' => 'mega',
@@ -1767,11 +1751,10 @@ if ($userId !== '') {
                 'contents' => [
                   [
                     'type' => 'text',
-                    'text' => '✅ ตรวจสอบสลิปสำเร็จ!',
+                    'text' => '✅ รับหลักฐานการชำระเงินแล้ว',
                     'weight' => 'bold',
                     'size' => 'lg',
                     'align' => 'center',
-                    'color' => '#1DB954'
                   ],
                   [
                     'type' => 'text',
@@ -1784,50 +1767,6 @@ if ($userId !== '') {
                     'type' => 'separator',
                     'margin' => 'md',
                   ],
-                  // --- ส่วนที่ 1: ข้อมูลสลิปที่อ่านได้จาก OpenAI ---
-                  [
-                    'type' => 'box',
-                    'layout' => 'vertical',
-                    'margin' => 'md',
-                    'spacing' => 'xs',
-                    'contents' => [
-                      [
-                        'type' => 'text',
-                        'text' => "💰 จำนวนเงิน: {$amount} บาท",
-                        'weight' => 'bold',
-                        'size' => 'sm'
-                      ],
-                      [
-                        'type' => 'text',
-                        'text' => "👤 ผู้โอน: {$sender}",
-                        'size' => 'sm',
-                        'color' => '#555555'
-                      ],
-                      [
-                        'type' => 'text',
-                        'text' => "📥 ผู้รับ: {$receiver}",
-                        'size' => 'sm',
-                        'color' => '#555555'
-                      ],
-                      [
-                        'type' => 'text',
-                        'text' => "📅 วันที่โอน: {$date}",
-                        'size' => 'sm',
-                        'color' => '#555555'
-                      ],
-                      [
-                        'type' => 'text',
-                        'text' => "🏦 ช่องทาง: {$channel}",
-                        'size' => 'sm',
-                        'color' => '#555555'
-                      ]
-                    ]
-                  ],
-                  [
-                    'type' => 'separator',
-                    'margin' => 'lg',
-                  ],
-                  // --- ส่วนที่ 2: ข้อความประกาศรับออเดอร์เดิมของคุณ ---
                   [
                     'type' => 'box',
                     'layout' => 'vertical',
@@ -1869,7 +1808,8 @@ if ($userId !== '') {
         ]);
       }
       continue;
-      // ==========================================
+    }
+  }
 
 
 // 3) ข้อความทั่วไป
@@ -2119,63 +2059,5 @@ if ($userId !== '') {
 }
 
 echo 'OK';
-/**
- * ฟังก์ชันส่งรูปสลิปไปให้ OpenAI GPT-4o คัดแยกข้อมูลแบบละเอียด
- */
-function analyze_slip_with_gpt4o($imageBytes) {
-    $base64Image = base64_encode($imageBytes);
-    
-    // ใส่รหัสของคุณตรงนี้ได้เลยครับ
-    $apiKey    = 'ใส่_API_KEY_ของคุณ';
-    $orgId     = 'ใส่_ORG_ID_จากรูปก่อนหน้านี้';
-    $projectId = 'ใส่_PROJECT_ID_จากรูปก่อนหน้านี้';
 
-    $payload = [
-        'model' => 'gpt-4o',
-        'response_format' => ['type' => 'json_object'],
-        'temperature' => 0.2,
-        'messages' => [
-            [
-                'role' => 'system',
-                'content' => 'You are an expert OCR assistant. Analyze the transfer slip image and extract information. Return strictly in JSON format with keys: "amount" (number), "sender_name" (string), "receiver_name" (string), "transfer_date" (string), "channel" (string). If not found, set to null. Output only raw JSON in Thai language.'
-            ],
-            [
-                'role' => 'user',
-                'content' => [
-                    [
-                        'type' => 'image_url',
-                        'image_url' => [
-                            'url' => 'data:image/jpeg;base64,' . $base64Image
-                        ]
-                    ]
-                ]
-            ]
-        ]
-    ];
-
-    $ch = curl_init('https://api.openai.com/v1/chat/completions');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-    curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        'Content-Type: application/json',
-        'Authorization: Bearer ' . $apiKey,
-        'OpenAI-Organization: ' . $orgId,
-        'OpenAI-Project: ' . $projectId
-    ]);
-    
-    $response = curl_exec($ch);
-    curl_close($ch);
-    
-    if (!$response) {
-        return [];
-    }
-
-    $responseData = json_decode($response, true);
-    if (isset($responseData['choices'][0]['message']['content'])) {
-        return json_decode($responseData['choices'][0]['message']['content'], true);
-    }
-    
-    return [];
-}
 
