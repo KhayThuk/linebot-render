@@ -990,9 +990,9 @@ function catalog(): array {
         [
           'name' => 'แพ็กเกจ',
           'items' => [
-            ['code' => 'IQ1', 'label' => '30วัน 49฿ ชน',   'price' => 49],
-            ['code' => 'IQ2', 'label' => '30วัน 79฿ ไม่ชน', 'price' => 79],
-            ['code' => 'IQ3', 'label' => '30วัน 110฿ ยกแอค', 'price' => 110],
+            ['code' => 'IQ1', 'label' => '30วัน 49฿ ชนใช้ทีวีไม่ได้',   'price' => 49],
+            ['code' => 'IQ2', 'label' => '30วัน 79฿ ไม่ชนทีวีใช้ได้', 'price' => 79],
+            ['code' => 'IQ3', 'label' => '30วัน 110฿ ยกแอคใช้ทีวีไม่ได้', 'price' => 110],
           ],
         ],
       ],
@@ -1051,8 +1051,8 @@ function catalog(): array {
         [
           'name' => 'FULL HD🍍',
           'items' => [
-            ['code' => 'HB1', 'label' => '30วัน 89฿ จอชน', 'price' => 89],
-            ['code' => 'HB2', 'label' => '30วัน 119฿ ไม่ชน', 'price' => 119],
+            ['code' => 'HB1', 'label' => '30วัน 99฿ จอชน', 'price' => 89],
+            ['code' => 'HB2', 'label' => '30วัน 139฿ ไม่ชน', 'price' => 119],
           ],
         ],
         [
