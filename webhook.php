@@ -988,7 +988,7 @@ function catalog(): array {
       'image' => 'https://images-eds-ssl.xboxlive.com/image?url=4rt9.lXDC4H_93laV1_eHHFT949fUipzkiFOBH3fAiZZUCdYojwUyX2aTonS1aIwMrx6NUIsHfUHSLzjGJFxxtKW9JBQRXmiF9WwKoKZOyNbW1zhs1E97.OjVVvkkLXDMh9DjA2zTL7C9CrVFcZA61gJTRQOpqe8QQ4mpHEJCPU-&format=source',
       'groups' => [
         [
-          'name' => 'แพ็กเกจ',
+          'name' => 'แพ็กเกจ งดใช้บนทีวี',
           'items' => [
             ['code' => 'IQ1', 'label' => '30วัน 49฿ชน',   'price' => 49],
             ['code' => 'IQ2', 'label' => '30วัน 79฿ไม่ชน', 'price' => 79],
