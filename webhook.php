@@ -990,9 +990,9 @@ function catalog(): array {
         [
           'name' => 'แพ็กเกจ',
           'items' => [
-            ['code' => 'IQ1', 'label' => '30วัน 49฿ ชน',   'price' => 49],
-            ['code' => 'IQ2', 'label' => '30วัน 79฿ ไม่ชน', 'price' => 79],
-            ['code' => 'IQ3', 'label' => '30วัน 110฿ ยกแอค', 'price' => 110],
+            ['code' => 'IQ1', 'label' => '30วัน 49฿ชน',   'price' => 49],
+            ['code' => 'IQ2', 'label' => '30วัน 79฿ไม่ชน', 'price' => 79],
+            ['code' => 'IQ3', 'label' => '30วัน 110฿ยกแอค', 'price' => 110],
           ],
         ],
       ],
