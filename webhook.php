@@ -2,7 +2,6 @@
 declare(strict_types=1);
 
 /**
- * LINE OA Webhook (XAMPP / PHP)
  * - เมนูสินค้า + เลือกแพ็กเกจด้วยปุ่ม (ส่งรหัสอัตโนมัติ) หรือพิมพ์รหัสเอง
  * - สรุปรายการ + ช่องทางชำระเงิน + QR PromptPay (ตามยอด)
  * - ส่งข้อความ “พิมพ์ เมนู …” แค่ครั้งเดียวต่อ user (ครั้งแรกที่ทัก / หรือ follow)
@@ -11,7 +10,6 @@ declare(strict_types=1);
  */
 
 date_default_timezone_set('Asia/Bangkok');
-
 /* =========================
    1) CONFIG (ต้องใส่ให้ถูก)
    ========================= */
@@ -20,7 +18,6 @@ const CHANNEL_ACCESS_TOKEN = 'e5OY4stR82I+KRN4o3UbQVPrrCX4sEKoGAo1eLGQvGzaX4ddDl
 
 // พร้อมเพย์ (เบอร์) สำหรับสร้าง QR
 const PROMPTPAY_PHONE = '0828129100';
-
 // QR พร้อมเพย์ (ใช้รูปคงที่แทนการสร้าง QR แบบไดนามิก)
 const STATIC_QR_IMAGE_URL = 'https://manager.line-scdn.net/0hqi1I6-1WLkYMMD-ClSVREV11ICt7HjcOYg1gZVVrCzZydhZTYgo8I0FVBHZJSAJbUTAgZlZCG3dAaRVMZTNgaUJ7EDBzZjRTTAozIFdFADBaXDMYTCY';
 
@@ -33,9 +30,11 @@ const STORE_ACCOUNT_NAME     = 'นาย ธีรติกรณ์ ชุน�
 const STORE_BANK_ACCOUNT_NO  = '5340706621';
 const STORE_BANK_NAME        = 'กรุงไทย';
 const STORE_WALLET_NO        = '0801852952';
-const KRUNGTHAI_LOGO_IMAGE_URL = 'https://images.seeklogo.com/logo-png/43/1/krungthai-bank-logo-png_seeklogo-432962.png';
 
 
+// SlipOK (ตรวจสลิป)
+const SLIPOK_BRANCH_ID = ''; // ใส่ Branch ID ของคุณ
+const SLIPOK_API_KEY   = ''; // ใส่ API Key ของคุณ
 
 // ช่องทางการชำระเงิน
 const BANK_TEXT = "ช่องทางการชำระเงิน\n5340706621 กรุงไทย\n1231634823 กสิกรไทย\n0801852952 วอเลต\nชื่อบัญชี ธีรติกรณ์ ชุนรัตน\n";
@@ -462,6 +461,149 @@ function image_has_qr(string $bytes): bool {
   return count(qr_decode_bytes($bytes)) > 0;
 }
 
+
+function slipok_receiver_matches_store(array $data): bool {
+  $recv = $data['receiver'] ?? [];
+  if (!is_array($recv)) $recv = [];
+
+  $name  = (string)($recv['displayName'] ?? ($recv['name'] ?? ''));
+  $acc   = (string)(($recv['account']['value'] ?? '') ?? '');
+  $proxy = (string)(($recv['proxy']['value'] ?? '') ?? '');
+
+  $hay = mb_strtolower(preg_replace('/\s+/u', '', $name . ' ' . $acc . ' ' . $proxy));
+
+  // ตัวตนบัญชีร้าน (เช็คแบบ partial)
+  $needles = [
+    'อินทรสมบัติ',
+    'ชุนรัตน',
+    '6810', // 1941826810
+    '4018', // 0980514018
+  ];
+  foreach ($needles as $n) {
+    $nn = mb_strtolower(preg_replace('/\s+/u', '', (string)$n));
+    if ($nn !== '' && str_contains($hay, $nn)) return true;
+  }
+  return false;
+}
+
+function slipok_check_slip_bytes(string $bytes, ?float $expectedAmount = null): array {
+  if (SLIPOK_BRANCH_ID === '' || SLIPOK_API_KEY === '') {
+    return [
+      'ok' => false,
+      'text' => 'ยังไม่ได้ตั้งค่า SlipOK (SLIPOK_BRANCH_ID / SLIPOK_API_KEY) ค่ะ',
+    ];
+  }
+
+  $tmp = tempnam(sys_get_temp_dir(), 'slip_');
+  if ($tmp === false) {
+    return ['ok' => false, 'text' => 'ระบบไม่สามารถสร้างไฟล์ชั่วคราวเพื่อตรวจสลิปได้ค่ะ'];
+  }
+  $tmpFile = $tmp . '.jpg';
+  @rename($tmp, $tmpFile);
+  @file_put_contents($tmpFile, $bytes);
+
+  $url = 'https://api.slipok.com/api/line/apikey/' . rawurlencode(SLIPOK_BRANCH_ID);
+
+  $post = [
+    'files' => new CURLFile($tmpFile, 'image/jpeg', 'slip.jpg'),
+    'log'   => 'true',
+  ];
+  if ($expectedAmount !== null && $expectedAmount > 0) {
+    $post['amount'] = (string)$expectedAmount;
+  }
+
+  $ch = curl_init($url);
+  curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => [
+      'x-authorization: ' . SLIPOK_API_KEY,
+    ],
+    CURLOPT_POSTFIELDS => $post,
+    CURLOPT_TIMEOUT => 25,
+  ]);
+
+  $resp = curl_exec($ch);
+  $errno = curl_errno($ch);
+  $err = curl_error($ch);
+  $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+
+  @unlink($tmpFile);
+
+  if ($resp === false || $errno !== 0 || $http >= 300) {
+    log_debug("SlipOK failed http={$http} errno={$errno} err={$err} resp={$resp}");
+    return [
+      'ok' => false,
+      'text' => 'ตรวจสอบสลิปไม่สำเร็จ กรุณาลองส่งรูปสลิปใหม่อีกครั้งค่ะ',
+    ];
+  }
+
+  $j = json_decode((string)$resp, true);
+  if (!is_array($j)) {
+    log_debug("SlipOK invalid json resp={$resp}");
+    return [
+      'ok' => false,
+      'text' => 'ตรวจสอบสลิปไม่สำเร็จ (รูปแบบข้อมูลผิดพลาด) กรุณาส่งใหม่ค่ะ',
+    ];
+  }
+
+  if (($j['success'] ?? false) !== true) {
+    $msg = (string)($j['message'] ?? 'ตรวจสอบสลิปไม่สำเร็จ');
+    return ['ok' => false, 'text' => 'ตรวจสอบสลิปไม่สำเร็จ: ' . $msg];
+  }
+
+  $data = $j['data'] ?? null;
+  if (!is_array($data)) {
+    return ['ok' => false, 'text' => 'ตรวจสอบสลิปไม่สำเร็จ (ไม่พบข้อมูลสลิป)'];
+  }
+
+  if (($data['success'] ?? false) !== true) {
+    $msg = (string)($data['message'] ?? 'สลิปไม่ถูกต้อง');
+    return ['ok' => false, 'text' => '❌ ' . $msg];
+  }
+
+  $amt = $data['amount'] ?? null;
+  $sender = $data['sender'] ?? [];
+  $receiver = $data['receiver'] ?? [];
+
+  $senderName = (string)(($sender['displayName'] ?? ($sender['name'] ?? '-')) ?? '-');
+  $recvName   = (string)(($receiver['displayName'] ?? ($receiver['name'] ?? '-')) ?? '-');
+
+  $date = (string)($data['transDate'] ?? '');
+  $time = (string)($data['transTime'] ?? '');
+  $ref  = (string)($data['transRef'] ?? '');
+
+  $out = "✅ สลิปถูกต้อง\n";
+  if ($amt !== null && $amt !== '') $out .= "ยอด: {$amt} บาท\n";
+  if ($senderName !== '') $out .= "ผู้โอน: {$senderName}\n";
+  if ($date !== '' || $time !== '') $out .= "วันเวลา: {$date} {$time}\n";
+  if ($recvName !== '') $out .= "ผู้รับ: {$recvName}\n";
+  if ($ref !== '') $out .= "อ้างอิง: {$ref}\n";
+
+  // เช็คยอด (ถ้ามี)
+  if ($expectedAmount !== null && $amt !== null && is_numeric($amt)) {
+    $diff = abs(((float)$amt) - $expectedAmount);
+    if ($diff > 0.01) {
+      $out .= "⚠️ ยอดในสลิปไม่ตรง (คาดว่า {$expectedAmount} บาท)\n";
+    }
+  }
+
+  // เช็คผู้รับ (ชื่อ/เลขท้าย)
+  if (!slipok_receiver_matches_store($data)) {
+    $out .= "⚠️ ชื่อ/บัญชีผู้รับไม่ตรงกับบัญชีร้าน กรุณาตรวจสอบก่อนนะคะ\n";
+  }
+
+  return ['ok' => true, 'text' => trim($out)];
+}
+
+function slipok_verify_line_image(string $messageId, ?float $expectedAmount = null): array {
+  $bytes = line_get_message_content($messageId);
+  if ($bytes === null) {
+    return ['ok' => false, 'text' => 'ไม่สามารถอ่านรูปได้ กรุณาส่งรูปสลิปใหม่อีกครั้งค่ะ'];
+  }
+  return slipok_check_slip_bytes($bytes, $expectedAmount);
+}
 
 
 /* =========================
@@ -1329,136 +1471,6 @@ function payment_method_from_text(string $text): ?string {
   return null;
 }
 
-/**
- * Flex Message สำหรับคำสั่ง “เลขบัญชี”
- * ธีมสีฟ้า-ขาวตามอัตลักษณ์ธนาคารกรุงไทย
- */
-function flex_bank_account_card(): array {
-  return [
-    'type' => 'bubble',
-    'size' => 'mega',
-    'styles' => [
-      'header' => ['backgroundColor' => '#00A6E0'],
-      'body'   => ['backgroundColor' => '#F5FBFF'],
-      'footer' => ['backgroundColor' => '#FFFFFF'],
-    ],
-    'header' => [
-      'type' => 'box',
-      'layout' => 'horizontal',
-      'alignItems' => 'center',
-      'spacing' => 'md',
-      'paddingAll' => '18px',
-      'contents' => [
-        [
-          'type' => 'image',
-          'url' => https://img1.pic.in.th/images/krungthai-bank-logo-png_seeklogo-432962.png,
-          'size' => 'sm',
-          'aspectMode' => 'cover',
-          'aspectRatio' => '1:1',
-          'flex' => 0,
-        ],
-        [
-          'type' => 'box',
-          'layout' => 'vertical',
-          'flex' => 1,
-          'contents' => [
-            [
-              'type' => 'text',
-              'text' => 'บัญชีธนาคาร',
-              'weight' => 'bold',
-              'size' => 'xl',
-              'color' => '#FFFFFF',
-              'wrap' => true,
-            ],
-            [
-              'type' => 'text',
-              'text' => 'KRUNGTHAI BANK',
-              'size' => 'xs',
-              'color' => '#DDF5FF',
-              'margin' => 'xs',
-            ],
-          ],
-        ],
-      ],
-    ],
-    'body' => [
-      'type' => 'box',
-      'layout' => 'vertical',
-      'spacing' => 'md',
-      'paddingAll' => '20px',
-      'contents' => [
-        [
-          'type' => 'box',
-          'layout' => 'vertical',
-          'spacing' => 'md',
-          'paddingAll' => '18px',
-          'backgroundColor' => '#FFFFFF',
-          'cornerRadius' => '16px',
-          'borderWidth' => '1px',
-          'borderColor' => '#B9E6F8',
-          'contents' => [
-            [
-              'type' => 'box',
-              'layout' => 'baseline',
-              'spacing' => 'sm',
-              'contents' => [
-                ['type' => 'text', 'text' => 'ธนาคาร', 'size' => 'sm', 'color' => '#547385', 'flex' => 3],
-                ['type' => 'text', 'text' => 'ธ.กรุงไทย', 'size' => 'md', 'weight' => 'bold', 'color' => '#004C71', 'flex' => 5, 'wrap' => true],
-              ],
-            ],
-            ['type' => 'separator', 'color' => '#E2F3FA'],
-            [
-              'type' => 'box',
-              'layout' => 'baseline',
-              'spacing' => 'sm',
-              'contents' => [
-                ['type' => 'text', 'text' => 'ชื่อบัญชี', 'size' => 'sm', 'color' => '#547385', 'flex' => 3],
-                ['type' => 'text', 'text' => 'ธีรติกรณ์ ชุนรัตน', 'size' => 'md', 'weight' => 'bold', 'color' => '#004C71', 'flex' => 5, 'wrap' => true],
-              ],
-            ],
-            ['type' => 'separator', 'color' => '#E2F3FA'],
-            [
-              'type' => 'box',
-              'layout' => 'vertical',
-              'spacing' => 'xs',
-              'contents' => [
-                ['type' => 'text', 'text' => 'เลขบัญชี', 'size' => 'sm', 'color' => '#547385'],
-                ['type' => 'text', 'text' => '534-0-70662-1', 'size' => 'xxl', 'weight' => 'bold', 'color' => '#00A6E0', 'align' => 'center', 'margin' => 'sm'],
-              ],
-            ],
-          ],
-        ],
-        [
-          'type' => 'text',
-          'text' => 'กรุณาตรวจสอบชื่อบัญชีก่อนโอนเงินทุกครั้ง',
-          'size' => 'xs',
-          'color' => '#6B8796',
-          'align' => 'center',
-          'wrap' => true,
-        ],
-      ],
-    ],
-    'footer' => [
-      'type' => 'box',
-      'layout' => 'vertical',
-      'paddingAll' => '16px',
-      'contents' => [
-        [
-          'type' => 'button',
-          'style' => 'primary',
-          'height' => 'sm',
-          'color' => '#00A6E0',
-          'action' => [
-            'type' => 'clipboard',
-            'label' => 'คัดลอกเลขบัญชี',
-            'clipboardText' => '5340706621',
-          ],
-        ],
-      ],
-    ],
-  ];
-}
-
 function flex_payment_options(): array {
   $bankBubble = [
     'type' => 'bubble',
@@ -1797,6 +1809,134 @@ if ($userId !== '') {
   }
 
 
+
+
+// =========================
+// Flex Message: ข้อมูลบัญชีธนาคารกรุงไทย
+// เรียกใช้เมื่อผู้ใช้พิมพ์ "เลขบัญชี" หรือ "บัญชีธนาคาร"
+// =========================
+function flex_bank_account(): array {
+  return [
+    'type' => 'bubble',
+    'size' => 'mega',
+    'styles' => [
+      'header' => ['backgroundColor' => '#FFFFFF'],
+      'body'   => ['backgroundColor' => '#F4FBFF'],
+      'footer' => ['backgroundColor' => '#FFFFFF'],
+    ],
+    'header' => [
+      'type' => 'box',
+      'layout' => 'horizontal',
+      'paddingAll' => '20px',
+      'spacing' => 'md',
+      'contents' => [
+        [
+          'type' => 'image',
+          'url' => 'https://images.seeklogo.com/logo-png/43/1/krungthai-bank-logo-png_seeklogo-432962.png',
+          'size' => 'sm',
+          'aspectMode' => 'fit',
+          'aspectRatio' => '1:1',
+          'flex' => 0,
+        ],
+        [
+          'type' => 'box',
+          'layout' => 'vertical',
+          'justifyContent' => 'center',
+          'contents' => [
+            [
+              'type' => 'text',
+              'text' => 'บัญชีธนาคาร',
+              'weight' => 'bold',
+              'size' => 'xl',
+              'color' => '#009FE3',
+              'wrap' => true,
+            ],
+            [
+              'type' => 'text',
+              'text' => 'Krungthai Bank',
+              'size' => 'xs',
+              'color' => '#6A7A86',
+              'margin' => 'xs',
+            ],
+          ],
+        ],
+      ],
+    ],
+    'body' => [
+      'type' => 'box',
+      'layout' => 'vertical',
+      'paddingAll' => '20px',
+      'spacing' => 'lg',
+      'contents' => [
+        [
+          'type' => 'box',
+          'layout' => 'vertical',
+          'backgroundColor' => '#FFFFFF',
+          'cornerRadius' => '16px',
+          'paddingAll' => '18px',
+          'spacing' => 'md',
+          'contents' => [
+            [
+              'type' => 'box',
+              'layout' => 'horizontal',
+              'contents' => [
+                ['type' => 'text', 'text' => 'ธนาคาร', 'size' => 'sm', 'color' => '#6A7A86', 'flex' => 3],
+                ['type' => 'text', 'text' => 'ธ.กรุงไทย', 'size' => 'sm', 'weight' => 'bold', 'color' => '#123B5D', 'align' => 'end', 'flex' => 5, 'wrap' => true],
+              ],
+            ],
+            ['type' => 'separator', 'color' => '#DCEEF8'],
+            [
+              'type' => 'box',
+              'layout' => 'horizontal',
+              'contents' => [
+                ['type' => 'text', 'text' => 'ชื่อบัญชี', 'size' => 'sm', 'color' => '#6A7A86', 'flex' => 3],
+                ['type' => 'text', 'text' => 'ธีรติกรณ์ ชุนรัตน', 'size' => 'sm', 'weight' => 'bold', 'color' => '#123B5D', 'align' => 'end', 'flex' => 5, 'wrap' => true],
+              ],
+            ],
+            ['type' => 'separator', 'color' => '#DCEEF8'],
+            [
+              'type' => 'box',
+              'layout' => 'vertical',
+              'spacing' => 'xs',
+              'contents' => [
+                ['type' => 'text', 'text' => 'เลขบัญชี', 'size' => 'sm', 'color' => '#6A7A86'],
+                ['type' => 'text', 'text' => '534-0-70662-1', 'size' => 'xxl', 'weight' => 'bold', 'color' => '#009FE3', 'align' => 'center', 'margin' => 'sm'],
+              ],
+            ],
+          ],
+        ],
+        [
+          'type' => 'text',
+          'text' => 'กรุณาตรวจสอบชื่อบัญชีก่อนโอนทุกครั้ง',
+          'size' => 'xs',
+          'color' => '#6A7A86',
+          'align' => 'center',
+          'wrap' => true,
+        ],
+      ],
+    ],
+    'footer' => [
+      'type' => 'box',
+      'layout' => 'vertical',
+      'paddingAll' => '18px',
+      'contents' => [
+        [
+          'type' => 'button',
+          'style' => 'primary',
+          'height' => 'sm',
+          'color' => '#009FE3',
+          'action' => [
+            'type' => 'clipboard',
+            'label' => 'คัดลอกเลขบัญชี',
+            'clipboardText' => '5340706621',
+          ],
+        ],
+      ],
+    ],
+  ];
+}
+
+
 // 3) ข้อความทั่วไป
   if ($type !== 'message') continue;
   if (($event['message']['type'] ?? '') !== 'text') continue;
@@ -1850,14 +1990,10 @@ if ($userId !== '') {
   }
 
 
-// ===== เลขบัญชีธนาคาร =====
+// ===== ข้อมูลบัญชีธนาคาร =====
 if ($textIn === 'เลขบัญชี' || $textIn === 'บัญชีธนาคาร') {
   line_reply($replyToken, [
-    [
-      'type' => 'flex',
-      'altText' => 'บัญชีธนาคารกรุงไทย 5340706621',
-      'contents' => flex_bank_account_card(),
-    ],
+    ['type' => 'flex', 'altText' => 'ข้อมูลบัญชีธนาคาร กรุงไทย 5340706621', 'contents' => flex_bank_account()],
   ]);
   continue;
 }
