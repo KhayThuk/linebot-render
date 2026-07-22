@@ -1087,6 +1087,93 @@ function find_by_code(string $code): ?array {
 /* =========================
    6) FLEX BUILDERS
    ========================= */
+function flex_slip_received(): array
+{
+    return [
+        'type' => 'bubble',
+        'size' => 'mega',
+        'styles' => [
+            'body' => [
+                'backgroundColor' => '#F0FDF4',
+            ],
+            'footer' => [
+                'backgroundColor' => '#FFFFFF',
+            ],
+        ],
+        'body' => [
+            'type' => 'box',
+            'layout' => 'vertical',
+            'spacing' => 'md',
+            'paddingAll' => '22px',
+            'contents' => [
+                [
+                    'type' => 'text',
+                    'text' => '✅ ได้รับหลักฐานการชำระเงินแล้ว',
+                    'weight' => 'bold',
+                    'size' => 'xl',
+                    'align' => 'center',
+                    'wrap' => true,
+                    'color' => '#16A34A',
+                ],
+                [
+                    'type' => 'separator',
+                    'margin' => 'md',
+                    'color' => '#BBF7D0',
+                ],
+                [
+                    'type' => 'text',
+                    'text' => 'ระบบได้รับรูปสลิปของคุณเรียบร้อยแล้ว',
+                    'size' => 'md',
+                    'align' => 'center',
+                    'wrap' => true,
+                    'color' => '#334155',
+                ],
+                [
+                    'type' => 'text',
+                    'text' => 'โปรดรอแอดมินตรวจสอบยอดชำระ และดำเนินการส่งข้อมูลสินค้าให้ตามลำดับคิวค่ะ',
+                    'size' => 'sm',
+                    'align' => 'center',
+                    'wrap' => true,
+                    'color' => '#64748B',
+                ],
+                [
+                    'type' => 'box',
+                    'layout' => 'vertical',
+                    'margin' => 'md',
+                    'paddingAll' => '14px',
+                    'cornerRadius' => '12px',
+                    'backgroundColor' => '#DCFCE7',
+                    'contents' => [
+                        [
+                            'type' => 'text',
+                            'text' => 'กรุณาอย่าส่งสลิปซ้ำ หากแอดมินยังไม่ตอบกลับ',
+                            'size' => 'xs',
+                            'align' => 'center',
+                            'wrap' => true,
+                            'color' => '#166534',
+                        ],
+                    ],
+                ],
+            ],
+        ],
+        'footer' => [
+            'type' => 'box',
+            'layout' => 'vertical',
+            'paddingAll' => '16px',
+            'contents' => [
+                [
+                    'type' => 'text',
+                    'text' => 'ขอบคุณที่ใช้บริการค่ะ 💚',
+                    'size' => 'sm',
+                    'weight' => 'bold',
+                    'align' => 'center',
+                    'color' => '#16A34A',
+                ],
+            ],
+        ],
+    ];
+}
+
 function flex_main_menu(): array {
   $cats = catalog();
   $buttons = [];
@@ -1738,69 +1825,7 @@ if ($userId !== '') {
           [
             'type' => 'flex',
             'altText' => 'ใบยืนยันคำสั่งซื้อ',
-            'contents' => [
-              'type' => 'bubble',
-              'size' => 'mega',
-              'body' => [
-                'type' => 'box',
-                'layout' => 'vertical',
-                'spacing' => 'md',
-                'contents' => [
-                  [
-                    'type' => 'text',
-                    'text' => '✅ รับหลักฐานการชำระเงินแล้ว',
-                    'weight' => 'bold',
-                    'size' => 'lg',
-                    'align' => 'center',
-                  ],
-                  [
-                    'type' => 'text',
-                    'text' => 'OFFICIAL NOTICE',
-                    'size' => 'xs',
-                    'align' => 'center',
-                    'color' => '#888888',
-                  ],
-                  [
-                    'type' => 'separator',
-                    'margin' => 'md',
-                  ],
-                  [
-                    'type' => 'box',
-                    'layout' => 'vertical',
-                    'margin' => 'md',
-                    'spacing' => 'sm',
-                    'contents' => [
-                      [
-                        'type' => 'text',
-                        'text' => 'สถานะ: รับออเดอร์เรียบร้อย',
-                        'weight' => 'bold',
-                        'size' => 'sm',
-                        'wrap' => true,
-                      ],
-                      [
-                        'type' => 'text',
-                        'text' => 'ระบบรับรายการที่สั่งซื้อเเละเเจ้งไปยังแอดมินเรียบร้อยค่ะงดเร่ง',
-                        'size' => 'sm',
-                        'wrap' => true,
-                      ],
-                      [
-                        'type' => 'text',
-                        'text' => 'เวลาทำการ: 10.00 – 00.00 น.',
-                        'size' => 'sm',
-                        'wrap' => true,
-                      ],
-                      [
-                        'type' => 'text',
-                        'text' => 'นอกเวลาทำการ อาจมีแอดมินเข้ามาเช็คเป็นช่วง ๆ นะคะ',
-                        'size' => 'xs',
-                        'wrap' => true,
-                        'color' => '#888888',
-                      ],
-                    ],
-                  ],
-                ],
-              ],
-            ],
+            'contents' => flex_slip_received(),
           ],
         ]);
       }
