@@ -13,8 +13,8 @@ date_default_timezone_set('Asia/Bangkok');
 /* =========================
    1) CONFIG (ต้องใส่ให้ถูก)
    ========================= */
-const CHANNEL_SECRET = 'e199ef9743b63f115ec71b13cac7d26d';
-const CHANNEL_ACCESS_TOKEN = 'e5OY4stR82I+KRN4o3UbQVPrrCX4sEKoGAo1eLGQvGzaX4ddDlmNr6b/ip7FbjwE9wJn/EC69WqYiqhSKghNxNY8GMSdE0byZBf3ITivOIpf8oOg8s7PK4iiJMkAqt9fNMlvrVeMJygnRJ4GJgRlOQdB04t89/1O/w1cDnyilFU=';
+const CHANNEL_SECRET = '3d8bdb143a97c99bacafb623f699ae14';
+const CHANNEL_ACCESS_TOKEN = 'LX9b8iaI15YuV89f0ReBdpZg2LEgzzfBykcMaMaZjxRdtUO+pWNYBDYtKy0khdYs9wJn/EC69WqYiqhSKghNxNY8GMSdE0byZBf3ITivOIrGbuIc4Zy+z2O/z6lRhdORElaQPGfRSLUB0ymy91hEvgdB04t89/1O/w1cDnyilFU=';
 
 // พร้อมเพย์ (เบอร์) สำหรับสร้าง QR
 const PROMPTPAY_PHONE = '0828129100';
