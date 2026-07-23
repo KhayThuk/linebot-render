@@ -726,64 +726,92 @@ function should_greet_by_inactivity(string $chatKey): bool {
 }
 
 
-// Flex Message: ข้อความต้อนรับ + ปุ่ม "เมนู"
+// Flex Message: ข้อความต้อนรับ + ปุ่มเมนู
 function welcome_flex_message(): array {
   return [
     'type' => 'flex',
-    'altText' => 'สวัสดีค่ะ 😊 เลือกรายการที่ต้องการได้เลย',
+    'altText' => 'สวัสดีค่ะ ✨ เลือกเมนูที่ต้องการได้เลยค่ะ',
     'contents' => [
       'type' => 'bubble',
       'size' => 'mega',
+      'styles' => [
+        'body' => ['backgroundColor' => '#FFF9F6'],
+        'footer' => ['backgroundColor' => '#FFF0F5'],
+      ],
       'body' => [
         'type' => 'box',
         'layout' => 'vertical',
         'spacing' => 'md',
+        'paddingAll' => '18px',
         'contents' => [
           [
             'type' => 'text',
-            'text' => 'สวัสดีค่า 😊',
-            'weight' => 'bold',
-            'size' => 'xl',
-            'wrap' => true
+            'text' => 'สวัสดีค่ะ ยินดีต้อนรับสู่ร้านของเรา ✨',
+            'size' => 'sm',
+            'align' => 'center',
+            'wrap' => true,
+            'color' => '#8A5A6A',
           ],
           [
             'type' => 'text',
-            'text' => 'กดเลือกรายการที่ท่านต้องการ',
-            'wrap' => true
+            'text' => 'เลือกเมนูที่ต้องการได้เลยค่ะ',
+            'size' => 'xs',
+            'align' => 'center',
+            'wrap' => true,
+            'color' => '#A47B88',
+          ],
+          [
+            'type' => 'separator',
+            'margin' => 'md',
+            'color' => '#F3C5D2',
+          ],
+          [
+            'type' => 'button',
+            'style' => 'primary',
+            'height' => 'sm',
+            'color' => '#FF496C',
+            'action' => [
+              'type' => 'message',
+              'label' => '🛍️ รายการสินค้า',
+              'text' => 'เมนู',
+            ],
+          ],
+          [
+            'type' => 'button',
+            'style' => 'primary',
+            'height' => 'sm',
+            'color' => '#6C8CD5',
+            'action' => [
+              'type' => 'message',
+              'label' => '📦 วิธีการสมัคร',
+              'text' => 'วิธีการสมัคร',
+            ],
+          ],
+          [
+            'type' => 'button',
+            'style' => 'primary',
+            'height' => 'sm',
+            'color' => '#F59E5B',
+            'action' => [
+              'type' => 'message',
+              'label' => '🛠️ แจ้งปัญหาการใช้งาน',
+              'text' => 'แจ้งปัญหาการใช้งาน',
+            ],
           ],
         ],
       ],
       'footer' => [
         'type' => 'box',
         'layout' => 'vertical',
-        'spacing' => 'sm',
+        'paddingAll' => '14px',
         'contents' => [
           [
-            'type' => 'button',
-            'style' => 'primary',
-            'action' => [
-              'type' => 'message',
-              'label' => 'สั่งซื้อสินค้า',
-              'text' => 'เมนู'
-            ]
-          ],
-          [
-            'type' => 'button',
-            'style' => 'secondary',
-            'action' => [
-              'type' => 'message',
-              'label' => 'วิธีการสมัคร',
-              'text' => 'วิธีการสมัคร'
-            ]
-          ],
-          [
-            'type' => 'button',
-            'style' => 'secondary',
-            'action' => [
-              'type' => 'message',
-              'label' => 'แจ้งปัญหาการใช้งาน',
-              'text' => 'แจ้งปัญหาการใช้งาน'
-            ]
+            'type' => 'text',
+            'text' => 'ขอบคุณที่ไว้วางใจเรา 💗',
+            'align' => 'center',
+            'size' => 'sm',
+            'weight' => 'bold',
+            'color' => '#FF496C',
           ],
         ],
       ],
@@ -1971,6 +1999,12 @@ function flex_bank_account(): array {
   if ($replyToken === '' || $textIn === '') continue;
 
   $textUpper = strtoupper($textIn);
+
+  // ===== คำสั่งทดสอบข้อความทักทาย (แสดงได้ทุกครั้ง ไม่ติด cooldown) =====
+  if ($textIn === '/ทดสอบทักทาย') {
+    line_reply($replyToken, [ welcome_flex_message() ]);
+    continue;
+  }
 
   // บันทึกเวลา "ข้อความล่าสุดจากลูกค้า" เสมอ
   if ($chatKey !== '') inbound_mark_now($chatKey);
