@@ -913,6 +913,98 @@ function pending_order_clear(string $userId): void {
   @file_put_contents($path, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
 }
 
+
+/* =========================
+   3.7) MULTI-ITEM CART HELPERS
+   ========================= */
+function order_item_from_found(array $found): array {
+  return [
+    'code' => (string)($found['item']['code'] ?? ''),
+    'productTitle' => (string)($found['productTitle'] ?? ''),
+    'groupName' => (string)($found['groupName'] ?? ''),
+    'label' => (string)($found['item']['label'] ?? ''),
+    'price' => (int)($found['item']['price'] ?? 0),
+  ];
+}
+
+function pending_order_items(array $order): array {
+  if (isset($order['items']) && is_array($order['items'])) {
+    return array_values(array_filter($order['items'], 'is_array'));
+  }
+
+  // รองรับออเดอร์รูปแบบเดิมที่มีสินค้าเพียงชิ้นเดียว
+  if (isset($order['productTitle']) || isset($order['label'])) {
+    return [[
+      'code' => (string)($order['code'] ?? ''),
+      'productTitle' => (string)($order['productTitle'] ?? ''),
+      'groupName' => (string)($order['groupName'] ?? ''),
+      'label' => (string)($order['label'] ?? ''),
+      'price' => (int)($order['price'] ?? 0),
+    ]];
+  }
+  return [];
+}
+
+function cart_total(array $items): int {
+  $total = 0;
+  foreach ($items as $item) $total += max(0, (int)($item['price'] ?? 0));
+  return $total;
+}
+
+function cart_product_lines(array $items): array {
+  $lines = [];
+  foreach ($items as $i => $item) {
+    $name = trim((string)($item['productTitle'] ?? '') . ' ' . (string)($item['label'] ?? ''));
+    $group = trim((string)($item['groupName'] ?? ''));
+    if ($group !== '') $name .= " ({$group})";
+    $price = (int)($item['price'] ?? 0);
+    $lines[] = ($i + 1) . '. ' . $name . ' — ' . $price . ' บาท';
+  }
+  return $lines;
+}
+
+function pending_order_add_item(string $userId, array $item): array {
+  $order = pending_order_get($userId) ?? ['items' => [], 'stage' => 'ask_more'];
+  $items = pending_order_items($order);
+  $items[] = $item;
+  $order = [
+    'items' => $items,
+    'total' => cart_total($items),
+    'stage' => count($items) === 1 ? 'ask_more' : 'payment',
+    'ts' => time(),
+  ];
+  pending_order_set($userId, $order);
+  last_order_set($userId, (float)$order['total']);
+  return $order;
+}
+
+function find_other_product_selection(string $text): ?array {
+  $t = trim(preg_replace('/\\s+/u', ' ', $text) ?? $text);
+  $patterns = [
+    '/^VIU\\s+หาร4\\s+(30วัน|60วัน|90วัน)\\s+(39|59|69)$/iu',
+    '/^VIU\\s+ส่วนตัว\\s+30วัน\\s+79$/iu',
+    '/^PRIME\\s+(7วัน|30วัน)\\s+(29|49|79|99)\\s+(หาร6|หาร4|ชน|ไม่ชน)$/iu',
+    '/^YOUKU\\s+30วัน\\s+(49|59|69)\\s+(ชน|ชนน้อย|ไม่ชน)$/iu',
+    '/^YOUTUBE\\s+(บุคคล|แฟมิลี่)\\s+(1เดือน|2เดือน|3เดือน|รายปี)\\s+(59|129|139|219|229|299|309|1390|1400)$/iu',
+  ];
+  foreach ($patterns as $pattern) {
+    if (preg_match($pattern, $t)) {
+      if (!preg_match('/(\\d+)$/u', $t, $m)) return null;
+      $price = (int)$m[1];
+      $parts = preg_split('/\\s+/u', $t) ?: [];
+      $title = strtoupper((string)($parts[0] ?? 'สินค้า'));
+      return [
+        'code' => '',
+        'productTitle' => $title,
+        'groupName' => '',
+        'label' => trim(mb_substr($t, mb_strlen((string)($parts[0] ?? '')), null, 'UTF-8')),
+        'price' => $price,
+      ];
+    }
+  }
+  return null;
+}
+
 /* =========================
    4) PromptPay QR (EMV TLV + CRC16)
    ========================= */
@@ -1586,53 +1678,88 @@ function payment_method_from_text(string $text): ?string {
   return null;
 }
 
-function flex_payment_options(): array {
-  $bankBubble = [
-    'type' => 'bubble',
-    'body' => [
-      'type' => 'box',
-      'layout' => 'vertical',
-      'spacing' => 'md',
-      'contents' => [
-        ['type' => 'text', 'text' => 'PromptPay', 'weight' => 'bold', 'size' => 'xxl', 'align' => 'center', 'color' => '#1D4E89'],
-        ['type' => 'text', 'text' => 'ชำระผ่าน พร้อมเพย์ / ธนาคาร', 'size' => 'sm', 'align' => 'center', 'color' => '#64748B', 'wrap' => true],
-        ['type' => 'separator', 'margin' => 'lg'],
-        [
-          'type' => 'button',
-          'style' => 'primary',
-          'height' => 'sm',
-          'color' => '#1D4E89',
-          'action' => ['type' => 'message', 'label' => 'ชำระผ่าน พร้อมเพย์', 'text' => 'ชำระผ่าน พร้อมเพย์'],
-        ],
-      ],
-    ],
-  ];
-
-  $walletBubble = [
-    'type' => 'bubble',
-    'body' => [
-      'type' => 'box',
-      'layout' => 'vertical',
-      'spacing' => 'md',
-      'contents' => [
-        ['type' => 'text', 'text' => 'TrueMoney', 'weight' => 'bold', 'size' => 'xxl', 'align' => 'center', 'color' => '#F97316'],
-        ['type' => 'text', 'text' => 'Wallet', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => '#F97316'],
-        ['type' => 'text', 'text' => 'ชำระผ่าน ทรูมันนี่วอเลต', 'size' => 'sm', 'align' => 'center', 'color' => '#64748B', 'wrap' => true],
-        ['type' => 'separator', 'margin' => 'lg'],
-        [
-          'type' => 'button',
-          'style' => 'primary',
-          'height' => 'sm',
-          'color' => '#F97316',
-          'action' => ['type' => 'message', 'label' => 'ชำระผ่าน TrueWallet', 'text' => 'ชำระผ่าน TrueWallet'],
-        ],
-      ],
-    ],
-  ];
+function flex_continue_shopping(array $order): array {
+  $items = pending_order_items($order);
+  $total = cart_total($items);
+  $summary = implode("\n", cart_product_lines($items));
 
   return [
-    'type' => 'carousel',
-    'contents' => [$bankBubble, $walletBubble],
+    'type' => 'bubble',
+    'size' => 'mega',
+    'styles' => [
+      'body' => ['backgroundColor' => '#FFF9FB'],
+      'footer' => ['backgroundColor' => '#FFF1F5'],
+    ],
+    'body' => [
+      'type' => 'box',
+      'layout' => 'vertical',
+      'spacing' => 'md',
+      'paddingAll' => '20px',
+      'contents' => [
+        ['type' => 'text', 'text' => 'ต้องการเลือกสินค้าเพิ่มหรือไม่?', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'wrap' => true, 'color' => '#BE123C'],
+        ['type' => 'text', 'text' => 'เลือกชมสินค้าอื่นเพิ่มเติม หรือสรุปคำสั่งซื้อเพื่อไปยังขั้นตอนชำระเงิน', 'size' => 'sm', 'align' => 'center', 'wrap' => true, 'color' => '#475569'],
+        ['type' => 'separator', 'margin' => 'md', 'color' => '#FBCFE8'],
+        ['type' => 'text', 'text' => 'รายการที่เลือกแล้ว', 'weight' => 'bold', 'size' => 'sm', 'color' => '#9F1239'],
+        ['type' => 'text', 'text' => $summary, 'size' => 'sm', 'wrap' => true, 'color' => '#334155'],
+        [
+          'type' => 'box', 'layout' => 'baseline', 'margin' => 'md',
+          'contents' => [
+            ['type' => 'text', 'text' => 'ยอดรวมปัจจุบัน', 'color' => '#64748B', 'flex' => 0],
+            ['type' => 'text', 'text' => $total . ' บาท', 'weight' => 'bold', 'size' => 'lg', 'align' => 'end', 'color' => '#BE123C'],
+          ],
+        ],
+        ['type' => 'text', 'text' => 'สามารถเลือกได้หลายรายการและชำระพร้อมกันในครั้งเดียว หากไม่ต้องการเลือกเพิ่ม กด “สรุปคำสั่งซื้อ” ได้เลยค่ะ', 'size' => 'xs', 'align' => 'center', 'wrap' => true, 'color' => '#7C3AED', 'margin' => 'md'],
+      ],
+    ],
+    'footer' => [
+      'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'paddingAll' => '16px',
+      'contents' => [
+        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#EC4899', 'action' => ['type' => 'message', 'label' => 'เลือกสินค้าอื่นเพิ่มเติม', 'text' => 'เลือกสินค้าอื่นเพิ่มเติม']],
+        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#7C3AED', 'action' => ['type' => 'message', 'label' => 'สรุปคำสั่งซื้อ', 'text' => 'สรุปคำสั่งซื้อ']],
+      ],
+    ],
+  ];
+}
+
+function flex_payment_options(array $order): array {
+  $items = pending_order_items($order);
+  $total = cart_total($items);
+  $summary = implode("\n", cart_product_lines($items));
+
+  return [
+    'type' => 'bubble',
+    'size' => 'mega',
+    'styles' => [
+      'body' => ['backgroundColor' => '#F8FAFC'],
+      'footer' => ['backgroundColor' => '#EEF2FF'],
+    ],
+    'body' => [
+      'type' => 'box',
+      'layout' => 'vertical',
+      'spacing' => 'md',
+      'paddingAll' => '20px',
+      'contents' => [
+        ['type' => 'text', 'text' => 'เลือกช่องทางชำระเงิน', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => '#0F172A'],
+        ['type' => 'text', 'text' => 'ตรวจสอบรายการก่อนเลือกช่องทางชำระเงิน', 'size' => 'xs', 'align' => 'center', 'color' => '#64748B'],
+        ['type' => 'separator', 'margin' => 'md', 'color' => '#CBD5E1'],
+        ['type' => 'text', 'text' => $summary, 'wrap' => true, 'size' => 'sm', 'color' => '#334155'],
+        [
+          'type' => 'box', 'layout' => 'baseline', 'margin' => 'md',
+          'contents' => [
+            ['type' => 'text', 'text' => 'ยอดชำระทั้งหมด', 'flex' => 0, 'weight' => 'bold', 'color' => '#475569'],
+            ['type' => 'text', 'text' => $total . ' บาท', 'flex' => 1, 'align' => 'end', 'weight' => 'bold', 'size' => 'xxl', 'color' => '#0F172A'],
+          ],
+        ],
+        ['type' => 'separator', 'margin' => 'md', 'color' => '#CBD5E1'],
+      ],
+    ],
+    'footer' => [
+      'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'paddingAll' => '16px',
+      'contents' => [
+        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#1D4E89', 'action' => ['type' => 'message', 'label' => 'ชำระผ่าน PromptPay', 'text' => 'ชำระผ่านพร้อมเพย์']],
+        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#F97316', 'action' => ['type' => 'message', 'label' => 'ชำระผ่าน TrueMoney', 'text' => 'ชำระผ่าน TrueWallet']],
+      ],
+    ],
   ];
 }
 
@@ -2138,10 +2265,9 @@ if ($userId !== '') {
       continue;
     }
 
-    $productLine = trim((string)($order['productTitle'] ?? '') . ' ' . (string)($order['label'] ?? ''));
-    $group = (string)($order['groupName'] ?? '');
-    if ($group !== '') $productLine .= " ({$group})";
-    $price = (int)($order['price'] ?? 0);
+    $items = pending_order_items($order);
+    $productLine = implode("\n", cart_product_lines($items));
+    $price = cart_total($items);
 
     $contents = ($method === 'wallet')
       ? flex_invoice_truewallet($productLine, $price)
@@ -2152,6 +2278,37 @@ if ($userId !== '') {
     ]);
 
     pending_order_clear($userId);
+    continue;
+  }
+
+  // ===== ตะกร้าสินค้า: เลือกเพิ่ม / สรุปคำสั่งซื้อ =====
+  if ($textIn === 'เลือกสินค้าอื่นเพิ่มเติม') {
+    if ($userId === '' || !pending_order_get($userId)) {
+      line_reply($replyToken, [['type' => 'text', 'text' => 'ยังไม่พบรายการในตะกร้าค่ะ กรุณาเลือกรหัสสินค้าก่อน']]);
+      continue;
+    }
+    $order = pending_order_get($userId);
+    $order['stage'] = 'adding';
+    $order['ts'] = time();
+    pending_order_set($userId, $order);
+    line_reply($replyToken, [
+      ['type' => 'flex', 'altText' => 'เลือกสินค้าเพิ่มเติม', 'contents' => flex_main_menu()],
+    ]);
+    continue;
+  }
+
+  if ($textIn === 'สรุปคำสั่งซื้อ') {
+    $order = $userId !== '' ? pending_order_get($userId) : null;
+    if (!$order || count(pending_order_items($order)) === 0) {
+      line_reply($replyToken, [['type' => 'text', 'text' => 'ยังไม่พบรายการในตะกร้าค่ะ กรุณาเลือกรหัสสินค้าก่อน']]);
+      continue;
+    }
+    $order['stage'] = 'payment';
+    $order['ts'] = time();
+    pending_order_set($userId, $order);
+    line_reply($replyToken, [
+      ['type' => 'flex', 'altText' => 'เลือกช่องทางชำระเงิน', 'contents' => flex_payment_options($order)],
+    ]);
     continue;
   }
 
@@ -2202,6 +2359,24 @@ if ($userId !== '') {
     continue;
   }
 
+  // C.2) รายการจากเมนูสินค้าอื่น (ปุ่มส่งชื่อแพ็กเกจและราคา)
+  $otherItem = find_other_product_selection($textIn);
+  if ($otherItem !== null) {
+    if ($userId === '') {
+      line_reply($replyToken, [['type' => 'text', 'text' => 'ระบบไม่พบ userId กรุณาลองใหม่ในแชทส่วนตัวค่ะ']]);
+      continue;
+    }
+    $existing = pending_order_get($userId);
+    $isAdding = is_array($existing) && (($existing['stage'] ?? '') === 'adding');
+    $order = pending_order_add_item($userId, $otherItem);
+    line_reply($replyToken, [[
+      'type' => 'flex',
+      'altText' => $isAdding ? 'เลือกช่องทางชำระเงิน' : 'เลือกสินค้าเพิ่มเติมหรือสรุปคำสั่งซื้อ',
+      'contents' => $isAdding ? flex_payment_options($order) : flex_continue_shopping($order),
+    ]]);
+    continue;
+  }
+
   // D) พิมพ์รหัส (NF1, DS4, ...)
   $found = find_by_code($textUpper);
   if ($found) {
@@ -2211,21 +2386,21 @@ if ($userId !== '') {
     $price = (int)$found['item']['price'];
 
     if ($userId !== '') {
-      // เก็บยอดล่าสุด (ของเดิม) + เก็บรายละเอียดไว้รอเลือกช่องทางชำระเงิน
-      last_order_set($userId, (float)$price);
-      pending_order_set($userId, [
-        'code' => (string)$found['item']['code'],
-        'productTitle' => $title,
-        'groupName' => $group,
-        'label' => $label,
-        'price' => $price,
-        'ts' => time(),
-      ]);
+      $existing = pending_order_get($userId);
+      $isAdding = is_array($existing) && (($existing['stage'] ?? '') === 'adding');
+      $order = pending_order_add_item($userId, order_item_from_found($found));
 
-      // ส่งการ์ดให้เลือกช่องทางชำระเงิน (PromptPay / TrueWallet)
-      line_reply($replyToken, [
-        ['type' => 'flex', 'altText' => 'เลือกช่องทางชำระเงิน', 'contents' => flex_payment_options()],
-      ]);
+      if ($isAdding) {
+        // เลือกสินค้าเพิ่มเสร็จแล้ว: รวมยอดและเข้าสู่ช่องทางชำระเงินทันที
+        line_reply($replyToken, [
+          ['type' => 'flex', 'altText' => 'เลือกช่องทางชำระเงิน', 'contents' => flex_payment_options($order)],
+        ]);
+      } else {
+        // สินค้าชิ้นแรก: ถามก่อนว่าต้องการเลือกสินค้าเพิ่มหรือไม่
+        line_reply($replyToken, [
+          ['type' => 'flex', 'altText' => 'เลือกสินค้าเพิ่มเติมหรือสรุปคำสั่งซื้อ', 'contents' => flex_continue_shopping($order)],
+        ]);
+      }
     } else {
       // fallback (กรณีไม่มี userId) ใช้แบบเดิม
       $sum = flex_order_summary($found);
