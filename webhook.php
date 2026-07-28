@@ -1266,7 +1266,7 @@ function flex_slip_received(): array
                     'contents' => [
                         [
                             'type' => 'text',
-                            'text' => 'กรุณาอย่าส่งสลิปซ้ำ หากแอดมินยังไม่ตอบกลับ',
+                            'text' => 'กรุณาอย่าส่งสลิปซ้ำ หากแอดมินยังไม่ตอบกลับ เวลาทำการ 10.00-00.00 น.',
                             'size' => 'xs',
                             'align' => 'center',
                             'wrap' => true,
