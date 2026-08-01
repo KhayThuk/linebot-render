@@ -1331,34 +1331,41 @@ function flex_main_menu(): array {
 // ==========================
 // FLEX: เมนูสินค้าเพิ่มเติม (สินค้าอื่นๆ) — แบบสวย + มีรูป + แยกสินค้า
 // ==========================
+function public_asset_url(string $file): string {
+  $host = (string)($_SERVER['HTTP_HOST'] ?? '');
+  $scriptDir = str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/')));
+  $scriptDir = $scriptDir === '/' ? '' : rtrim($scriptDir, '/');
+  return 'https://' . $host . $scriptDir . '/' . ltrim($file, '/');
+}
+
 function flex_other_products_menu(): array {
   $items = [
     [
       'key' => 'VIU',
       'title' => 'VIU',
       'subtitle' => 'กดเพื่อดูแพ็กเกจ/ราคา',
-      'image' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Viu_logo.svg/512px-Viu_logo.svg.png',
+      'image' => public_asset_url('images/viu.png'),
       'actionText' => 'VIU',
     ],
     [
       'key' => 'PRIME',
       'title' => 'Prime Video',
       'subtitle' => 'กดเพื่อดูแพ็กเกจ/ราคา',
-      'image' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Amazon_Prime_Video_logo.svg/512px-Amazon_Prime_Video_logo.svg.png',
+      'image' => public_asset_url('images/prime-video.png'),
       'actionText' => 'PRIME',
     ],
     [
       'key' => 'YOUKU',
       'title' => 'YOUKU',
       'subtitle' => 'กดเพื่อดูแพ็กเกจ/ราคา',
-      'image' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Youku_logo.svg/512px-Youku_logo.svg.png',
+      'image' => public_asset_url('images/youku.png'),
       'actionText' => 'YOUKU',
     ],
     [
       'key' => 'YOUTUBE',
       'title' => 'YOUTUBE',
       'subtitle' => 'กดเพื่อดูแพ็กเกจ/ราคา',
-      'image' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/YouTube_Logo_2017.svg/512px-YouTube_Logo_2017.svg.png',
+      'image' => public_asset_url('images/youtube.png'),
       'actionText' => 'YOUTUBE',
     ],
   ];
@@ -1413,7 +1420,7 @@ function flex_viu_options(): array {
       'size' => 'mega',
       'hero' => [
         'type' => 'image',
-        'url' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Viu_logo.svg/512px-Viu_logo.svg.png',
+        'url' => public_asset_url('images/viu.png'),
         'size' => 'full',
         'aspectRatio' => '16:9',
         'aspectMode' => 'fit',
@@ -1453,7 +1460,7 @@ function flex_prime_options(): array {
       'size' => 'mega',
       'hero' => [
         'type' => 'image',
-        'url' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Amazon_Prime_Video_logo.svg/512px-Amazon_Prime_Video_logo.svg.png',
+        'url' => public_asset_url('images/prime-video.png'),
         'size' => 'full',
         'aspectRatio' => '16:9',
         'aspectMode' => 'fit',
@@ -1493,7 +1500,7 @@ function flex_youku_options(): array {
       'size' => 'mega',
       'hero' => [
         'type' => 'image',
-        'url' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Youku_logo.svg/512px-Youku_logo.svg.png',
+        'url' => public_asset_url('images/youku.png'),
         'size' => 'full',
         'aspectRatio' => '16:9',
         'aspectMode' => 'fit',
@@ -1530,7 +1537,7 @@ function flex_youtube_options(): array {
       'size' => 'mega',
       'hero' => [
         'type' => 'image',
-        'url' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/YouTube_Logo_2017.svg/512px-YouTube_Logo_2017.svg.png',
+        'url' => public_asset_url('images/youtube.png'),
         'size' => 'full',
         'aspectRatio' => '16:9',
         'aspectMode' => 'fit',
