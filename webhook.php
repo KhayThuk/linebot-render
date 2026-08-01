@@ -1314,13 +1314,6 @@ function flex_main_menu(): array {
 
   return [
     'type' => 'bubble',
-    'hero' => [
-      'type' => 'image',
-      'url' => 'https://zeroth-bronze-le9xjnni1y.edgeone.app/W8efnuvhJIiq85FTEW9qb-3CpBKDRyZHdflKnc0e8OW0TomUZmTHrOgsDDRf4LULxFBN0QByXfT68gvNrQ45ugnpn7aLhnG24okrREelbMXfTKnnrHmtD7y8AB4IzQWykCPUNF5rJUTpUxwFl42Qjw==.jpg',
-      'size' => 'full',
-      'aspectRatio' => '16:9',
-      'aspectMode' => 'cover',
-    ],
     'body' => [
       'type' => 'box',
       'layout' => 'vertical',
