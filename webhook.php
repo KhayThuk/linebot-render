@@ -342,6 +342,98 @@ function flex_support_info(): array {
   ];
 }
 
+function flex_support_netflix(): array {
+  $menuImage = public_asset_url('images/netflix_support_menu.png');
+
+  return [
+    'type' => 'bubble',
+    'size' => 'giga',
+    'styles' => [
+      'body' => ['backgroundColor' => '#EEF3FF'],
+      'footer' => ['backgroundColor' => '#EEF3FF'],
+    ],
+    'hero' => [
+      'type' => 'image',
+      'url' => $menuImage,
+      'size' => 'full',
+      'aspectRatio' => '3:4',
+      'aspectMode' => 'cover',
+    ],
+    'body' => [
+      'type' => 'box',
+      'layout' => 'vertical',
+      'spacing' => 'md',
+      'paddingAll' => '18px',
+      'contents' => [
+        [
+          'type' => 'text',
+          'text' => 'หากปัญหาที่พบตรงกับรายการด้านบน กรุณาพิมพ์อาการหรือสาเหตุที่เจอมาได้เลย เพื่อให้ทีมงานช่วยตรวจสอบได้เร็วขึ้น',
+          'wrap' => true,
+          'size' => 'sm',
+          'color' => '#334155',
+        ],
+        [
+          'type' => 'text',
+          'text' => 'ถ้าเป็นปัญหาอื่นจากรายการด้านบน กดปุ่มด้านล่างได้เลยค่ะ',
+          'wrap' => true,
+          'size' => 'sm',
+          'color' => '#64748B',
+        ],
+        [
+          'type' => 'box',
+          'layout' => 'vertical',
+          'spacing' => 'sm',
+          'margin' => 'md',
+          'contents' => [
+            [
+              'type' => 'button',
+              'style' => 'primary',
+              'height' => 'sm',
+              'color' => '#111827',
+              'action' => [
+                'type' => 'message',
+                'label' => 'ปัญหาอื่นๆ',
+                'text' => 'ปัญหาอื่นๆ',
+              ],
+            ],
+          ],
+        ],
+        [
+          'type' => 'text',
+          'text' => 'เมื่อแจ้งรายละเอียดแล้ว กรุณาแนบภาพหน้าจอที่มีปัญหาในแชทนี้ได้เลย',
+          'wrap' => true,
+          'size' => 'xs',
+          'color' => '#8B7E74',
+        ],
+      ],
+    ],
+  ];
+}
+
+function match_netflix_issue_label(string $text): ?string {
+  $t = mb_strtolower(trim($text), 'UTF-8');
+  if ($t === '') return null;
+
+  $map = [
+    'เข้าใช้งานไม่ได้' => ['เข้าใช้งานไม่ได้', 'ล็อกอินไม่ได้', 'เข้าสู่ระบบไม่ได้', 'เข้า netflix ไม่ได้', 'เข้าไม่ได้'],
+    'รหัสผ่านไม่ถูกต้อง' => ['รหัสผ่านไม่ถูกต้อง', 'รหัสผิด', 'ใส่รหัสแล้วไม่เข้า', 'จำรหัสไม่ได้', 'พาสเวิร์ดไม่ถูก'],
+    'ถูกเด้งออกจากระบบ' => ['ถูกเด้งออกจากระบบ', 'เด้งออกจากระบบ', 'เด้งออก', 'หลุดบ่อย', 'เด้งออกบ่อย'],
+    'จอชน / ดูไม่ได้' => ['จอชน', 'ดูไม่ได้', 'มีผู้ใช้งานมากเกินไป', 'ใช้งานมากเกินไป', 'ดูไม่ได้เพราะจอชน'],
+    'ใช้งานบนทีวีไม่ได้' => ['ใช้งานบนทีวีไม่ได้', 'ทีวีดูไม่ได้', 'เปิดบนทีวีไม่ได้', 'ทีวีค้าง', 'ใช้บนทีวีไม่ได้'],
+    'ต้องการต่ออายุ' => ['ต้องการต่ออายุ', 'ต่ออายุ', 'ต่อแพ็กเกจ', 'ต่อแพคเกจ', 'ต่ออายุแพ็กเกจ'],
+  ];
+
+  foreach ($map as $label => $keywords) {
+    foreach ($keywords as $kw) {
+      if (mb_stripos($t, mb_strtolower($kw, 'UTF-8'), 0, 'UTF-8') !== false) {
+        return $label;
+      }
+    }
+  }
+  return null;
+}
+
+
 
 /* =========================
    2.5) LINE GET CONTENT
@@ -2091,7 +2183,7 @@ function flex_bank_account(): array {
       // เมนู/บริการ
       'สั่งซื้อสินค้า','BUY','ORDER',
       'วิธีการสมัคร','วิธีใช้','HOWTO',
-      'แจ้งปัญหาการใช้งาน','แจ้งปัญหา','เริ่มแจ้งปัญหา',
+      'แจ้งปัญหาการใช้งาน','แจ้งปัญหา','เริ่มแจ้งปัญหา','ปัญหาอื่นๆ',
       'เลขบัญชี','บัญชีธนาคาร',
       // หมวดสินค้า (ตามปุ่มเมนูสินค้า)
       'NETFLIX','IQYI','DISNEY+','DISNEY PLUS','WETV','HBO MAX','HBO',
@@ -2139,26 +2231,49 @@ if ($textIn === 'วิธีการสมัคร' || $textIn === 'วิธ
   continue;
 }
 
-// ===== แจ้งปัญหาการใช้งาน (แสดงขั้นตอน + ปุ่ม "แจ้งปัญหา") =====
+// ===== แจ้งปัญหาการใช้งาน (Netflix quick support) =====
 if ($textIn === 'แจ้งปัญหาการใช้งาน') {
+  if ($userId !== '') {
+    support_set($userId, ['step' => 0, 'mode' => 'netflix_menu', 'app' => 'Netflix', 'issue' => '']);
+  }
   line_reply($replyToken, [
-    ['type' => 'flex', 'altText' => 'แจ้งปัญหาการใช้งาน', 'contents' => flex_support_info()],
+    ['type' => 'flex', 'altText' => 'แจ้งปัญหา Netflix', 'contents' => flex_support_netflix()],
   ]);
   continue;
 }
 
-// ===== แจ้งปัญหา (ถามทีละข้อ) =====
-if ($textIn === 'แจ้งปัญหา' || $textIn === 'เริ่มแจ้งปัญหา') {
+// ===== ปัญหาอื่นๆ -> เข้าสู่ระบบแจ้งปัญหาแบบเดิม =====
+if ($textIn === 'ปัญหาอื่นๆ' || $textIn === 'แจ้งปัญหา' || $textIn === 'เริ่มแจ้งปัญหา') {
   if ($userId === '') {
     line_reply($replyToken, [['type' => 'text', 'text' => 'ขออภัย ระบบไม่พบ userId (กรณีห้องแชทบางแบบ) กรุณาพิมพ์รายละเอียดปัญหามาได้เลยค่ะ']]);
     continue;
   }
-  support_set($userId, ['step' => 1, 'app' => '', 'issue' => '']);
+  support_set($userId, ['step' => 1, 'mode' => 'generic', 'app' => '', 'issue' => '']);
   line_reply($replyToken, [['type' => 'text', 'text' => "กรุณาพิมพ์ “ชื่อแอพที่สมัคร” เช่น Netflix / iQIYI / Disney+
 
 เวลาทำการ 10:00-00:00 น.
 งดเร่งระยะเวลา ทีมงานตอบตามคิว และติดต่อผู้บริการตามขั้นตอน"]]);
   continue;
+}
+
+// ===== ถ้ากำลังอยู่หน้า Netflix support ให้พิมพ์อาการที่เจอได้เลย =====
+if ($userId !== '') {
+  $st = support_get($userId);
+  if (is_array($st) && (($st['mode'] ?? '') === 'netflix_menu') && (int)($st['step'] ?? 0) === 0) {
+    $issueLabel = match_netflix_issue_label($textIn);
+    if ($issueLabel !== null) {
+      $detail = trim($textIn);
+      $issueText = $issueLabel;
+      if ($detail !== '' && $detail !== $issueLabel) {
+        $issueText .= ' - ' . $detail;
+      }
+      support_set($userId, ['step' => 3, 'mode' => 'netflix_direct', 'app' => 'Netflix', 'issue' => $issueText]);
+      line_reply($replyToken, [['type' => 'text', 'text' => "รับทราบค่ะ ✅
+ปัญหาที่แจ้ง: {$issueLabel}
+หากสะดวก กรุณาพิมพ์สาเหตุหรือรายละเอียดเพิ่มเติมมาได้เลย และส่ง “แคป/ภาพหน้าจอ” ที่มีปัญหาในแชทนี้ได้เลยค่ะ"]]);
+      continue;
+    }
+  }
 }
 
 // ===== ถ้ากำลังอยู่ในโหมดแจ้งปัญหา ให้รับข้อความตาม step =====
@@ -2171,7 +2286,9 @@ if ($userId !== '') {
       $st['app'] = $textIn;
       $st['step'] = 2;
       support_set($userId, $st);
-      line_reply($replyToken, [['type' => 'text', 'text' => "ขอบคุณค่ะ ✅ \n(อ่านเเล้วตอบให้ตรงคำถามนะคะงดส่งรูป) \nตอนนี้พิมพ์ “ปัญหาการใช้งาน” ที่เจอ (อธิบายสั้นๆได้เลย) "]]);
+      line_reply($replyToken, [['type' => 'text', 'text' => "ขอบคุณค่ะ ✅ 
+(อ่านเเล้วตอบให้ตรงคำถามนะคะงดส่งรูป) 
+ตอนนี้พิมพ์ “ปัญหาการใช้งาน” ที่เจอ (อธิบายสั้นๆได้เลย) "]]);
       continue; 
     }
 
@@ -2179,17 +2296,20 @@ if ($userId !== '') {
       $st['issue'] = $textIn;
       $st['step'] = 3;
       support_set($userId, $st);
-      line_reply($replyToken, [['type' => 'text', 'text' => "รับทราบค่ะ ✅\nขั้นตอนสุดท้าย: ส่ง “แคป/ภาพหน้าจอ” ที่มีปัญหาในแชทนี้ได้เลย"]]);
+      line_reply($replyToken, [['type' => 'text', 'text' => "รับทราบค่ะ ✅
+ขั้นตอนสุดท้าย: ส่ง “แคป/ภาพหน้าจอ” ที่มีปัญหาในแชทนี้ได้เลย"]]);
       continue;
     }
 
     if ($step === 3) {
       // รอรูป ถ้าลูกค้าพิมพ์มา ให้เตือนส่งรูป
-      line_reply($replyToken, [['type' => 'text', 'text' => "ตอนนี้ระบบรอ “ภาพหน้าจอ” อยู่ค่ะ 🙏\nกรุณาส่งรูปในแชทนี้ได้เลย"]]);
+      line_reply($replyToken, [['type' => 'text', 'text' => "ตอนนี้ระบบรอ “ภาพหน้าจอ” อยู่ค่ะ 🙏
+กรุณาส่งรูปในแชทนี้ได้เลย"]]);
       continue;
     }
   }
 }
+
 
 
   // ===== เลือกช่องทางชำระเงิน (หลังจากเลือกรหัสสินค้า) =====
