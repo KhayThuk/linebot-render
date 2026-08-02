@@ -347,10 +347,17 @@ function flex_support_netflix(): array {
 
   return [
     'type' => 'bubble',
-    'size' => 'mega',
+    'size' => 'giga',
     'styles' => [
       'body' => ['backgroundColor' => '#EEF3FF'],
       'footer' => ['backgroundColor' => '#EEF3FF'],
+    ],
+    'hero' => [
+      'type' => 'image',
+      'url' => $menuImage,
+      'size' => 'full',
+      'aspectRatio' => '3:4',
+      'aspectMode' => 'cover',
     ],
     'body' => [
       'type' => 'box',
@@ -358,14 +365,6 @@ function flex_support_netflix(): array {
       'spacing' => 'md',
       'paddingAll' => '18px',
       'contents' => [
-        [
-          'type' => 'image',
-          'url' => $menuImage,
-          'size' => 'xxl',
-          'align' => 'center',
-          'aspectRatio' => '4:5',
-          'aspectMode' => 'fit',
-        ],
         [
           'type' => 'text',
           'text' => 'หากปัญหาที่พบตรงกับรายการด้านบน กรุณาพิมพ์อาการหรือสาเหตุที่เจอมาได้เลย เพื่อให้ทีมงานช่วยตรวจสอบได้เร็วขึ้น',
