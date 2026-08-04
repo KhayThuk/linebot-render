@@ -1002,16 +1002,17 @@ function pending_order_add_item(string $userId, array $item): array {
 function find_other_product_selection(string $text): ?array {
   $t = trim(preg_replace('/\\s+/u', ' ', $text) ?? $text);
   $patterns = [
-    '/^VIU\\s+หาร4\\s+(30วัน|60วัน|90วัน)\\s+(39|59|69)$/iu',
-    '/^VIU\\s+ส่วนตัว\\s+30วัน\\s+79$/iu',
-    '/^PRIME\\s+(7วัน|30วัน)\\s+(29|49|79|99)\\s+(หาร6|หาร4|ชน|ไม่ชน)$/iu',
-    '/^YOUKU\\s+30วัน\\s+(49|59|69)\\s+(ชน|ชนน้อย|ไม่ชน)$/iu',
-    '/^YOUTUBE\\s+(บุคคล|แฟมิลี่)\\s+(1เดือน|2เดือน|3เดือน|รายปี)\\s+(59|129|139|219|229|299|309|1390|1400)$/iu',
+    '/^VIU\\s+หาร4\\s+(30วัน|60วัน|90วัน)\\s+(?<price>39|59|69)$/iu',
+    '/^VIU\\s+ส่วนตัว\\s+30วัน\\s+(?<price>79)$/iu',
+    '/^PRIME\\s+(7วัน|30วัน)\\s+(?<price>29|49|79|99)\\s+(หาร6|หาร4|ชน|ไม่ชน)$/iu',
+    '/^YOUKU\\s+30วัน\\s+(?<price>49|59|69)\\s+(ชน|ชนน้อย|ไม่ชน)$/iu',
+    '/^YOUTUBE\\s+(บุคคล|แฟมิลี่)\\s+(1เดือน|2เดือน|3เดือน|รายปี)\\s+(?<price>59|129|139|219|229|299|309|1390|1400)$/iu',
   ];
   foreach ($patterns as $pattern) {
-    if (preg_match($pattern, $t)) {
-      if (!preg_match('/(\\d+)$/u', $t, $m)) return null;
-      $price = (int)$m[1];
+    if (preg_match($pattern, $t, $m)) {
+      $price = (int)($m['price'] ?? 0);
+      if ($price <= 0) return null;
+
       $parts = preg_split('/\\s+/u', $t) ?: [];
       $title = strtoupper((string)($parts[0] ?? 'สินค้า'));
       return [
@@ -1496,11 +1497,11 @@ function flex_prime_options(): array {
           ['type' => 'text', 'text' => 'ราคา Prime', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
           ['type' => 'separator', 'margin' => 'md'],
 
-          ['type' => 'text', 'text' => 'หัวข้อที่ 1: 7 วัน แบบมีชน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'text', 'text' => 'แบบ 7 วัน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
           ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '7 วัน 29.- (หาร6)', 'text' => 'PRIME 7วัน 29 หาร6']],
           ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '7 วัน 49.- (หาร4)', 'text' => 'PRIME 7วัน 49 หาร4']],
 
-          ['type' => 'text', 'text' => 'หัวข้อที่ 2: 30 วัน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'text', 'text' => 'แบบ 30 วัน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
           ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 79.- (ชน)', 'text' => 'PRIME 30วัน 79 ชน']],
           ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 99.- (ไม่ชน)', 'text' => 'PRIME 30วัน 99 ไม่ชน']],
 
