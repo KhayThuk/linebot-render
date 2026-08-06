@@ -39,6 +39,13 @@ const BANK_TEXT = "ช่องทางการชำระเงิน\n53407
 const VERIFY_SIGNATURE = true;
 
 /* =========================
+   THEME: PREMIUM DARK
+   Background  #0F172A | Surface #111827
+   Primary     #00C2FF | Secondary #2563EB | Accent #8B5CF6
+   Text        #F8FAFC | Muted #94A3B8 | Success #22C55E
+   ========================= */
+
+/* =========================
    2) UTIL
    ========================= */
 function log_debug(string $msg): void {
@@ -179,8 +186,8 @@ function flex_profile_home(string $displayName, string $pictureUrl): array {
     'type' => 'bubble',
     'size' => 'mega',
     'styles' => [
-      'body' => ['backgroundColor' => '#FFF7E6'],
-      'footer' => ['backgroundColor' => '#FFF7E6'],
+      'body' => ['backgroundColor' => '#0F172A'],
+      'footer' => ['backgroundColor' => '#0F172A'],
     ],
     'body' => [
       'type' => 'box',
@@ -204,7 +211,7 @@ function flex_profile_home(string $displayName, string $pictureUrl): array {
           'height' => '120px',
           'align' => 'center',
           'borderWidth' => '3px',
-          'borderColor' => '#F2C94C',
+          'borderColor' => '#00C2FF',
         ],
         [
           'type' => 'text',
@@ -213,7 +220,7 @@ function flex_profile_home(string $displayName, string $pictureUrl): array {
           'size' => 'xl',
           'align' => 'center',
           'wrap' => true,
-          'color' => '#3B2F2F',
+          'color' => '#F8FAFC',
         ],
         [
           'type' => 'text',
@@ -221,12 +228,12 @@ function flex_profile_home(string $displayName, string $pictureUrl): array {
           'size' => 'sm',
           'align' => 'center',
           'wrap' => true,
-          'color' => '#6B5B4D',
+          'color' => '#CBD5E1',
         ],
         [
           'type' => 'separator',
           'margin' => 'md',
-          'color' => '#E8DCC8',
+          'color' => '#E2E8F0',
         ],
         [
           'type' => 'box',
@@ -237,7 +244,7 @@ function flex_profile_home(string $displayName, string $pictureUrl): array {
             [
               'type' => 'button',
               'style' => 'primary',
-              'color' => '#F2C94C',
+              'color' => '#00C2FF',
               'action' => ['type' => 'message', 'label' => 'สั่งซื้อสินค้า', 'text' => 'เมนู'],
             ],
             [
@@ -265,7 +272,7 @@ function flex_profile_home(string $displayName, string $pictureUrl): array {
           'size' => 'xs',
           'wrap' => true,
           'align' => 'center',
-          'color' => '#8B7E74',
+          'color' => '#94A3B8',
         ],
       ],
     ],
@@ -277,26 +284,26 @@ function flex_howto(): array {
     'type' => 'bubble',
     'size' => 'mega',
     'styles' => [
-      'body' => ['backgroundColor' => '#FFF7E6'],
+      'body' => ['backgroundColor' => '#0F172A'],
     ],
     'body' => [
       'type' => 'box',
       'layout' => 'vertical',
       'spacing' => 'md',
       'contents' => [
-        ['type' => 'text', 'text' => 'วิธีการสมัคร / วิธีสั่งซื้อ', 'weight' => 'bold', 'size' => 'xl', 'wrap' => true, 'color' => '#3B2F2F'],
-        ['type' => 'separator', 'margin' => 'md', 'color' => '#E8DCC8'],
+        ['type' => 'text', 'text' => 'วิธีการสมัคร / วิธีสั่งซื้อ', 'weight' => 'bold', 'size' => 'xl', 'wrap' => true, 'color' => '#F8FAFC'],
+        ['type' => 'separator', 'margin' => 'md', 'color' => '#E2E8F0'],
         [
           'type' => 'box',
           'layout' => 'vertical',
           'spacing' => 'sm',
           'margin' => 'md',
           'contents' => [
-            ['type' => 'text', 'text' => '1) กด “สั่งซื้อสินค้า” หรือพิมพ์คำว่า เมนู', 'wrap' => true, 'color' => '#6B5B4D'],
-            ['type' => 'text', 'text' => '2) เลือกแอพ/แพ็กเกจที่ต้องการ ระบบจะสรุปยอดให้', 'wrap' => true, 'color' => '#6B5B4D'],
-            ['type' => 'text', 'text' => '3) เลือกช่องทางชำระเงิน (พร้อมเพย์/วอเลต) ระบบจะส่งเลข/QR ให้', 'wrap' => true, 'color' => '#6B5B4D'],
-            ['type' => 'text', 'text' => '4) โอนเงินแล้ว “ส่งสลิป” ในแชทนี้ได้เลย', 'wrap' => true, 'color' => '#6B5B4D'],
-            ['type' => 'text', 'text' => '5) ทีมงานตรวจสอบ แล้วส่งข้อมูลใช้งาน/รหัสให้ในแชทนี้', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => '1) กด “สั่งซื้อสินค้า” หรือพิมพ์คำว่า เมนู', 'wrap' => true, 'color' => '#CBD5E1'],
+            ['type' => 'text', 'text' => '2) เลือกแอพ/แพ็กเกจที่ต้องการ ระบบจะสรุปยอดให้', 'wrap' => true, 'color' => '#CBD5E1'],
+            ['type' => 'text', 'text' => '3) เลือกช่องทางชำระเงิน (พร้อมเพย์/วอเลต) ระบบจะส่งเลข/QR ให้', 'wrap' => true, 'color' => '#CBD5E1'],
+            ['type' => 'text', 'text' => '4) โอนเงินแล้ว “ส่งสลิป” ในแชทนี้ได้เลย', 'wrap' => true, 'color' => '#CBD5E1'],
+            ['type' => 'text', 'text' => '5) ทีมงานตรวจสอบ แล้วส่งข้อมูลใช้งาน/รหัสให้ในแชทนี้', 'wrap' => true, 'color' => '#CBD5E1'],
           ],
         ],
       ],
@@ -309,32 +316,32 @@ function flex_support_info(): array {
     'type' => 'bubble',
     'size' => 'mega',
     'styles' => [
-      'body' => ['backgroundColor' => '#FFF7E6'],
+      'body' => ['backgroundColor' => '#0F172A'],
     ],
     'body' => [
       'type' => 'box',
       'layout' => 'vertical',
       'spacing' => 'md',
       'contents' => [
-        ['type' => 'text', 'text' => 'แจ้งปัญหาการใช้งาน', 'weight' => 'bold', 'size' => 'xl', 'wrap' => true, 'color' => '#3B2F2F'],
-        ['type' => 'separator', 'margin' => 'md', 'color' => '#E8DCC8'],
+        ['type' => 'text', 'text' => 'แจ้งปัญหาการใช้งาน', 'weight' => 'bold', 'size' => 'xl', 'wrap' => true, 'color' => '#F8FAFC'],
+        ['type' => 'separator', 'margin' => 'md', 'color' => '#E2E8F0'],
         [
           'type' => 'box',
           'layout' => 'vertical',
           'spacing' => 'sm',
           'margin' => 'md',
           'contents' => [
-            ['type' => 'text', 'text' => 'เตรียมข้อมูลก่อนแจ้ง', 'weight' => 'bold', 'wrap' => true, 'color' => '#6B5B4D'],
-            ['type' => 'text', 'text' => '1) ชื่อแอพที่สมัคร', 'wrap' => true, 'color' => '#6B5B4D'],
-            ['type' => 'text', 'text' => '2) ปัญหาการใช้งานคืออะไร', 'wrap' => true, 'color' => '#6B5B4D'],
-            ['type' => 'text', 'text' => '3) แคป/ถ่ายภาพหน้าจอที่มีปัญหา', 'wrap' => true, 'color' => '#6B5B4D'],
-            ['type' => 'text', 'text' => 'เวลาทำการ 10:00-00:00 น. งดเร่ง ทีมงานตอบตามคิว หากกดเเจ้งปัญหาเเล้วรบกวนตอบคำถามให้ครบทุกครั้ง', 'size' => 'xs', 'wrap' => true, 'color' => '#8B7E74', 'margin' => 'md'],
+            ['type' => 'text', 'text' => 'เตรียมข้อมูลก่อนแจ้ง', 'weight' => 'bold', 'wrap' => true, 'color' => '#CBD5E1'],
+            ['type' => 'text', 'text' => '1) ชื่อแอพที่สมัคร', 'wrap' => true, 'color' => '#CBD5E1'],
+            ['type' => 'text', 'text' => '2) ปัญหาการใช้งานคืออะไร', 'wrap' => true, 'color' => '#CBD5E1'],
+            ['type' => 'text', 'text' => '3) แคป/ถ่ายภาพหน้าจอที่มีปัญหา', 'wrap' => true, 'color' => '#CBD5E1'],
+            ['type' => 'text', 'text' => 'เวลาทำการ 10:00-00:00 น. งดเร่ง ทีมงานตอบตามคิว หากกดเเจ้งปัญหาเเล้วรบกวนตอบคำถามให้ครบทุกครั้ง', 'size' => 'xs', 'wrap' => true, 'color' => '#94A3B8', 'margin' => 'md'],
           ],
         ],
         [
           'type' => 'button',
           'style' => 'primary',
-          'color' => '#F2C94C',
+          'color' => '#00C2FF',
           'action' => ['type' => 'message', 'label' => 'แจ้งปัญหา', 'text' => 'แจ้งปัญหา'],
         ],
       ],
@@ -349,8 +356,8 @@ function flex_support_netflix(): array {
     'type' => 'bubble',
     'size' => 'giga',
     'styles' => [
-      'body' => ['backgroundColor' => '#EEF3FF'],
-      'footer' => ['backgroundColor' => '#EEF3FF'],
+      'body' => ['backgroundColor' => '#0F172A'],
+      'footer' => ['backgroundColor' => '#0F172A'],
     ],
     'hero' => [
       'type' => 'image',
@@ -370,14 +377,14 @@ function flex_support_netflix(): array {
           'text' => 'หากปัญหาที่พบตรงกับรายการด้านบน กรุณาพิมพ์อาการหรือสาเหตุที่เจอมาได้เลย เพื่อให้ทีมงานช่วยตรวจสอบได้เร็วขึ้น',
           'wrap' => true,
           'size' => 'sm',
-          'color' => '#334155',
+          'color' => '#E2E8F0',
         ],
         [
           'type' => 'text',
           'text' => 'ถ้าเป็นปัญหาอื่นจากรายการด้านบน กดปุ่มด้านล่างได้เลยค่ะ',
           'wrap' => true,
           'size' => 'sm',
-          'color' => '#64748B',
+          'color' => '#94A3B8',
         ],
         [
           'type' => 'box',
@@ -403,7 +410,7 @@ function flex_support_netflix(): array {
           'text' => 'เมื่อแจ้งรายละเอียดแล้ว กรุณาแนบภาพหน้าจอที่มีปัญหาในแชทนี้ได้เลย',
           'wrap' => true,
           'size' => 'xs',
-          'color' => '#8B7E74',
+          'color' => '#94A3B8',
         ],
       ],
     ],
@@ -678,8 +685,8 @@ function welcome_flex_message(): array {
       'type' => 'bubble',
       'size' => 'mega',
       'styles' => [
-        'body' => ['backgroundColor' => '#FFF9F6'],
-        'footer' => ['backgroundColor' => '#FFF0F5'],
+        'body' => ['backgroundColor' => '#0F172A'],
+        'footer' => ['backgroundColor' => '#111827'],
       ],
       'body' => [
         'type' => 'box',
@@ -693,7 +700,7 @@ function welcome_flex_message(): array {
             'size' => 'sm',
             'align' => 'center',
             'wrap' => true,
-            'color' => '#8A5A6A',
+            'color' => '#CBD5E1',
           ],
           [
             'type' => 'text',
@@ -701,18 +708,18 @@ function welcome_flex_message(): array {
             'size' => 'xs',
             'align' => 'center',
             'wrap' => true,
-            'color' => '#A47B88',
+            'color' => '#94A3B8',
           ],
           [
             'type' => 'separator',
             'margin' => 'md',
-            'color' => '#F3C5D2',
+            'color' => '#E2E8F0',
           ],
           [
             'type' => 'button',
             'style' => 'primary',
             'height' => 'sm',
-            'color' => '#FF496C',
+            'color' => '#00C2FF',
             'action' => [
               'type' => 'message',
               'label' => '🛍️ รายการสินค้า',
@@ -723,7 +730,7 @@ function welcome_flex_message(): array {
             'type' => 'button',
             'style' => 'primary',
             'height' => 'sm',
-            'color' => '#6C8CD5',
+            'color' => '#2563EB',
             'action' => [
               'type' => 'message',
               'label' => '📦 วิธีการสมัคร',
@@ -734,7 +741,7 @@ function welcome_flex_message(): array {
             'type' => 'button',
             'style' => 'primary',
             'height' => 'sm',
-            'color' => '#F59E5B',
+            'color' => '#8B5CF6',
             'action' => [
               'type' => 'message',
               'label' => '🛠️ แจ้งปัญหาการใช้งาน',
@@ -754,7 +761,7 @@ function welcome_flex_message(): array {
             'align' => 'center',
             'size' => 'sm',
             'weight' => 'bold',
-            'color' => '#FF496C',
+            'color' => '#00C2FF',
           ],
         ],
       ],
@@ -1236,10 +1243,10 @@ function flex_slip_received(): array
         'size' => 'mega',
         'styles' => [
             'body' => [
-                'backgroundColor' => '#F0FDF4',
+                'backgroundColor' => '#0F172A',
             ],
             'footer' => [
-                'backgroundColor' => '#FFFFFF',
+                'backgroundColor' => '#F8FAFC',
             ],
         ],
         'body' => [
@@ -1255,12 +1262,12 @@ function flex_slip_received(): array
                     'size' => 'xl',
                     'align' => 'center',
                     'wrap' => true,
-                    'color' => '#16A34A',
+                    'color' => '#22C55E',
                 ],
                 [
                     'type' => 'separator',
                     'margin' => 'md',
-                    'color' => '#BBF7D0',
+                    'color' => '#14532D',
                 ],
                 [
                     'type' => 'text',
@@ -1268,7 +1275,7 @@ function flex_slip_received(): array
                     'size' => 'md',
                     'align' => 'center',
                     'wrap' => true,
-                    'color' => '#334155',
+                    'color' => '#E2E8F0',
                 ],
                 [
                     'type' => 'text',
@@ -1276,7 +1283,7 @@ function flex_slip_received(): array
                     'size' => 'sm',
                     'align' => 'center',
                     'wrap' => true,
-                    'color' => '#64748B',
+                    'color' => '#94A3B8',
                 ],
                 [
                     'type' => 'box',
@@ -1284,7 +1291,7 @@ function flex_slip_received(): array
                     'margin' => 'md',
                     'paddingAll' => '14px',
                     'cornerRadius' => '12px',
-                    'backgroundColor' => '#DCFCE7',
+                    'backgroundColor' => '#052E16',
                     'contents' => [
                         [
                             'type' => 'text',
@@ -1292,7 +1299,7 @@ function flex_slip_received(): array
                             'size' => 'xs',
                             'align' => 'center',
                             'wrap' => true,
-                            'color' => '#166534',
+                            'color' => '#86EFAC',
                         ],
                     ],
                 ],
@@ -1309,7 +1316,7 @@ function flex_slip_received(): array
                     'size' => 'sm',
                     'weight' => 'bold',
                     'align' => 'center',
-                    'color' => '#16A34A',
+                    'color' => '#22C55E',
                 ],
             ],
         ],
@@ -1342,7 +1349,7 @@ function flex_main_menu(): array {
       'spacing' => 'md',
       'contents' => array_merge([
         ['type' => 'text', 'text' => 'เมนูสินค้า', 'weight' => 'bold', 'size' => 'xl'],
-        ['type' => 'text', 'text' => 'กดเลือกหมวด หรือพิมพ์รหัสสินค้า (เช่น NF1, DS4)', 'size' => 'sm', 'wrap' => true, 'color' => '#666666'],
+        ['type' => 'text', 'text' => 'กดเลือกหมวด หรือพิมพ์รหัสสินค้า (เช่น NF1, DS4)', 'size' => 'sm', 'wrap' => true, 'color' => '#94A3B8'],
       ], $buttons),
     ],
   ];
@@ -1403,7 +1410,7 @@ function flex_other_products_menu(): array {
         'size' => 'full',
         'aspectRatio' => '16:9',
         'aspectMode' => 'fit',
-        'backgroundColor' => '#FFFFFF',
+        'backgroundColor' => '#F8FAFC',
       ],
       'body' => [
         'type' => 'box',
@@ -1411,7 +1418,7 @@ function flex_other_products_menu(): array {
         'spacing' => 'sm',
         'contents' => [
           ['type' => 'text', 'text' => $it['title'], 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'wrap' => true],
-          ['type' => 'text', 'text' => $it['subtitle'], 'size' => 'sm', 'color' => '#888888', 'align' => 'center', 'wrap' => true],
+          ['type' => 'text', 'text' => $it['subtitle'], 'size' => 'sm', 'color' => '#94A3B8', 'align' => 'center', 'wrap' => true],
           [
             'type' => 'button',
             'style' => 'primary',
@@ -1446,7 +1453,7 @@ function flex_viu_options(): array {
         'size' => 'full',
         'aspectRatio' => '16:9',
         'aspectMode' => 'fit',
-        'backgroundColor' => '#FFFFFF',
+        'backgroundColor' => '#F8FAFC',
       ],
       'body' => [
         'type' => 'box',
@@ -1454,7 +1461,7 @@ function flex_viu_options(): array {
         'spacing' => 'md',
         'contents' => [
           ['type' => 'text', 'text' => 'VIU', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
-          ['type' => 'text', 'text' => 'ราคา VIU', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
+          ['type' => 'text', 'text' => 'ราคา VIU', 'size' => 'sm', 'color' => '#94A3B8', 'align' => 'center'],
           ['type' => 'separator', 'margin' => 'md'],
 
           ['type' => 'text', 'text' => 'หัวข้อที่ 1: หาร 4 มีชน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
@@ -1486,7 +1493,7 @@ function flex_prime_options(): array {
         'size' => 'full',
         'aspectRatio' => '16:9',
         'aspectMode' => 'fit',
-        'backgroundColor' => '#FFFFFF',
+        'backgroundColor' => '#F8FAFC',
       ],
       'body' => [
         'type' => 'box',
@@ -1494,7 +1501,7 @@ function flex_prime_options(): array {
         'spacing' => 'md',
         'contents' => [
           ['type' => 'text', 'text' => 'Prime Video', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'wrap' => true],
-          ['type' => 'text', 'text' => 'ราคา Prime', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
+          ['type' => 'text', 'text' => 'ราคา Prime', 'size' => 'sm', 'color' => '#94A3B8', 'align' => 'center'],
           ['type' => 'separator', 'margin' => 'md'],
 
           ['type' => 'text', 'text' => 'แบบ 7 วัน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
@@ -1526,7 +1533,7 @@ function flex_youku_options(): array {
         'size' => 'full',
         'aspectRatio' => '16:9',
         'aspectMode' => 'fit',
-        'backgroundColor' => '#FFFFFF',
+        'backgroundColor' => '#F8FAFC',
       ],
       'body' => [
         'type' => 'box',
@@ -1534,7 +1541,7 @@ function flex_youku_options(): array {
         'spacing' => 'md',
         'contents' => [
           ['type' => 'text', 'text' => 'YOUKU', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
-          ['type' => 'text', 'text' => 'ราคา YOUKU', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
+          ['type' => 'text', 'text' => 'ราคา YOUKU', 'size' => 'sm', 'color' => '#94A3B8', 'align' => 'center'],
           ['type' => 'separator', 'margin' => 'md'],
 
           ['type' => 'text', 'text' => 'หัวข้อที่ 1: เลือกรายการ', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
@@ -1563,7 +1570,7 @@ function flex_youtube_options(): array {
         'size' => 'full',
         'aspectRatio' => '16:9',
         'aspectMode' => 'fit',
-        'backgroundColor' => '#FFFFFF',
+        'backgroundColor' => '#F8FAFC',
       ],
       'body' => [
         'type' => 'box',
@@ -1571,7 +1578,7 @@ function flex_youtube_options(): array {
         'spacing' => 'md',
         'contents' => [
           ['type' => 'text', 'text' => 'YOUTUBE', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
-          ['type' => 'text', 'text' => 'แบบต่อเมลได้ ใช้เมลลูกค้าเท่านั้น', 'size' => 'xs', 'color' => '#888888', 'wrap' => true, 'align' => 'center'],
+          ['type' => 'text', 'text' => 'แบบต่อเมลได้ ใช้เมลลูกค้าเท่านั้น', 'size' => 'xs', 'color' => '#94A3B8', 'wrap' => true, 'align' => 'center'],
           ['type' => 'separator', 'margin' => 'md'],
 
           ['type' => 'text', 'text' => 'แบบบุคคล มีปัญหาน้อย ต้องใช้เมลใหม่', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
@@ -1607,7 +1614,7 @@ function flex_product(string $productKey): ?array {
   foreach ($p['groups'] as $g) {
     $contents = [
       ['type' => 'text', 'text' => $p['title'], 'weight' => 'bold', 'size' => 'lg'],
-      ['type' => 'text', 'text' => $g['name'], 'size' => 'sm', 'wrap' => true, 'color' => '#666666'],
+      ['type' => 'text', 'text' => $g['name'], 'size' => 'sm', 'wrap' => true, 'color' => '#94A3B8'],
       ['type' => 'separator', 'margin' => 'md'],
     ];
 
@@ -1642,7 +1649,7 @@ function flex_product(string $productKey): ?array {
         'layout' => 'vertical',
         'spacing' => 'sm',
         'contents' => [
-          ['type' => 'text', 'text' => 'หรือพิมพ์รหัสเองได้เลย', 'size' => 'xs', 'color' => '#999999', 'wrap' => true],
+          ['type' => 'text', 'text' => 'หรือพิมพ์รหัสเองได้เลย', 'size' => 'xs', 'color' => '#94A3B8', 'wrap' => true],
         ],
       ],
     ];
@@ -1709,8 +1716,8 @@ function flex_continue_shopping(array $order): array {
     'type' => 'bubble',
     'size' => 'mega',
     'styles' => [
-      'body' => ['backgroundColor' => '#FFF9FB'],
-      'footer' => ['backgroundColor' => '#FFF1F5'],
+      'body' => ['backgroundColor' => '#0F172A'],
+      'footer' => ['backgroundColor' => '#111827'],
     ],
     'body' => [
       'type' => 'box',
@@ -1718,26 +1725,26 @@ function flex_continue_shopping(array $order): array {
       'spacing' => 'md',
       'paddingAll' => '20px',
       'contents' => [
-        ['type' => 'text', 'text' => 'ต้องการเลือกสินค้าเพิ่มหรือไม่?', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'wrap' => true, 'color' => '#BE123C'],
-        ['type' => 'text', 'text' => 'เลือกชมสินค้าอื่นเพิ่มเติม หรือสรุปคำสั่งซื้อเพื่อไปยังขั้นตอนชำระเงิน', 'size' => 'sm', 'align' => 'center', 'wrap' => true, 'color' => '#475569'],
-        ['type' => 'separator', 'margin' => 'md', 'color' => '#FBCFE8'],
-        ['type' => 'text', 'text' => 'รายการที่เลือกแล้ว', 'weight' => 'bold', 'size' => 'sm', 'color' => '#9F1239'],
-        ['type' => 'text', 'text' => $summary, 'size' => 'sm', 'wrap' => true, 'color' => '#334155'],
+        ['type' => 'text', 'text' => 'ต้องการเลือกสินค้าเพิ่มหรือไม่?', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'wrap' => true, 'color' => '#F43F5E'],
+        ['type' => 'text', 'text' => 'เลือกชมสินค้าอื่นเพิ่มเติม หรือสรุปคำสั่งซื้อเพื่อไปยังขั้นตอนชำระเงิน', 'size' => 'sm', 'align' => 'center', 'wrap' => true, 'color' => '#CBD5E1'],
+        ['type' => 'separator', 'margin' => 'md', 'color' => '#312E81'],
+        ['type' => 'text', 'text' => 'รายการที่เลือกแล้ว', 'weight' => 'bold', 'size' => 'sm', 'color' => '#FB7185'],
+        ['type' => 'text', 'text' => $summary, 'size' => 'sm', 'wrap' => true, 'color' => '#E2E8F0'],
         [
           'type' => 'box', 'layout' => 'baseline', 'margin' => 'md',
           'contents' => [
-            ['type' => 'text', 'text' => 'ยอดรวมปัจจุบัน', 'color' => '#64748B', 'flex' => 0],
-            ['type' => 'text', 'text' => $total . ' บาท', 'weight' => 'bold', 'size' => 'lg', 'align' => 'end', 'color' => '#BE123C'],
+            ['type' => 'text', 'text' => 'ยอดรวมปัจจุบัน', 'color' => '#94A3B8', 'flex' => 0],
+            ['type' => 'text', 'text' => $total . ' บาท', 'weight' => 'bold', 'size' => 'lg', 'align' => 'end', 'color' => '#F43F5E'],
           ],
         ],
-        ['type' => 'text', 'text' => 'สามารถเลือกได้หลายรายการและชำระพร้อมกันในครั้งเดียว หากไม่ต้องการเลือกเพิ่ม กด “สรุปคำสั่งซื้อ” ได้เลยค่ะ', 'size' => 'xs', 'align' => 'center', 'wrap' => true, 'color' => '#7C3AED', 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'สามารถเลือกได้หลายรายการและชำระพร้อมกันในครั้งเดียว หากไม่ต้องการเลือกเพิ่ม กด “สรุปคำสั่งซื้อ” ได้เลยค่ะ', 'size' => 'xs', 'align' => 'center', 'wrap' => true, 'color' => '#8B5CF6', 'margin' => 'md'],
       ],
     ],
     'footer' => [
       'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'paddingAll' => '16px',
       'contents' => [
-        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#EC4899', 'action' => ['type' => 'message', 'label' => 'เลือกสินค้าอื่นเพิ่มเติม', 'text' => 'เลือกสินค้าอื่นเพิ่มเติม']],
-        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#7C3AED', 'action' => ['type' => 'message', 'label' => 'สรุปคำสั่งซื้อ', 'text' => 'สรุปคำสั่งซื้อ']],
+        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#A855F7', 'action' => ['type' => 'message', 'label' => 'เลือกสินค้าอื่นเพิ่มเติม', 'text' => 'เลือกสินค้าอื่นเพิ่มเติม']],
+        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#8B5CF6', 'action' => ['type' => 'message', 'label' => 'สรุปคำสั่งซื้อ', 'text' => 'สรุปคำสั่งซื้อ']],
       ],
     ],
   ];
@@ -1752,8 +1759,8 @@ function flex_payment_options(array $order): array {
     'type' => 'bubble',
     'size' => 'mega',
     'styles' => [
-      'body' => ['backgroundColor' => '#F8FAFC'],
-      'footer' => ['backgroundColor' => '#EEF2FF'],
+      'body' => ['backgroundColor' => '#0F172A'],
+      'footer' => ['backgroundColor' => '#111827'],
     ],
     'body' => [
       'type' => 'box',
@@ -1762,13 +1769,13 @@ function flex_payment_options(array $order): array {
       'paddingAll' => '20px',
       'contents' => [
         ['type' => 'text', 'text' => 'เลือกช่องทางชำระเงิน', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => '#0F172A'],
-        ['type' => 'text', 'text' => 'ตรวจสอบรายการก่อนเลือกช่องทางชำระเงิน', 'size' => 'xs', 'align' => 'center', 'color' => '#64748B'],
+        ['type' => 'text', 'text' => 'ตรวจสอบรายการก่อนเลือกช่องทางชำระเงิน', 'size' => 'xs', 'align' => 'center', 'color' => '#94A3B8'],
         ['type' => 'separator', 'margin' => 'md', 'color' => '#CBD5E1'],
-        ['type' => 'text', 'text' => $summary, 'wrap' => true, 'size' => 'sm', 'color' => '#334155'],
+        ['type' => 'text', 'text' => $summary, 'wrap' => true, 'size' => 'sm', 'color' => '#E2E8F0'],
         [
           'type' => 'box', 'layout' => 'baseline', 'margin' => 'md',
           'contents' => [
-            ['type' => 'text', 'text' => 'ยอดชำระทั้งหมด', 'flex' => 0, 'weight' => 'bold', 'color' => '#475569'],
+            ['type' => 'text', 'text' => 'ยอดชำระทั้งหมด', 'flex' => 0, 'weight' => 'bold', 'color' => '#CBD5E1'],
             ['type' => 'text', 'text' => $total . ' บาท', 'flex' => 1, 'align' => 'end', 'weight' => 'bold', 'size' => 'xxl', 'color' => '#0F172A'],
           ],
         ],
@@ -1778,8 +1785,8 @@ function flex_payment_options(array $order): array {
     'footer' => [
       'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'paddingAll' => '16px',
       'contents' => [
-        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#1D4E89', 'action' => ['type' => 'message', 'label' => 'ชำระผ่าน PromptPay', 'text' => 'ชำระผ่านพร้อมเพย์']],
-        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#F97316', 'action' => ['type' => 'message', 'label' => 'ชำระผ่าน TrueMoney', 'text' => 'ชำระผ่าน TrueWallet']],
+        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#2563EB', 'action' => ['type' => 'message', 'label' => 'ชำระผ่าน PromptPay', 'text' => 'ชำระผ่านพร้อมเพย์']],
+        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#8B5CF6', 'action' => ['type' => 'message', 'label' => 'ชำระผ่าน TrueMoney', 'text' => 'ชำระผ่าน TrueWallet']],
       ],
     ],
   ];
@@ -1793,31 +1800,31 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
       'layout' => 'vertical',
       'spacing' => 'sm',
       'contents' => [
-        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#1D4E89'],
+        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#2563EB'],
         ['type' => 'separator', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#334155'],
+        ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#E2E8F0'],
 
         [
           'type' => 'box',
           'layout' => 'baseline',
           'margin' => 'md',
           'contents' => [
-            ['type' => 'text', 'text' => 'ราคารวม', 'flex' => 0, 'color' => '#475569'],
-            ['type' => 'text', 'text' => "{$price} บาท", 'flex' => 1, 'align' => 'end', 'weight' => 'bold', 'color' => '#0f172a'],
+            ['type' => 'text', 'text' => 'ราคารวม', 'flex' => 0, 'color' => '#CBD5E1'],
+            ['type' => 'text', 'text' => "{$price} บาท", 'flex' => 1, 'align' => 'end', 'weight' => 'bold', 'color' => '#0F172A'],
           ],
         ],
 
         ['type' => 'separator', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => 'สแกน qrcode เพื่อชำระเงิน', 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'wrap' => true, 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'สแกน qrcode เพื่อชำระเงิน', 'align' => 'center', 'weight' => 'bold', 'color' => '#2563EB', 'wrap' => true, 'margin' => 'md'],
 
         ['type' => 'image', 'url' => BANK_QR_IMAGE_URL, 'size' => 'xl', 'aspectMode' => 'fit', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => STORE_ACCOUNT_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'margin' => 'md'],
-        ['type' => 'text', 'text' => 'เลขบัญชี : ' . STORE_BANK_ACCOUNT_NO . ' ' . STORE_BANK_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'size' => 'lg', 'wrap' => true],
+        ['type' => 'text', 'text' => STORE_ACCOUNT_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#2563EB', 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'เลขบัญชี : ' . STORE_BANK_ACCOUNT_NO . ' ' . STORE_BANK_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#2563EB', 'size' => 'lg', 'wrap' => true],
 
-        ['type' => 'text', 'text' => '!! เเจ้งสลิปทุกครั้งหลังโอน !!', 'align' => 'center', 'color' => '#DC2626', 'weight' => 'bold', 'wrap' => true, 'margin' => 'md'],
+        ['type' => 'text', 'text' => '!! เเจ้งสลิปทุกครั้งหลังโอน !!', 'align' => 'center', 'color' => '#EF4444', 'weight' => 'bold', 'wrap' => true, 'margin' => 'md'],
       ],
     ],
     'footer' => [
@@ -1828,7 +1835,7 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
         [
           'type' => 'button',
           'style' => 'primary',
-          'color' => '#1D4E89',
+          'color' => '#2563EB',
           'action' => ['type' => 'clipboard', 'label' => '📋 คัดลอกเลขบัญชี', 'clipboardText' => STORE_BANK_ACCOUNT_NO],
         ],
       ],
@@ -1844,31 +1851,31 @@ function flex_invoice_truewallet(string $productLine, int $price): array {
       'layout' => 'vertical',
       'spacing' => 'sm',
       'contents' => [
-        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#F97316'],
+        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#8B5CF6'],
         ['type' => 'separator', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#334155'],
+        ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#E2E8F0'],
 
         [
           'type' => 'box',
           'layout' => 'baseline',
           'margin' => 'md',
           'contents' => [
-            ['type' => 'text', 'text' => 'ราคารวม', 'flex' => 0, 'color' => '#475569'],
-            ['type' => 'text', 'text' => "{$price} บาท", 'flex' => 1, 'align' => 'end', 'weight' => 'bold', 'color' => '#0f172a'],
+            ['type' => 'text', 'text' => 'ราคารวม', 'flex' => 0, 'color' => '#CBD5E1'],
+            ['type' => 'text', 'text' => "{$price} บาท", 'flex' => 1, 'align' => 'end', 'weight' => 'bold', 'color' => '#0F172A'],
           ],
         ],
 
         ['type' => 'separator', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => 'สแกน qrcode เพื่อชำระเงิน', 'align' => 'center', 'weight' => 'bold', 'color' => '#F97316', 'wrap' => true, 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'สแกน qrcode เพื่อชำระเงิน', 'align' => 'center', 'weight' => 'bold', 'color' => '#8B5CF6', 'wrap' => true, 'margin' => 'md'],
 
         ['type' => 'image', 'url' => WALLET_QR_IMAGE_URL, 'size' => 'xl', 'aspectMode' => 'fit', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => STORE_ACCOUNT_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#DC2626', 'margin' => 'md'],
-        ['type' => 'text', 'text' => 'เลขบัญชีวอเลต : ' . STORE_WALLET_NO, 'align' => 'center', 'weight' => 'bold', 'color' => '#DC2626', 'size' => 'lg', 'wrap' => true],
+        ['type' => 'text', 'text' => STORE_ACCOUNT_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#EF4444', 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'เลขบัญชีวอเลต : ' . STORE_WALLET_NO, 'align' => 'center', 'weight' => 'bold', 'color' => '#EF4444', 'size' => 'lg', 'wrap' => true],
 
-        ['type' => 'text', 'text' => '!! เเจ้งสลิปทุกครั้งหลังโอน !!', 'align' => 'center', 'color' => '#DC2626', 'weight' => 'bold', 'wrap' => true, 'margin' => 'md'],
+        ['type' => 'text', 'text' => '!! เเจ้งสลิปทุกครั้งหลังโอน !!', 'align' => 'center', 'color' => '#EF4444', 'weight' => 'bold', 'wrap' => true, 'margin' => 'md'],
       ],
     ],
     'footer' => [
@@ -1974,18 +1981,18 @@ if ($userId !== '') {
         'altText' => 'รับแจ้งปัญหาแล้ว',
         'contents' => [
           'type' => 'bubble',
-          'styles' => ['body' => ['backgroundColor' => '#FFF7E6']],
+          'styles' => ['body' => ['backgroundColor' => '#0F172A']],
           'body' => [
             'type' => 'box',
             'layout' => 'vertical',
             'spacing' => 'md',
             'contents' => [
-              ['type' => 'text', 'text' => '✅ รับแจ้งปัญหาแล้ว', 'weight' => 'bold', 'size' => 'lg', 'align' => 'center', 'color' => '#3B2F2F'],
-              ['type' => 'separator', 'margin' => 'md', 'color' => '#E8DCC8'],
-              ['type' => 'text', 'text' => 'ชื่อแอพ: ' . ($app !== '' ? $app : '-'), 'wrap' => true, 'color' => '#6B5B4D'],
-              ['type' => 'text', 'text' => 'ปัญหา: ' . ($issue !== '' ? $issue : '-'), 'wrap' => true, 'color' => '#6B5B4D'],
-              ['type' => 'text', 'text' => 'ได้รับภาพหน้าจอแล้ว ทีมงานจะตรวจสอบและตอบกลับในแชทนี้ค่ะ', 'wrap' => true, 'color' => '#6B5B4D'],
-              ['type' => 'text', 'text' => 'เวลาทำการ 10:00–00:00 น. งดเร่ง ทีมงานตอบตามคิว', 'size' => 'xs', 'wrap' => true, 'color' => '#8B7E74'],
+              ['type' => 'text', 'text' => '✅ รับแจ้งปัญหาแล้ว', 'weight' => 'bold', 'size' => 'lg', 'align' => 'center', 'color' => '#F8FAFC'],
+              ['type' => 'separator', 'margin' => 'md', 'color' => '#E2E8F0'],
+              ['type' => 'text', 'text' => 'ชื่อแอพ: ' . ($app !== '' ? $app : '-'), 'wrap' => true, 'color' => '#CBD5E1'],
+              ['type' => 'text', 'text' => 'ปัญหา: ' . ($issue !== '' ? $issue : '-'), 'wrap' => true, 'color' => '#CBD5E1'],
+              ['type' => 'text', 'text' => 'ได้รับภาพหน้าจอแล้ว ทีมงานจะตรวจสอบและตอบกลับในแชทนี้ค่ะ', 'wrap' => true, 'color' => '#CBD5E1'],
+              ['type' => 'text', 'text' => 'เวลาทำการ 10:00–00:00 น. งดเร่ง ทีมงานตอบตามคิว', 'size' => 'xs', 'wrap' => true, 'color' => '#94A3B8'],
             ],
           ],
         ],
@@ -2034,9 +2041,9 @@ function flex_bank_account(): array {
     'type' => 'bubble',
     'size' => 'mega',
     'styles' => [
-      'header' => ['backgroundColor' => '#FFFFFF'],
-      'body'   => ['backgroundColor' => '#F4FBFF'],
-      'footer' => ['backgroundColor' => '#FFFFFF'],
+      'header' => ['backgroundColor' => '#F8FAFC'],
+      'body'   => ['backgroundColor' => '#0F172A'],
+      'footer' => ['backgroundColor' => '#F8FAFC'],
     ],
     'header' => [
       'type' => 'box',
@@ -2062,14 +2069,14 @@ function flex_bank_account(): array {
               'text' => 'บัญชีธนาคาร',
               'weight' => 'bold',
               'size' => 'xl',
-              'color' => '#009FE3',
+              'color' => '#00C2FF',
               'wrap' => true,
             ],
             [
               'type' => 'text',
               'text' => 'Krungthai Bank',
               'size' => 'xs',
-              'color' => '#6A7A86',
+              'color' => '#94A3B8',
               'margin' => 'xs',
             ],
           ],
@@ -2085,7 +2092,7 @@ function flex_bank_account(): array {
         [
           'type' => 'box',
           'layout' => 'vertical',
-          'backgroundColor' => '#FFFFFF',
+          'backgroundColor' => '#F8FAFC',
           'cornerRadius' => '16px',
           'paddingAll' => '18px',
           'spacing' => 'md',
@@ -2094,27 +2101,27 @@ function flex_bank_account(): array {
               'type' => 'box',
               'layout' => 'horizontal',
               'contents' => [
-                ['type' => 'text', 'text' => 'ธนาคาร', 'size' => 'sm', 'color' => '#6A7A86', 'flex' => 3],
-                ['type' => 'text', 'text' => 'ธ.กรุงไทย', 'size' => 'sm', 'weight' => 'bold', 'color' => '#123B5D', 'align' => 'end', 'flex' => 5, 'wrap' => true],
+                ['type' => 'text', 'text' => 'ธนาคาร', 'size' => 'sm', 'color' => '#94A3B8', 'flex' => 3],
+                ['type' => 'text', 'text' => 'ธ.กรุงไทย', 'size' => 'sm', 'weight' => 'bold', 'color' => '#1E3A8A', 'align' => 'end', 'flex' => 5, 'wrap' => true],
               ],
             ],
-            ['type' => 'separator', 'color' => '#DCEEF8'],
+            ['type' => 'separator', 'color' => '#1E293B'],
             [
               'type' => 'box',
               'layout' => 'horizontal',
               'contents' => [
-                ['type' => 'text', 'text' => 'ชื่อบัญชี', 'size' => 'sm', 'color' => '#6A7A86', 'flex' => 3],
-                ['type' => 'text', 'text' => 'ธีรติกรณ์ ชุนรัตน', 'size' => 'sm', 'weight' => 'bold', 'color' => '#123B5D', 'align' => 'end', 'flex' => 5, 'wrap' => true],
+                ['type' => 'text', 'text' => 'ชื่อบัญชี', 'size' => 'sm', 'color' => '#94A3B8', 'flex' => 3],
+                ['type' => 'text', 'text' => 'ธีรติกรณ์ ชุนรัตน', 'size' => 'sm', 'weight' => 'bold', 'color' => '#1E3A8A', 'align' => 'end', 'flex' => 5, 'wrap' => true],
               ],
             ],
-            ['type' => 'separator', 'color' => '#DCEEF8'],
+            ['type' => 'separator', 'color' => '#1E293B'],
             [
               'type' => 'box',
               'layout' => 'vertical',
               'spacing' => 'xs',
               'contents' => [
-                ['type' => 'text', 'text' => 'เลขบัญชี', 'size' => 'sm', 'color' => '#6A7A86'],
-                ['type' => 'text', 'text' => '534-0-70662-1', 'size' => 'xxl', 'weight' => 'bold', 'color' => '#009FE3', 'align' => 'center', 'margin' => 'sm'],
+                ['type' => 'text', 'text' => 'เลขบัญชี', 'size' => 'sm', 'color' => '#94A3B8'],
+                ['type' => 'text', 'text' => '534-0-70662-1', 'size' => 'xxl', 'weight' => 'bold', 'color' => '#00C2FF', 'align' => 'center', 'margin' => 'sm'],
               ],
             ],
           ],
@@ -2123,7 +2130,7 @@ function flex_bank_account(): array {
           'type' => 'text',
           'text' => 'กรุณาตรวจสอบชื่อบัญชีก่อนโอนทุกครั้ง',
           'size' => 'xs',
-          'color' => '#6A7A86',
+          'color' => '#94A3B8',
           'align' => 'center',
           'wrap' => true,
         ],
@@ -2138,7 +2145,7 @@ function flex_bank_account(): array {
           'type' => 'button',
           'style' => 'primary',
           'height' => 'sm',
-          'color' => '#009FE3',
+          'color' => '#00C2FF',
           'action' => [
             'type' => 'clipboard',
             'label' => 'คัดลอกเลขบัญชี',
