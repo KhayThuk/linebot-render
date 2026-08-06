@@ -1190,8 +1190,8 @@ function catalog(): array {
         [
           'name' => 'FULL HD🍍',
           'items' => [
-            ['code' => 'HB1', 'label' => '30วัน 99฿ จอชน', 'price' => 89],
-            ['code' => 'HB2', 'label' => '30วัน 139฿ ไม่ชน', 'price' => 119],
+            ['code' => 'HB1', 'label' => '30วัน 99฿ จอชน', 'price' => 99],
+            ['code' => 'HB2', 'label' => '30วัน 139฿ ไม่ชน', 'price' => 139],
           ],
         ],
         [
