@@ -22,7 +22,7 @@ const PROMPTPAY_PHONE = '0828129100';
 const STATIC_QR_IMAGE_URL = 'https://manager.line-scdn.net/0hqi1I6-1WLkYMMD-ClSVREV11ICt7HjcOYg1gZVVrCzZydhZTYgo8I0FVBHZJSAJbUTAgZlZCG3dAaRVMZTNgaUJ7EDBzZjRTTAozIFdFADBaXDMYTCY';
 
 // ===== ใบเสนอราคาแบบใหม่ (เลือกช่องทางชำระเงิน) =====
-const BANK_QR_IMAGE_URL   = 'https://img2.pic.in.th/line_oa_chat_260814_171707.jpg';
+const BANK_QR_IMAGE_URL   = 'https://imgbb.com/6MZu2WG';
 const WALLET_QR_IMAGE_URL = 'https://img2.pic.in.th/line_oa_chat_260212_193657.jpg';
 const WALLET_DEEPLINK_URL = 'https:/';
 
