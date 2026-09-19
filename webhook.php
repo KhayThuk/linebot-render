@@ -1736,6 +1736,7 @@ function flex_continue_shopping(array $order): array {
       'contents' => [
         ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#EC4899', 'action' => ['type' => 'message', 'label' => 'เลือกสินค้าอื่นเพิ่มเติม', 'text' => 'เลือกสินค้าอื่นเพิ่มเติม']],
         ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#7C3AED', 'action' => ['type' => 'message', 'label' => 'สรุปคำสั่งซื้อ', 'text' => 'สรุปคำสั่งซื้อ']],
+        ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'color' => '#64748B', 'action' => ['type' => 'message', 'label' => 'ยกเลิกรายการสินค้า', 'text' => 'ยกเลิกรายการสินค้า']],
       ],
     ],
   ];
@@ -1778,6 +1779,7 @@ function flex_payment_options(array $order): array {
       'contents' => [
         ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#1D4E89', 'action' => ['type' => 'message', 'label' => 'ชำระผ่าน PromptPay', 'text' => 'ชำระผ่านพร้อมเพย์']],
         ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#F97316', 'action' => ['type' => 'message', 'label' => 'ชำระผ่าน TrueMoney', 'text' => 'ชำระผ่าน TrueWallet']],
+        ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'color' => '#64748B', 'action' => ['type' => 'message', 'label' => 'ยกเลิกรายการสินค้า', 'text' => 'ยกเลิกรายการสินค้า']],
       ],
     ],
   ];
@@ -1815,7 +1817,7 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
         ['type' => 'text', 'text' => STORE_ACCOUNT_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'margin' => 'md'],
         ['type' => 'text', 'text' => 'เลขบัญชี : ' . STORE_BANK_ACCOUNT_NO . ' ' . STORE_BANK_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'size' => 'lg', 'wrap' => true],
 
-        ['type' => 'text', 'text' => '!! เเจ้งสลิปทุกครั้งหลังโอน !!', 'align' => 'center', 'color' => '#DC2626', 'weight' => 'bold', 'wrap' => true, 'margin' => 'md'],
+        ['type' => 'text', 'text' => '!! เเเจ้งสลิปทุกครั้งหลังโอน !!', 'align' => 'center', 'color' => '#DC2626', 'weight' => 'bold', 'wrap' => true, 'margin' => 'md'],
       ],
     ],
     'footer' => [
@@ -1866,7 +1868,7 @@ function flex_invoice_truewallet(string $productLine, int $price): array {
         ['type' => 'text', 'text' => STORE_ACCOUNT_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#DC2626', 'margin' => 'md'],
         ['type' => 'text', 'text' => 'เลขบัญชีวอเลต : ' . STORE_WALLET_NO, 'align' => 'center', 'weight' => 'bold', 'color' => '#DC2626', 'size' => 'lg', 'wrap' => true],
 
-        ['type' => 'text', 'text' => '!! เเจ้งสลิปทุกครั้งหลังโอน !!', 'align' => 'center', 'color' => '#DC2626', 'weight' => 'bold', 'wrap' => true, 'margin' => 'md'],
+        ['type' => 'text', 'text' => '!! เเเจ้งสลิปทุกครั้งหลังโอน !!', 'align' => 'center', 'color' => '#DC2626', 'weight' => 'bold', 'wrap' => true, 'margin' => 'md'],
       ],
     ],
     'footer' => [
@@ -2345,7 +2347,7 @@ if ($userId !== '') {
     continue;
   }
 
-  // ===== ตะกร้าสินค้า: เลือกเพิ่ม / สรุปคำสั่งซื้อ =====
+  // ===== ตะกร้าสินค้า: เลือกเพิ่ม / สรุปคำสั่งซื้อ / ยกเลิกรายการสินค้า =====
   if ($textIn === 'เลือกสินค้าอื่นเพิ่มเติม') {
     if ($userId === '' || !pending_order_get($userId)) {
       line_reply($replyToken, [['type' => 'text', 'text' => 'ยังไม่พบรายการในตะกร้าค่ะ กรุณาเลือกรหัสสินค้าก่อน']]);
@@ -2373,6 +2375,33 @@ if ($userId !== '') {
     line_reply($replyToken, [
       ['type' => 'flex', 'altText' => 'เลือกช่องทางชำระเงิน', 'contents' => flex_payment_options($order)],
     ]);
+    continue;
+  }
+
+  // ===== ยกเลิกรายการสินค้า (เคลียร์ตะกร้าและเริ่มใหม่) =====
+  if ($textIn === 'ยกเลิกรายการสินค้า') {
+    if ($userId !== '') {
+      $order = pending_order_get($userId);
+      if ($order && count(pending_order_items($order)) > 0) {
+        // ดึงรายการเก่ามาแสดงให้ลูกค้าดูก่อนว่ายกเลิกอะไรไปบ้าง
+        $items = pending_order_items($order);
+        $summary = implode("\n", cart_product_lines($items));
+        
+        // สั่งล้างตะกร้า
+        pending_order_clear($userId);
+        
+        // ส่งข้อความแจ้งยกเลิก และส่งเมนูให้เริ่มทำรายการใหม่
+        line_reply($replyToken, [
+          [
+            'type' => 'text', 
+            'text' => "รายการสินค้าที่คุณเคยกดไว้:\n" . $summary . "\n\n❌ ถูกยกเลิกเรียบร้อยแล้ว\nกรุณาทำรายการสั่งซื้อใหม่อีกครั้งค่ะ"
+          ],
+          ['type' => 'flex', 'altText' => 'เมนูสินค้า', 'contents' => flex_main_menu()]
+        ]);
+      } else {
+        line_reply($replyToken, [['type' => 'text', 'text' => 'ไม่มีรายการสินค้าค้างในระบบค่ะ สามารถเลือกสินค้าใหม่ได้เลย']]);
+      }
+    }
     continue;
   }
 
@@ -2492,5 +2521,3 @@ if ($userId !== '') {
 
 
 echo 'OK';
-
-
