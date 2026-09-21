@@ -1571,7 +1571,7 @@ function flex_youtube_options(): array {
         'spacing' => 'md',
         'contents' => [
           ['type' => 'text', 'text' => 'YOUTUBE', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
-          ['type' => 'text', 'text' => 'แบบต่อเมลได้', 'size' => 'xs', 'color' => '#888888', 'wrap' => true, 'align' => 'center'],
+          ['type' => 'text', 'text' => 'แบบต่อเมลได้ ใช้เมลลูกค้าเท่านั้น', 'size' => 'xs', 'color' => '#888888', 'wrap' => true, 'align' => 'center'],
           ['type' => 'separator', 'margin' => 'md'],
 
           ['type' => 'text', 'text' => 'แบบบุคคล มีปัญหาน้อย ต้องใช้เมลใหม่', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
