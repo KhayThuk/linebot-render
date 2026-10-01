@@ -1584,8 +1584,8 @@ function flex_youtube_options(): array {
           ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '3 เดือน 299.-', 'text' => 'YOUTUBE แฟมิลี่ 3เดือน 299']],
           ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => 'รายปี 1390.-', 'text' => 'YOUTUBE แฟมิลี่ รายปี 1390']],
 
-          ['type' => 'text', 'text' => '  แบบแฟมิลี่ ไม่ต่อเมล', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '1 เดือน 59.-', 'text' => 'YOUTUBE แฟมิลี่ 1เดือน 59']],
+          ['type' => 'text', 'text' => '  แบบแฟมิลี่ ไม่ต่อเมล โปรเดือนตุลา', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '1 เดือน 49.-', 'text' => 'YOUTUBE แฟมิลี่ 1เดือน 59']],
 
           ['type' => 'separator', 'margin' => 'md'],
           ['type' => 'button', 'style' => 'link', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '⬅️ กลับสินค้าอื่นๆ', 'text' => 'สินค้าอื่น']],
