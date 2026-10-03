@@ -59,117 +59,64 @@ function json_response(int $code, array $payload): void {
    เพิ่มลูกเล่นให้ Flex Message ทุกใบโดยไม่กระทบ action เดิม
    ========================= */
 function halloween_decorate_node(array $node): array {
-  if (($node['type'] ?? '') === 'flex') {
-    if (isset($node['contents']) && is_array($node['contents'])) {
-      $node['contents'] = halloween_decorate_node($node['contents']);
+  // ตกแต่งเฉพาะข้อความ/สไตล์ที่ LINE Flex รองรับแน่นอน
+  // หลีกเลี่ยงการเพิ่ม box/contents ใหม่จำนวนมาก เพราะอาจทำให้ Flex
+  // เกิน component limit หรือถูก LINE API ปฏิเสธทั้งข้อความ
+  $type = $node['type'] ?? '';
+
+  if ($type === 'bubble') {
+    $node['styles'] = $node['styles'] ?? [];
+    $node['styles']['body'] = $node['styles']['body'] ?? [];
+    $node['styles']['footer'] = $node['styles']['footer'] ?? [];
+
+    if (isset($node['body']['contents']) && is_array($node['body']['contents'])) {
+      // เพิ่มบรรยากาศ Halloween ให้ข้อความหัวแรก โดยไม่เพิ่มจำนวน components
+      foreach ($node['body']['contents'] as $i => $child) {
+        if (is_array($child) && ($child['type'] ?? '') === 'text') {
+          $txt = (string)($child['text'] ?? '');
+          if ($txt !== '' && strpos($txt, '🎃') === false && strpos($txt, '👻') === false) {
+            $node['body']['contents'][$i]['text'] = '🎃 ' . $txt . ' 👻';
+          }
+          break;
+        }
+      }
     }
+
+    if (isset($node['footer']['contents']) && is_array($node['footer']['contents'])) {
+      foreach ($node['footer']['contents'] as $i => $child) {
+        if (is_array($child) && ($child['type'] ?? '') === 'text') {
+          $txt = (string)($child['text'] ?? '');
+          if ($txt !== '' && strpos($txt, '🕸️') === false && strpos($txt, '🦇') === false) {
+            $node['footer']['contents'][$i]['text'] = '🕸️ ' . $txt . ' 🦇';
+          }
+          break;
+        }
+      }
+    }
+
+    // สีกรอบ/พื้นหลังยังคงอยู่จากธีม Halloween เดิม
+    $node['styles']['body']['backgroundColor'] = $node['styles']['body']['backgroundColor'] ?? '#1B1024';
+    $node['styles']['footer']['backgroundColor'] = $node['styles']['footer']['backgroundColor'] ?? '#21142A';
     return $node;
   }
 
-  if (($node['type'] ?? '') === 'carousel' && isset($node['contents']) && is_array($node['contents'])) {
+  if ($type === 'flex' && isset($node['contents']) && is_array($node['contents'])) {
+    $node['contents'] = halloween_decorate_node($node['contents']);
+    return $node;
+  }
+
+  if ($type === 'carousel' && isset($node['contents']) && is_array($node['contents'])) {
     foreach ($node['contents'] as $i => $child) {
       if (is_array($child)) $node['contents'][$i] = halloween_decorate_node($child);
     }
     return $node;
   }
 
-  if (($node['type'] ?? '') !== 'bubble') {
-    if (isset($node['contents']) && is_array($node['contents'])) {
-      foreach ($node['contents'] as $i => $child) {
-        if (is_array($child)) $node['contents'][$i] = halloween_decorate_node($child);
-      }
+  if (isset($node['contents']) && is_array($node['contents'])) {
+    foreach ($node['contents'] as $i => $child) {
+      if (is_array($child)) $node['contents'][$i] = halloween_decorate_node($child);
     }
-    return $node;
   }
-
-  // ป้องกันการตกแต่งซ้ำ หากมีการเรียกผ่านฟังก์ชันอื่นในอนาคต
-  if (!empty($node['_halloweenDecorated'])) {
-    unset($node['_halloweenDecorated']);
-    return $node;
-  }
-
-  $node['styles'] = $node['styles'] ?? [];
-  $node['styles']['body'] = $node['styles']['body'] ?? [];
-  $node['styles']['footer'] = $node['styles']['footer'] ?? [];
-
-  // แถบหัวการ์ด Halloween อยู่ภายในกรอบของ body
-  $header = [
-    'type' => 'box',
-    'layout' => 'vertical',
-    'spacing' => 'xs',
-    'paddingAll' => '10px',
-    'margin' => 'none',
-    'cornerRadius' => '12px',
-    'backgroundColor' => '#2A1735',
-    'borderWidth' => '1px',
-    'borderColor' => '#6B3F7A',
-    'contents' => [
-      [
-        'type' => 'text',
-        'text' => '🎃  👻  H A L L O W E E N  👻  🎃',
-        'align' => 'center',
-        'weight' => 'bold',
-        'size' => 'sm',
-        'color' => '#FFB347',
-        'wrap' => true,
-      ],
-      [
-        'type' => 'text',
-        'text' => '🕸️  🦇  ระวังผีแอบซ่อนอยู่ในเมนู  🦇  🕸️',
-        'align' => 'center',
-        'size' => 'xs',
-        'color' => '#E8D7F0',
-        'wrap' => true,
-      ],
-    ],
-  ];
-
-  $footerDecor = [
-    'type' => 'box',
-    'layout' => 'vertical',
-    'paddingTop' => '4px',
-    'paddingBottom' => '2px',
-    'contents' => [
-      [
-        'type' => 'text',
-        'text' => '🕷️  🕸️  🦇  🎃  🦇  🕸️  🕷️',
-        'align' => 'center',
-        'size' => 'xs',
-        'color' => '#9B6FB0',
-        'wrap' => true,
-      ],
-    ],
-  ];
-
-  if (isset($node['body']) && is_array($node['body'])) {
-    $body = $node['body'];
-    if (isset($body['contents']) && is_array($body['contents'])) {
-      // ตกแต่ง bubble ลูกที่อยู่ซ้อนภายใน body ด้วย
-      foreach ($body['contents'] as $i => $child) {
-        if (is_array($child) && (($child['type'] ?? '') === 'bubble' || ($child['type'] ?? '') === 'carousel')) {
-          $body['contents'][$i] = halloween_decorate_node($child);
-        }
-      }
-      array_unshift($body['contents'], $header);
-      $body['contents'][] = $footerDecor;
-    } else {
-      $body['contents'] = [$header, $footerDecor];
-    }
-    $node['body'] = $body;
-  }
-
-  // ถ้ามี footer เดิม ให้เติมลายแมงมุมไว้ด้านบนของ footer โดยไม่แตะปุ่มเดิม
-  if (isset($node['footer']) && is_array($node['footer']) && isset($node['footer']['contents']) && is_array($node['footer']['contents'])) {
-    array_unshift($node['footer']['contents'], [
-      'type' => 'text',
-      'text' => '🕸️  👻  🦇',
-      'align' => 'center',
-      'size' => 'xs',
-      'color' => '#9B6FB0',
-      'margin' => 'none',
-    ]);
-  }
-
   return $node;
 }
 
@@ -180,7 +127,7 @@ function halloween_decorate_messages(array $messages): array {
     }
   }
   return $messages;
-}
+}ฤฉ
 
 function line_reply(string $replyToken, array $messages): void {
   $url = 'https://api.line.me/v2/bot/message/reply';
