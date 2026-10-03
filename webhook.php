@@ -169,7 +169,7 @@ function support_clear(string $userId): void {
 }
 
 /* =========================
-   2.4) FLEX: โปรไฟล์/หน้าแรก (ธีมฮาโลวีน)
+   2.4) FLEX: โปรไฟล์/หน้าแรก (โทนครีม)
    ========================= */
 function flex_profile_home(string $displayName, string $pictureUrl): array {
   $name = trim($displayName) !== '' ? $displayName : 'ลูกค้า';
@@ -179,8 +179,8 @@ function flex_profile_home(string $displayName, string $pictureUrl): array {
     'type' => 'bubble',
     'size' => 'mega',
     'styles' => [
-      'body' => ['backgroundColor' => '#1A1625'], // Dark purple/black
-      'footer' => ['backgroundColor' => '#120F1A'],
+      'body' => ['backgroundColor' => '#FFF7E6'],
+      'footer' => ['backgroundColor' => '#FFF7E6'],
     ],
     'body' => [
       'type' => 'box',
@@ -204,7 +204,7 @@ function flex_profile_home(string $displayName, string $pictureUrl): array {
           'height' => '120px',
           'align' => 'center',
           'borderWidth' => '3px',
-          'borderColor' => '#FF7A00', // Halloween Orange
+          'borderColor' => '#F2C94C',
         ],
         [
           'type' => 'text',
@@ -213,20 +213,20 @@ function flex_profile_home(string $displayName, string $pictureUrl): array {
           'size' => 'xl',
           'align' => 'center',
           'wrap' => true,
-          'color' => '#FF7A00', // Halloween Orange
+          'color' => '#3B2F2F',
         ],
         [
           'type' => 'text',
-          'text' => 'ยินดีต้อนรับ 🦇 เลือกเมนูด้านล่างได้เลย',
+          'text' => 'ยินดีต้อนรับ 👋 เลือกเมนูด้านล่างได้เลย',
           'size' => 'sm',
           'align' => 'center',
           'wrap' => true,
-          'color' => '#E5E7EB', // Light Grey
+          'color' => '#6B5B4D',
         ],
         [
           'type' => 'separator',
           'margin' => 'md',
-          'color' => '#4C1D95', // Deep Purple
+          'color' => '#E8DCC8',
         ],
         [
           'type' => 'box',
@@ -237,19 +237,17 @@ function flex_profile_home(string $displayName, string $pictureUrl): array {
             [
               'type' => 'button',
               'style' => 'primary',
-              'color' => '#EA580C', // Pumpkin Orange
+              'color' => '#F2C94C',
               'action' => ['type' => 'message', 'label' => 'สั่งซื้อสินค้า', 'text' => 'เมนู'],
             ],
             [
               'type' => 'button',
               'style' => 'secondary',
-              'color' => '#3F3F46', // Dark Grey for contrast
               'action' => ['type' => 'message', 'label' => 'วิธีการสมัคร / วิธีสั่งซื้อ', 'text' => 'วิธีการสมัคร'],
             ],
             [
               'type' => 'button',
               'style' => 'secondary',
-              'color' => '#3F3F46',
               'action' => ['type' => 'message', 'label' => 'แจ้งปัญหาการใช้งาน', 'text' => 'แจ้งปัญหา'],
             ],
           ],
@@ -267,7 +265,7 @@ function flex_profile_home(string $displayName, string $pictureUrl): array {
           'size' => 'xs',
           'wrap' => true,
           'align' => 'center',
-          'color' => '#9CA3AF',
+          'color' => '#8B7E74',
         ],
       ],
     ],
@@ -279,26 +277,26 @@ function flex_howto(): array {
     'type' => 'bubble',
     'size' => 'mega',
     'styles' => [
-      'body' => ['backgroundColor' => '#1A1625'],
+      'body' => ['backgroundColor' => '#FFF7E6'],
     ],
     'body' => [
       'type' => 'box',
       'layout' => 'vertical',
       'spacing' => 'md',
       'contents' => [
-        ['type' => 'text', 'text' => 'วิธีการสมัคร / วิธีสั่งซื้อ', 'weight' => 'bold', 'size' => 'xl', 'wrap' => true, 'color' => '#FF7A00'],
-        ['type' => 'separator', 'margin' => 'md', 'color' => '#4C1D95'],
+        ['type' => 'text', 'text' => 'วิธีการสมัคร / วิธีสั่งซื้อ', 'weight' => 'bold', 'size' => 'xl', 'wrap' => true, 'color' => '#3B2F2F'],
+        ['type' => 'separator', 'margin' => 'md', 'color' => '#E8DCC8'],
         [
           'type' => 'box',
           'layout' => 'vertical',
           'spacing' => 'sm',
           'margin' => 'md',
           'contents' => [
-            ['type' => 'text', 'text' => '1) กด “สั่งซื้อสินค้า” หรือพิมพ์คำว่า เมนู', 'wrap' => true, 'color' => '#D1D5DB'],
-            ['type' => 'text', 'text' => '2) เลือกแอพ/แพ็กเกจที่ต้องการ ระบบจะสรุปยอดให้', 'wrap' => true, 'color' => '#D1D5DB'],
-            ['type' => 'text', 'text' => '3) เลือกช่องทางชำระเงิน (พร้อมเพย์/วอเลต) ระบบจะส่งเลข/QR ให้', 'wrap' => true, 'color' => '#D1D5DB'],
-            ['type' => 'text', 'text' => '4) โอนเงินแล้ว “ส่งสลิป” ในแชทนี้ได้เลย', 'wrap' => true, 'color' => '#D1D5DB'],
-            ['type' => 'text', 'text' => '5) ทีมงานตรวจสอบ แล้วส่งข้อมูลใช้งาน/รหัสให้ในแชทนี้', 'wrap' => true, 'color' => '#D1D5DB'],
+            ['type' => 'text', 'text' => '1) กด “สั่งซื้อสินค้า” หรือพิมพ์คำว่า เมนู', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => '2) เลือกแอพ/แพ็กเกจที่ต้องการ ระบบจะสรุปยอดให้', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => '3) เลือกช่องทางชำระเงิน (พร้อมเพย์/วอเลต) ระบบจะส่งเลข/QR ให้', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => '4) โอนเงินแล้ว “ส่งสลิป” ในแชทนี้ได้เลย', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => '5) ทีมงานตรวจสอบ แล้วส่งข้อมูลใช้งาน/รหัสให้ในแชทนี้', 'wrap' => true, 'color' => '#6B5B4D'],
           ],
         ],
       ],
@@ -311,32 +309,32 @@ function flex_support_info(): array {
     'type' => 'bubble',
     'size' => 'mega',
     'styles' => [
-      'body' => ['backgroundColor' => '#1A1625'],
+      'body' => ['backgroundColor' => '#FFF7E6'],
     ],
     'body' => [
       'type' => 'box',
       'layout' => 'vertical',
       'spacing' => 'md',
       'contents' => [
-        ['type' => 'text', 'text' => 'แจ้งปัญหาการใช้งาน', 'weight' => 'bold', 'size' => 'xl', 'wrap' => true, 'color' => '#FF7A00'],
-        ['type' => 'separator', 'margin' => 'md', 'color' => '#4C1D95'],
+        ['type' => 'text', 'text' => 'แจ้งปัญหาการใช้งาน', 'weight' => 'bold', 'size' => 'xl', 'wrap' => true, 'color' => '#3B2F2F'],
+        ['type' => 'separator', 'margin' => 'md', 'color' => '#E8DCC8'],
         [
           'type' => 'box',
           'layout' => 'vertical',
           'spacing' => 'sm',
           'margin' => 'md',
           'contents' => [
-            ['type' => 'text', 'text' => 'เตรียมข้อมูลก่อนแจ้ง', 'weight' => 'bold', 'wrap' => true, 'color' => '#F3F4F6'],
-            ['type' => 'text', 'text' => '1) ชื่อแอพที่สมัคร', 'wrap' => true, 'color' => '#D1D5DB'],
-            ['type' => 'text', 'text' => '2) ปัญหาการใช้งานคืออะไร', 'wrap' => true, 'color' => '#D1D5DB'],
-            ['type' => 'text', 'text' => '3) แคป/ถ่ายภาพหน้าจอที่มีปัญหา', 'wrap' => true, 'color' => '#D1D5DB'],
-            ['type' => 'text', 'text' => 'เวลาทำการ 10:00-00:00 น. งดเร่ง ทีมงานตอบตามคิว หากกดเเจ้งปัญหาเเล้วรบกวนตอบคำถามให้ครบทุกครั้ง', 'size' => 'xs', 'wrap' => true, 'color' => '#9CA3AF', 'margin' => 'md'],
+            ['type' => 'text', 'text' => 'เตรียมข้อมูลก่อนแจ้ง', 'weight' => 'bold', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => '1) ชื่อแอพที่สมัคร', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => '2) ปัญหาการใช้งานคืออะไร', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => '3) แคป/ถ่ายภาพหน้าจอที่มีปัญหา', 'wrap' => true, 'color' => '#6B5B4D'],
+            ['type' => 'text', 'text' => 'เวลาทำการ 10:00-00:00 น. งดเร่ง ทีมงานตอบตามคิว หากกดเเจ้งปัญหาเเล้วรบกวนตอบคำถามให้ครบทุกครั้ง', 'size' => 'xs', 'wrap' => true, 'color' => '#8B7E74', 'margin' => 'md'],
           ],
         ],
         [
           'type' => 'button',
           'style' => 'primary',
-          'color' => '#EA580C',
+          'color' => '#F2C94C',
           'action' => ['type' => 'message', 'label' => 'แจ้งปัญหา', 'text' => 'แจ้งปัญหา'],
         ],
       ],
@@ -351,8 +349,8 @@ function flex_support_netflix(): array {
     'type' => 'bubble',
     'size' => 'giga',
     'styles' => [
-      'body' => ['backgroundColor' => '#1C1917'], // Dark Stone
-      'footer' => ['backgroundColor' => '#1C1917'],
+      'body' => ['backgroundColor' => '#EEF3FF'],
+      'footer' => ['backgroundColor' => '#EEF3FF'],
     ],
     'hero' => [
       'type' => 'image',
@@ -372,14 +370,14 @@ function flex_support_netflix(): array {
           'text' => 'หากปัญหาที่พบตรงกับรายการด้านบน กรุณาพิมพ์อาการหรือสาเหตุที่เจอมาได้เลย เพื่อให้ทีมงานช่วยตรวจสอบได้เร็วขึ้น',
           'wrap' => true,
           'size' => 'sm',
-          'color' => '#F3F4F6',
+          'color' => '#334155',
         ],
         [
           'type' => 'text',
           'text' => 'ถ้าเป็นปัญหาอื่นจากรายการด้านบน กดปุ่มด้านล่างได้เลยค่ะ',
           'wrap' => true,
           'size' => 'sm',
-          'color' => '#9CA3AF',
+          'color' => '#64748B',
         ],
         [
           'type' => 'box',
@@ -391,7 +389,7 @@ function flex_support_netflix(): array {
               'type' => 'button',
               'style' => 'primary',
               'height' => 'sm',
-              'color' => '#7E22CE', // Spooky Purple
+              'color' => '#111827',
               'action' => [
                 'type' => 'message',
                 'label' => 'ปัญหาอื่นๆ',
@@ -405,7 +403,7 @@ function flex_support_netflix(): array {
           'text' => 'เมื่อแจ้งรายละเอียดแล้ว กรุณาแนบภาพหน้าจอที่มีปัญหาในแชทนี้ได้เลย',
           'wrap' => true,
           'size' => 'xs',
-          'color' => '#9CA3AF',
+          'color' => '#8B7E74',
         ],
       ],
     ],
@@ -554,10 +552,20 @@ function image_has_qr(string $bytes): bool {
 /* =========================
    3) WELCOME ONCE (กันส่งซ้ำ)
    ========================= */
-const WELCOME_COOLDOWN_SECONDS = 10800; // 3 ชั่วโมง
+// ปรับได้ตามต้องการ: ส่งข้อความต้อนรับซ้ำได้เมื่อห่างจากครั้งล่าสุดกี่วินาที
+// - ตั้งเป็น 0   = ส่งครั้งเดียว "ตลอดไป" (ถ้าเคยส่งแล้ว จะไม่ส่งอีก)
+// - ตั้งเป็น 10800 = ส่งได้ไม่เกินทุก 3 ชั่วโมง (ตามที่ขอ 2–3 ชม/ครั้ง)
+const WELCOME_COOLDOWN_SECONDS = 10800; // 3 ชั่วโมง (ปรับได้)
+// เปิด/ปิดข้อความทักทายอัตโนมัติ (ผู้ใช้ขอปิด เพื่อไม่ให้ส่งซ้ำเวลาเจ้าของกดคีย์เวิร์ด)
 const ENABLE_WELCOME = true;
 
 
+/**
+ * สร้างคีย์อ้างอิง "แชทนั้นๆ" เพื่อเก็บสถานะทักทายแบบรายแชท
+ * - แชทเดี่ยว: user:{userId}
+ * - กรุ๊ป: group:{groupId}
+ * - ห้อง: room:{roomId}
+ */
 function chat_key(array $event): string {
   $src = $event['source'] ?? [];
   $type = $src['type'] ?? '';
@@ -566,6 +574,7 @@ function chat_key(array $event): string {
   if (!empty($src['userId'])) return 'user:' . $src['userId'];
   return '';
 }
+
 
 function welcome_store_path(): string {
   $dir = __DIR__ . '/data';
@@ -587,7 +596,10 @@ function welcome_has_sent(string $chatKey): bool {
 
   $ts = (int)$data[$chatKey];
 
+  // 0 = ส่งครั้งเดียวตลอดไป
   if (WELCOME_COOLDOWN_SECONDS <= 0) return true;
+
+  // ส่งได้ใหม่เมื่อเกินช่วง cooldown
   return (time() - $ts) < WELCOME_COOLDOWN_SECONDS;
 }
 
@@ -603,6 +615,7 @@ function welcome_mark_sent(string $chatKey): void {
 
   $data[$chatKey] = time();
 
+  // เขียนแบบ lock เพื่อกันชนกันหลาย request
   @file_put_contents(
     $path,
     json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
@@ -612,8 +625,11 @@ function welcome_mark_sent(string $chatKey): void {
 
 
 /* =========================
-   3.2) INACTIVITY GREETING
+   3.2) INACTIVITY GREETING (ทักเมื่อผู้ใช้เงียบไปนาน)
    ========================= */
+// เกณฑ์ความเงียบ (วินาที) ก่อนจะทักเมนูหลักอีกครั้ง
+// - 10800 = 3 ชั่วโมง
+// - 18000 = 5 ชั่วโมง
 const INACTIVITY_SECONDS = 10800;
 
 function inbound_store_path(): string {
@@ -647,7 +663,7 @@ function inbound_mark_now(string $chatKey): void {
 function should_greet_by_inactivity(string $chatKey): bool {
   if ($chatKey === '') return false;
   $last = inbound_last_ts($chatKey);
-  if ($last <= 0) return true;
+  if ($last <= 0) return true; // ไม่เคยทักมาก่อน => ทักเมนูหลัก
   if (INACTIVITY_SECONDS <= 0) return false;
   return (time() - $last) >= INACTIVITY_SECONDS;
 }
@@ -657,13 +673,13 @@ function should_greet_by_inactivity(string $chatKey): bool {
 function welcome_flex_message(): array {
   return [
     'type' => 'flex',
-    'altText' => 'สวัสดีค่ะ 🦇 เลือกเมนูที่ต้องการได้เลยค่ะ',
+    'altText' => 'สวัสดีค่ะ ✨ เลือกเมนูที่ต้องการได้เลยค่ะ',
     'contents' => [
       'type' => 'bubble',
       'size' => 'mega',
       'styles' => [
-        'body' => ['backgroundColor' => '#18181B'], // Very dark
-        'footer' => ['backgroundColor' => '#09090B'],
+        'body' => ['backgroundColor' => '#FFF9F6'],
+        'footer' => ['backgroundColor' => '#FFF0F5'],
       ],
       'body' => [
         'type' => 'box',
@@ -673,11 +689,11 @@ function welcome_flex_message(): array {
         'contents' => [
           [
             'type' => 'text',
-            'text' => 'สวัสดีค่ะ ยินดีต้อนรับสู่ร้านของเรา 🦇',
+            'text' => 'สวัสดีค่ะ ยินดีต้อนรับสู่ร้านของเรา ✨',
             'size' => 'sm',
             'align' => 'center',
             'wrap' => true,
-            'color' => '#FF8C00', // Halloween Orange
+            'color' => '#8A5A6A',
           ],
           [
             'type' => 'text',
@@ -685,18 +701,18 @@ function welcome_flex_message(): array {
             'size' => 'xs',
             'align' => 'center',
             'wrap' => true,
-            'color' => '#D1D5DB',
+            'color' => '#A47B88',
           ],
           [
             'type' => 'separator',
             'margin' => 'md',
-            'color' => '#6B21A8', // Purple separator
+            'color' => '#F3C5D2',
           ],
           [
             'type' => 'button',
             'style' => 'primary',
             'height' => 'sm',
-            'color' => '#EA580C', // Orange button
+            'color' => '#FF496C',
             'action' => [
               'type' => 'message',
               'label' => '🛍️ รายการสินค้า',
@@ -707,7 +723,7 @@ function welcome_flex_message(): array {
             'type' => 'button',
             'style' => 'primary',
             'height' => 'sm',
-            'color' => '#7E22CE', // Purple button
+            'color' => '#6C8CD5',
             'action' => [
               'type' => 'message',
               'label' => '📦 วิธีการสมัคร',
@@ -718,7 +734,7 @@ function welcome_flex_message(): array {
             'type' => 'button',
             'style' => 'primary',
             'height' => 'sm',
-            'color' => '#991B1B', // Dark Red button
+            'color' => '#F59E5B',
             'action' => [
               'type' => 'message',
               'label' => '🛠️ แจ้งปัญหาการใช้งาน',
@@ -734,11 +750,11 @@ function welcome_flex_message(): array {
         'contents' => [
           [
             'type' => 'text',
-            'text' => 'Trick or Treat! 🎃',
+            'text' => 'ขอบคุณที่ไว้วางใจเรา 💗',
             'align' => 'center',
             'size' => 'sm',
             'weight' => 'bold',
-            'color' => '#FF8C00',
+            'color' => '#FF496C',
           ],
         ],
       ],
@@ -748,7 +764,7 @@ function welcome_flex_message(): array {
 
 
 /* =========================
-   3.5) LAST ORDER
+   3.5) LAST ORDER (เก็บยอดล่าสุดต่อ user)
    ========================= */
 function last_order_store_path(): string {
   $dir = __DIR__ . '/data';
@@ -783,7 +799,7 @@ function last_order_set(string $userId, float $amount): void {
 
 
 /* =========================
-   3.6) PENDING ORDER 
+   3.6) PENDING ORDER (เก็บรายละเอียดออเดอร์ เพื่อรอเลือกช่องทางชำระเงิน)
    ========================= */
 function pending_order_store_path(): string {
   $dir = __DIR__ . '/data';
@@ -817,6 +833,7 @@ function pending_order_get(string $userId): ?array {
   $order = $data[$userId];
   $ts = (int)($order['ts'] ?? 0);
 
+  // หมดอายุ 24 ชั่วโมง
   if ($ts > 0 && (time() - $ts) > 86400) {
     pending_order_clear($userId);
     return null;
@@ -841,7 +858,7 @@ function pending_order_clear(string $userId): void {
 
 
 /* =========================
-   3.6.1) AWAITING SLIP 
+   3.6.1) AWAITING SLIP (เปิดตรวจ QR หลังส่งใบชำระเงินเท่านั้น)
    ========================= */
 function awaiting_slip_store_path(): string {
   $dir = __DIR__ . '/data';
@@ -851,6 +868,7 @@ function awaiting_slip_store_path(): string {
 
 function awaiting_slip_set(string $userId, string $paymentMethod = ''): void {
   if ($userId === '') return;
+
   $path = awaiting_slip_store_path();
   $data = [];
   if (is_file($path)) {
@@ -858,11 +876,13 @@ function awaiting_slip_set(string $userId, string $paymentMethod = ''): void {
     $j = json_decode((string)$raw, true);
     if (is_array($j)) $data = $j;
   }
+
   $data[$userId] = [
     'stage' => 'awaiting_slip',
     'payment_method' => $paymentMethod,
     'ts' => time(),
   ];
+
   @file_put_contents(
     $path,
     json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
@@ -872,29 +892,37 @@ function awaiting_slip_set(string $userId, string $paymentMethod = ''): void {
 
 function awaiting_slip_get(string $userId): ?array {
   if ($userId === '') return null;
+
   $path = awaiting_slip_store_path();
   if (!is_file($path)) return null;
+
   $raw = @file_get_contents($path);
   if (!$raw) return null;
+
   $data = json_decode((string)$raw, true);
   if (!is_array($data) || !isset($data[$userId]) || !is_array($data[$userId])) return null;
 
   $state = $data[$userId];
   $ts = (int)($state['ts'] ?? 0);
 
+  // สถานะรอสลิปหมดอายุอัตโนมัติภายใน 24 ชั่วโมง
   if ($ts <= 0 || (time() - $ts) > 86400) {
     awaiting_slip_clear($userId);
     return null;
   }
+
   return $state;
 }
 
 function awaiting_slip_clear(string $userId): void {
   if ($userId === '') return;
+
   $path = awaiting_slip_store_path();
   if (!is_file($path)) return;
+
   $raw = @file_get_contents($path);
   if (!$raw) return;
+
   $data = json_decode((string)$raw, true);
   if (!is_array($data) || !isset($data[$userId])) return;
 
@@ -924,6 +952,8 @@ function pending_order_items(array $order): array {
   if (isset($order['items']) && is_array($order['items'])) {
     return array_values(array_filter($order['items'], 'is_array'));
   }
+
+  // รองรับออเดอร์รูปแบบเดิมที่มีสินค้าเพียงชิ้นเดียว
   if (isset($order['productTitle']) || isset($order['label'])) {
     return [[
       'code' => (string)($order['code'] ?? ''),
@@ -1001,6 +1031,7 @@ function find_other_product_selection(string $text): ?array {
    4) PromptPay QR (EMV TLV + CRC16)
    ========================= */
 function pp_crc16(string $data): string {
+  // CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF)
   $crc = 0xFFFF;
   $len = strlen($data);
   for ($i = 0; $i < $len; $i++) {
@@ -1021,32 +1052,38 @@ function tlv(string $id, string $value): string {
 function pp_phone_0066(string $phone): string {
   $p = preg_replace('/\D+/', '', $phone);
   if ($p === null) $p = '';
-  if (str_starts_with($p, '0')) $p = substr($p, 1);
-  if (!str_starts_with($p, '66')) $p = '66' . $p;
-  if (!str_starts_with($p, '0066')) $p = '00' . $p;
+  if (str_starts_with($p, '0')) $p = substr($p, 1);     // 082... -> 82...
+  if (!str_starts_with($p, '66')) $p = '66' . $p;        // -> 6682...
+  if (!str_starts_with($p, '0066')) $p = '00' . $p;      // -> 006682...
   return $p;
 }
 
 function promptpay_payload_phone_amount(string $phone, float $amount): string {
   $amt = number_format($amount, 2, '.', '');
   $pp = pp_phone_0066($phone);
+
+  // Merchant Account Information (PromptPay): ID 29
   $merchantInfo = tlv('00', 'A000000677010111') . tlv('01', $pp);
+
   $payload =
-    tlv('00', '01') .
-    tlv('01', '12') .
-    tlv('29', $merchantInfo) .
-    tlv('52', '0000') .
-    tlv('53', '764') .
-    tlv('54', $amt) .
-    tlv('58', 'TH') .
-    tlv('59', 'TIRATIKORN') .
-    tlv('60', 'BANGKOK');
+    tlv('00', '01') .              // Payload Format Indicator
+    tlv('01', '12') .              // Point of Initiation Method (12 = dynamic)
+    tlv('29', $merchantInfo) .     // PromptPay
+    tlv('52', '0000') .            // Merchant Category Code
+    tlv('53', '764') .             // THB
+    tlv('54', $amt) .              // Amount
+    tlv('58', 'TH') .              // Country
+    tlv('59', 'TIRATIKORN') .     // Merchant Name (ปรับได้)
+    tlv('60', 'BANGKOK');          // City (ปรับได้)
+
+  // CRC (63)
   $payloadNoCrc = $payload . '6304';
   $crc = pp_crc16($payloadNoCrc);
   return $payloadNoCrc . $crc;
 }
 
 function promptpay_qr_url(float $amount): string {
+  // ใช้ QR รูปคงที่ (ตามที่กำหนด) แทนการสร้าง QR ตามยอด
   return STATIC_QR_IMAGE_URL;
 }
 
@@ -1199,10 +1236,10 @@ function flex_slip_received(): array
         'size' => 'mega',
         'styles' => [
             'body' => [
-                'backgroundColor' => '#271414', // Blood red dark bg
+                'backgroundColor' => '#F0FDF4',
             ],
             'footer' => [
-                'backgroundColor' => '#1C0D0D', // Darker footer
+                'backgroundColor' => '#FFFFFF',
             ],
         ],
         'body' => [
@@ -1218,12 +1255,12 @@ function flex_slip_received(): array
                     'size' => 'xl',
                     'align' => 'center',
                     'wrap' => true,
-                    'color' => '#EF4444', // Red Alert
+                    'color' => '#16A34A',
                 ],
                 [
                     'type' => 'separator',
                     'margin' => 'md',
-                    'color' => '#7F1D1D', // Deep Red line
+                    'color' => '#BBF7D0',
                 ],
                 [
                     'type' => 'text',
@@ -1231,7 +1268,7 @@ function flex_slip_received(): array
                     'size' => 'md',
                     'align' => 'center',
                     'wrap' => true,
-                    'color' => '#FCA5A5', // Soft Red Text
+                    'color' => '#334155',
                 ],
                 [
                     'type' => 'text',
@@ -1239,7 +1276,7 @@ function flex_slip_received(): array
                     'size' => 'sm',
                     'align' => 'center',
                     'wrap' => true,
-                    'color' => '#D1D5DB', // Grey
+                    'color' => '#64748B',
                 ],
                 [
                     'type' => 'box',
@@ -1247,7 +1284,7 @@ function flex_slip_received(): array
                     'margin' => 'md',
                     'paddingAll' => '14px',
                     'cornerRadius' => '12px',
-                    'backgroundColor' => '#450A0A', // Very dark red box
+                    'backgroundColor' => '#DCFCE7',
                     'contents' => [
                         [
                             'type' => 'text',
@@ -1255,7 +1292,7 @@ function flex_slip_received(): array
                             'size' => 'xs',
                             'align' => 'center',
                             'wrap' => true,
-                            'color' => '#F87171',
+                            'color' => '#166534',
                         ],
                     ],
                 ],
@@ -1268,11 +1305,11 @@ function flex_slip_received(): array
             'contents' => [
                 [
                     'type' => 'text',
-                    'text' => 'ขอบคุณที่ใช้บริการค่ะ 🦇',
+                    'text' => 'ขอบคุณที่ใช้บริการค่ะ 💚',
                     'size' => 'sm',
                     'weight' => 'bold',
                     'align' => 'center',
-                    'color' => '#EF4444',
+                    'color' => '#16A34A',
                 ],
             ],
         ],
@@ -1287,7 +1324,6 @@ function flex_main_menu(): array {
       'type' => 'button',
       'style' => 'primary',
       'height' => 'sm',
-      'color' => '#EA580C', // Orange
       'action' => ['type' => 'message', 'label' => $p['title'], 'text' => $key],
     ];
   }
@@ -1295,22 +1331,18 @@ function flex_main_menu(): array {
     'type' => 'button',
     'style' => 'secondary',
     'height' => 'sm',
-    'color' => '#3F3F46', // Dark Grey
     'action' => ['type' => 'message', 'label' => 'สินค้าอื่นๆ', 'text' => 'สินค้าอื่น'],
   ];
 
   return [
     'type' => 'bubble',
-    'styles' => [
-      'body' => ['backgroundColor' => '#18181B'],
-    ],
     'body' => [
       'type' => 'box',
       'layout' => 'vertical',
       'spacing' => 'md',
       'contents' => array_merge([
-        ['type' => 'text', 'text' => 'เมนูสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#FF8C00'],
-        ['type' => 'text', 'text' => 'กดเลือกหมวด หรือพิมพ์รหัสสินค้า (เช่น NF1, DS4)', 'size' => 'sm', 'wrap' => true, 'color' => '#9CA3AF'],
+        ['type' => 'text', 'text' => 'เมนูสินค้า', 'weight' => 'bold', 'size' => 'xl'],
+        ['type' => 'text', 'text' => 'กดเลือกหมวด หรือพิมพ์รหัสสินค้า (เช่น NF1, DS4)', 'size' => 'sm', 'wrap' => true, 'color' => '#666666'],
       ], $buttons),
     ],
   ];
@@ -1319,7 +1351,7 @@ function flex_main_menu(): array {
 
 
 // ==========================
-// FLEX: เมนูสินค้าเพิ่มเติม (สินค้าอื่นๆ)
+// FLEX: เมนูสินค้าเพิ่มเติม (สินค้าอื่นๆ) — แบบสวย + มีรูป + แยกสินค้า
 // ==========================
 function public_asset_url(string $file): string {
   $host = (string)($_SERVER['HTTP_HOST'] ?? '');
@@ -1365,29 +1397,25 @@ function flex_other_products_menu(): array {
     $bubbles[] = [
       'type' => 'bubble',
       'size' => 'mega',
-      'styles' => [
-        'body' => ['backgroundColor' => '#1F2937'] // Dark Gray
-      ],
       'hero' => [
         'type' => 'image',
         'url' => $it['image'],
         'size' => 'full',
         'aspectRatio' => '16:9',
         'aspectMode' => 'fit',
-        'backgroundColor' => '#000000',
+        'backgroundColor' => '#FFFFFF',
       ],
       'body' => [
         'type' => 'box',
         'layout' => 'vertical',
         'spacing' => 'sm',
         'contents' => [
-          ['type' => 'text', 'text' => $it['title'], 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'wrap' => true, 'color' => '#F3F4F6'],
-          ['type' => 'text', 'text' => $it['subtitle'], 'size' => 'sm', 'color' => '#9CA3AF', 'align' => 'center', 'wrap' => true],
+          ['type' => 'text', 'text' => $it['title'], 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'wrap' => true],
+          ['type' => 'text', 'text' => $it['subtitle'], 'size' => 'sm', 'color' => '#888888', 'align' => 'center', 'wrap' => true],
           [
             'type' => 'button',
             'style' => 'primary',
             'height' => 'sm',
-            'color' => '#EA580C',
             'action' => ['type' => 'message', 'label' => 'ดูตัวเลือกสินค้า', 'text' => $it['actionText']],
           ],
         ],
@@ -1412,34 +1440,33 @@ function flex_viu_options(): array {
     'contents' => [
       'type' => 'bubble',
       'size' => 'mega',
-      'styles' => ['body' => ['backgroundColor' => '#1F2937']],
       'hero' => [
         'type' => 'image',
         'url' => public_asset_url('images/viu.png'),
         'size' => 'full',
         'aspectRatio' => '16:9',
         'aspectMode' => 'fit',
-        'backgroundColor' => '#000000',
+        'backgroundColor' => '#FFFFFF',
       ],
       'body' => [
         'type' => 'box',
         'layout' => 'vertical',
         'spacing' => 'md',
         'contents' => [
-          ['type' => 'text', 'text' => 'VIU', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => '#FF7A00'],
-          ['type' => 'text', 'text' => 'ราคา VIU', 'size' => 'sm', 'color' => '#9CA3AF', 'align' => 'center'],
-          ['type' => 'separator', 'margin' => 'md', 'color' => '#4C1D95'],
+          ['type' => 'text', 'text' => 'VIU', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
+          ['type' => 'text', 'text' => 'ราคา VIU', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
+          ['type' => 'separator', 'margin' => 'md'],
 
-          ['type' => 'text', 'text' => 'หัวข้อที่ 1: หาร 4 มีชน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md', 'color' => '#F3F4F6'],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#EA580C', 'action' => ['type' => 'message', 'label' => '30 วัน 39.-', 'text' => 'VIU หาร4 30วัน 39']],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#EA580C', 'action' => ['type' => 'message', 'label' => '60 วัน 59.-', 'text' => 'VIU หาร4 60วัน 59']],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#EA580C', 'action' => ['type' => 'message', 'label' => '90 วัน 69.-', 'text' => 'VIU หาร4 90วัน 69']],
+          ['type' => 'text', 'text' => 'หัวข้อที่ 1: หาร 4 มีชน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 39.-', 'text' => 'VIU หาร4 30วัน 39']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '60 วัน 59.-', 'text' => 'VIU หาร4 60วัน 59']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '90 วัน 69.-', 'text' => 'VIU หาร4 90วัน 69']],
 
-          ['type' => 'text', 'text' => 'หัวข้อที่ 2: แอคส่วนตัว', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md', 'color' => '#F3F4F6'],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#7E22CE', 'action' => ['type' => 'message', 'label' => '30 วัน 79.-', 'text' => 'VIU ส่วนตัว 30วัน 79']],
+          ['type' => 'text', 'text' => 'หัวข้อที่ 2: แอคส่วนตัว', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 79.-', 'text' => 'VIU ส่วนตัว 30วัน 79']],
 
-          ['type' => 'separator', 'margin' => 'md', 'color' => '#4C1D95'],
-          ['type' => 'button', 'style' => 'link', 'height' => 'sm', 'color' => '#FF8C00', 'action' => ['type' => 'message', 'label' => '⬅️ กลับสินค้าอื่นๆ', 'text' => 'สินค้าอื่น']],
+          ['type' => 'separator', 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'link', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '⬅️ กลับสินค้าอื่นๆ', 'text' => 'สินค้าอื่น']],
         ],
       ],
     ],
@@ -1453,34 +1480,33 @@ function flex_prime_options(): array {
     'contents' => [
       'type' => 'bubble',
       'size' => 'mega',
-      'styles' => ['body' => ['backgroundColor' => '#1F2937']],
       'hero' => [
         'type' => 'image',
         'url' => public_asset_url('images/prime-video.png'),
         'size' => 'full',
         'aspectRatio' => '16:9',
         'aspectMode' => 'fit',
-        'backgroundColor' => '#000000',
+        'backgroundColor' => '#FFFFFF',
       ],
       'body' => [
         'type' => 'box',
         'layout' => 'vertical',
         'spacing' => 'md',
         'contents' => [
-          ['type' => 'text', 'text' => 'Prime Video', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'wrap' => true, 'color' => '#FF7A00'],
-          ['type' => 'text', 'text' => 'ราคา Prime', 'size' => 'sm', 'color' => '#9CA3AF', 'align' => 'center'],
-          ['type' => 'separator', 'margin' => 'md', 'color' => '#4C1D95'],
+          ['type' => 'text', 'text' => 'Prime Video', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'wrap' => true],
+          ['type' => 'text', 'text' => 'ราคา Prime', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
+          ['type' => 'separator', 'margin' => 'md'],
 
-          ['type' => 'text', 'text' => 'แบบ 7 วัน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md', 'color' => '#F3F4F6'],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#EA580C', 'action' => ['type' => 'message', 'label' => '7 วัน 29.- (หาร6)', 'text' => 'PRIME 7วัน 29 หาร6']],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#EA580C', 'action' => ['type' => 'message', 'label' => '7 วัน 49.- (หาร4)', 'text' => 'PRIME 7วัน 49 หาร4']],
+          ['type' => 'text', 'text' => 'แบบ 7 วัน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '7 วัน 29.- (หาร6)', 'text' => 'PRIME 7วัน 29 หาร6']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '7 วัน 49.- (หาร4)', 'text' => 'PRIME 7วัน 49 หาร4']],
 
-          ['type' => 'text', 'text' => 'แบบ 30 วัน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md', 'color' => '#F3F4F6'],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#7E22CE', 'action' => ['type' => 'message', 'label' => '30 วัน 79.- (ชน)', 'text' => 'PRIME 30วัน 79 ชน']],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#7E22CE', 'action' => ['type' => 'message', 'label' => '30 วัน 99.- (ไม่ชน)', 'text' => 'PRIME 30วัน 99 ไม่ชน']],
+          ['type' => 'text', 'text' => 'แบบ 30 วัน', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 79.- (ชน)', 'text' => 'PRIME 30วัน 79 ชน']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 99.- (ไม่ชน)', 'text' => 'PRIME 30วัน 99 ไม่ชน']],
 
-          ['type' => 'separator', 'margin' => 'md', 'color' => '#4C1D95'],
-          ['type' => 'button', 'style' => 'link', 'height' => 'sm', 'color' => '#FF8C00', 'action' => ['type' => 'message', 'label' => '⬅️ กลับสินค้าอื่นๆ', 'text' => 'สินค้าอื่น']],
+          ['type' => 'separator', 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'link', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '⬅️ กลับสินค้าอื่นๆ', 'text' => 'สินค้าอื่น']],
         ],
       ],
     ],
@@ -1494,31 +1520,30 @@ function flex_youku_options(): array {
     'contents' => [
       'type' => 'bubble',
       'size' => 'mega',
-      'styles' => ['body' => ['backgroundColor' => '#1F2937']],
       'hero' => [
         'type' => 'image',
         'url' => public_asset_url('images/youku.png'),
         'size' => 'full',
         'aspectRatio' => '16:9',
         'aspectMode' => 'fit',
-        'backgroundColor' => '#000000',
+        'backgroundColor' => '#FFFFFF',
       ],
       'body' => [
         'type' => 'box',
         'layout' => 'vertical',
         'spacing' => 'md',
         'contents' => [
-          ['type' => 'text', 'text' => 'YOUKU', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => '#FF7A00'],
-          ['type' => 'text', 'text' => 'ราคา YOUKU', 'size' => 'sm', 'color' => '#9CA3AF', 'align' => 'center'],
-          ['type' => 'separator', 'margin' => 'md', 'color' => '#4C1D95'],
+          ['type' => 'text', 'text' => 'YOUKU', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
+          ['type' => 'text', 'text' => 'ราคา YOUKU', 'size' => 'sm', 'color' => '#888888', 'align' => 'center'],
+          ['type' => 'separator', 'margin' => 'md'],
 
-          ['type' => 'text', 'text' => 'หัวข้อที่ 1: เลือกรายการ', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md', 'color' => '#F3F4F6'],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#EA580C', 'action' => ['type' => 'message', 'label' => '30 วัน 49.- (ชน)', 'text' => 'YOUKU 30วัน 49 ชน']],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#EA580C', 'action' => ['type' => 'message', 'label' => '30 วัน 59.- (ชนน้อย)', 'text' => 'YOUKU 30วัน 59 ชนน้อย']],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#7E22CE', 'action' => ['type' => 'message', 'label' => '30 วัน 69.- (ไม่ชน)', 'text' => 'YOUKU 30วัน 69 ไม่ชน']],
+          ['type' => 'text', 'text' => 'หัวข้อที่ 1: เลือกรายการ', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 49.- (ชน)', 'text' => 'YOUKU 30วัน 49 ชน']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 59.- (ชนน้อย)', 'text' => 'YOUKU 30วัน 59 ชนน้อย']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 69.- (ไม่ชน)', 'text' => 'YOUKU 30วัน 69 ไม่ชน']],
 
-          ['type' => 'separator', 'margin' => 'md', 'color' => '#4C1D95'],
-          ['type' => 'button', 'style' => 'link', 'height' => 'sm', 'color' => '#FF8C00', 'action' => ['type' => 'message', 'label' => '⬅️ กลับสินค้าอื่นๆ', 'text' => 'สินค้าอื่น']],
+          ['type' => 'separator', 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'link', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '⬅️ กลับสินค้าอื่นๆ', 'text' => 'สินค้าอื่น']],
         ],
       ],
     ],
@@ -1532,38 +1557,38 @@ function flex_youtube_options(): array {
     'contents' => [
       'type' => 'bubble',
       'size' => 'mega',
-      'styles' => ['body' => ['backgroundColor' => '#1F2937']],
       'hero' => [
         'type' => 'image',
         'url' => public_asset_url('images/youtube.png'),
         'size' => 'full',
         'aspectRatio' => '16:9',
         'aspectMode' => 'fit',
-        'backgroundColor' => '#000000',
+        'backgroundColor' => '#FFFFFF',
       ],
       'body' => [
         'type' => 'box',
         'layout' => 'vertical',
         'spacing' => 'md',
         'contents' => [
-          ['type' => 'text', 'text' => 'YOUTUBE', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => '#FF7A00'],
-          ['type' => 'text', 'text' => 'แบบต่อเมลได้', 'size' => 'xs', 'color' => '#9CA3AF', 'wrap' => true, 'align' => 'center'],
-          ['type' => 'separator', 'margin' => 'md', 'color' => '#4C1D95'],
+          ['type' => 'text', 'text' => 'YOUTUBE', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
+          ['type' => 'text', 'text' => 'แบบต่อเมลได้ ใช้เมลลูกค้าเท่านั้น', 'size' => 'xs', 'color' => '#888888', 'wrap' => true, 'align' => 'center'],
+          ['type' => 'separator', 'margin' => 'md'],
 
-          ['type' => 'text', 'text' => 'แบบบุคคล มีปัญหาน้อย ต้องใช้เมลใหม่', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md', 'color' => '#F3F4F6'],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#EA580C', 'action' => ['type' => 'message', 'label' => '1 เดือน 139.-', 'text' => 'YOUTUBE บุคคล 1เดือน 139']],
+          ['type' => 'text', 'text' => 'แบบบุคคล มีปัญหาน้อย ต้องใช้เมลใหม่', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '1 เดือน 139.-', 'text' => 'YOUTUBE บุคคล 1เดือน 139']],
    
-          ['type' => 'text', 'text' => '  แบบแฟมิลี่ ต่อเมลเดิมได้ ', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md', 'color' => '#F3F4F6'],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#7E22CE', 'action' => ['type' => 'message', 'label' => '1 เดือน 129.-', 'text' => 'YOUTUBE แฟมิลี่ 1เดือน 129']],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#7E22CE', 'action' => ['type' => 'message', 'label' => '2 เดือน 219.-', 'text' => 'YOUTUBE แฟมิลี่ 2เดือน 219']],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#7E22CE', 'action' => ['type' => 'message', 'label' => '3 เดือน 299.-', 'text' => 'YOUTUBE แฟมิลี่ 3เดือน 299']],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#7E22CE', 'action' => ['type' => 'message', 'label' => 'รายปี 1390.-', 'text' => 'YOUTUBE แฟมิลี่ รายปี 1390']],
 
-          ['type' => 'text', 'text' => '  แบบแฟมิลี่ ไม่ต่อเมล', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md', 'color' => '#F3F4F6'],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#991B1B', 'action' => ['type' => 'message', 'label' => '1 เดือน 59.-', 'text' => 'YOUTUBE แฟมิลี่ 1เดือน 59']],
+          ['type' => 'text', 'text' => '  แบบแฟมิลี่ ต่อเมลเดิมได้ ', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '1 เดือน 129.-', 'text' => 'YOUTUBE แฟมิลี่ 1เดือน 129']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '2 เดือน 219.-', 'text' => 'YOUTUBE แฟมิลี่ 2เดือน 219']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '3 เดือน 299.-', 'text' => 'YOUTUBE แฟมิลี่ 3เดือน 299']],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => 'รายปี 1390.-', 'text' => 'YOUTUBE แฟมิลี่ รายปี 1390']],
 
-          ['type' => 'separator', 'margin' => 'md', 'color' => '#4C1D95'],
-          ['type' => 'button', 'style' => 'link', 'height' => 'sm', 'color' => '#FF8C00', 'action' => ['type' => 'message', 'label' => '⬅️ กลับสินค้าอื่นๆ', 'text' => 'สินค้าอื่น']],
+          ['type' => 'text', 'text' => '  แบบแฟมิลี่ ไม่ต่อเมล โปรเดือนตุลา', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '1 เดือน 49.-', 'text' => 'YOUTUBE แฟมิลี่ 1เดือน 59']],
+
+          ['type' => 'separator', 'margin' => 'md'],
+          ['type' => 'button', 'style' => 'link', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '⬅️ กลับสินค้าอื่นๆ', 'text' => 'สินค้าอื่น']],
         ],
       ],
     ],
@@ -1579,9 +1604,9 @@ function flex_product(string $productKey): ?array {
   $bubbles = [];
   foreach ($p['groups'] as $g) {
     $contents = [
-      ['type' => 'text', 'text' => $p['title'], 'weight' => 'bold', 'size' => 'lg', 'color' => '#FF7A00'],
-      ['type' => 'text', 'text' => $g['name'], 'size' => 'sm', 'wrap' => true, 'color' => '#D1D5DB'],
-      ['type' => 'separator', 'margin' => 'md', 'color' => '#6B21A8'],
+      ['type' => 'text', 'text' => $p['title'], 'weight' => 'bold', 'size' => 'lg'],
+      ['type' => 'text', 'text' => $g['name'], 'size' => 'sm', 'wrap' => true, 'color' => '#666666'],
+      ['type' => 'separator', 'margin' => 'md'],
     ];
 
     foreach ($g['items'] as $it) {
@@ -1591,17 +1616,12 @@ function flex_product(string $productKey): ?array {
         'type' => 'button',
         'style' => 'primary',
         'height' => 'sm',
-        'color' => '#EA580C',
         'action' => ['type' => 'message', 'label' => $label, 'text' => $it['code']],
       ];
     }
 
     $bubbles[] = [
       'type' => 'bubble',
-      'styles' => [
-        'body' => ['backgroundColor' => '#18181B'],
-        'footer' => ['backgroundColor' => '#09090B'],
-      ],
       'hero' => [
         'type' => 'image',
         'url' => $p['image'],
@@ -1620,7 +1640,7 @@ function flex_product(string $productKey): ?array {
         'layout' => 'vertical',
         'spacing' => 'sm',
         'contents' => [
-          ['type' => 'text', 'text' => 'หรือพิมพ์รหัสเองได้เลย 👻', 'size' => 'xs', 'color' => '#9CA3AF', 'wrap' => true],
+          ['type' => 'text', 'text' => 'หรือพิมพ์รหัสเองได้เลย', 'size' => 'xs', 'color' => '#999999', 'wrap' => true],
         ],
       ],
     ];
@@ -1662,6 +1682,7 @@ function payment_method_from_text(string $text): ?string {
   $t = preg_replace('/\s+/u', '', $t) ?? '';
   if ($t === '') return null;
 
+  // ปุ่มจะส่งข้อความตามนี้
   if ($t === mb_strtolower('ชำระผ่านพร้อมเพย์', 'UTF-8') || $t === 'ชำระผ่านpromptpay' || $t === mb_strtolower('ชำระผ่านธนาคาร', 'UTF-8')) {
     return 'bank';
   }
@@ -1669,6 +1690,7 @@ function payment_method_from_text(string $text): ?string {
     return 'wallet';
   }
 
+  // fallback: จับคำ
   if (str_contains($t, mb_strtolower('ชำระผ่าน', 'UTF-8'))) {
     if (str_contains($t, 'พร้อมเพย์') || str_contains($t, 'promptpay') || str_contains($t, 'ธนาคาร')) return 'bank';
     if (str_contains($t, 'truewallet') || str_contains($t, 'truemoney') || str_contains($t, 'wallet') || str_contains($t, 'ทรู') || str_contains($t, 'วอเลต')) return 'wallet';
@@ -1685,8 +1707,8 @@ function flex_continue_shopping(array $order): array {
     'type' => 'bubble',
     'size' => 'mega',
     'styles' => [
-      'body' => ['backgroundColor' => '#2D1635'], // Halloween dark purple bg
-      'footer' => ['backgroundColor' => '#1A0B22'],
+      'body' => ['backgroundColor' => '#FFF9FB'],
+      'footer' => ['backgroundColor' => '#FFF1F5'],
     ],
     'body' => [
       'type' => 'box',
@@ -1694,26 +1716,27 @@ function flex_continue_shopping(array $order): array {
       'spacing' => 'md',
       'paddingAll' => '20px',
       'contents' => [
-        ['type' => 'text', 'text' => 'ต้องการเลือกสินค้าเพิ่มหรือไม่?', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'wrap' => true, 'color' => '#FF7A00'],
-        ['type' => 'text', 'text' => 'เลือกชมสินค้าอื่นเพิ่มเติม หรือสรุปคำสั่งซื้อเพื่อไปยังขั้นตอนชำระเงิน', 'size' => 'sm', 'align' => 'center', 'wrap' => true, 'color' => '#D1D5DB'],
-        ['type' => 'separator', 'margin' => 'md', 'color' => '#6B21A8'],
-        ['type' => 'text', 'text' => 'รายการที่เลือกแล้ว', 'weight' => 'bold', 'size' => 'sm', 'color' => '#FF8C00'],
-        ['type' => 'text', 'text' => $summary, 'size' => 'sm', 'wrap' => true, 'color' => '#F3F4F6'],
+        ['type' => 'text', 'text' => 'ต้องการเลือกสินค้าเพิ่มหรือไม่?', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'wrap' => true, 'color' => '#BE123C'],
+        ['type' => 'text', 'text' => 'เลือกชมสินค้าอื่นเพิ่มเติม หรือสรุปคำสั่งซื้อเพื่อไปยังขั้นตอนชำระเงิน', 'size' => 'sm', 'align' => 'center', 'wrap' => true, 'color' => '#475569'],
+        ['type' => 'separator', 'margin' => 'md', 'color' => '#FBCFE8'],
+        ['type' => 'text', 'text' => 'รายการที่เลือกแล้ว', 'weight' => 'bold', 'size' => 'sm', 'color' => '#9F1239'],
+        ['type' => 'text', 'text' => $summary, 'size' => 'sm', 'wrap' => true, 'color' => '#334155'],
         [
           'type' => 'box', 'layout' => 'baseline', 'margin' => 'md',
           'contents' => [
-            ['type' => 'text', 'text' => 'ยอดรวมปัจจุบัน', 'color' => '#A78BFA', 'flex' => 0],
-            ['type' => 'text', 'text' => $total . ' บาท', 'weight' => 'bold', 'size' => 'lg', 'align' => 'end', 'color' => '#FF7A00'],
+            ['type' => 'text', 'text' => 'ยอดรวมปัจจุบัน', 'color' => '#64748B', 'flex' => 0],
+            ['type' => 'text', 'text' => $total . ' บาท', 'weight' => 'bold', 'size' => 'lg', 'align' => 'end', 'color' => '#BE123C'],
           ],
         ],
-        ['type' => 'text', 'text' => 'สามารถเลือกได้หลายรายการและชำระพร้อมกันในครั้งเดียว หากไม่ต้องการเลือกเพิ่ม กด “สรุปคำสั่งซื้อ” ได้เลยค่ะ', 'size' => 'xs', 'align' => 'center', 'wrap' => true, 'color' => '#C4B5FD', 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'สามารถเลือกได้หลายรายการและชำระพร้อมกันในครั้งเดียว หากไม่ต้องการเลือกเพิ่ม กด “สรุปคำสั่งซื้อ” ได้เลยค่ะ', 'size' => 'xs', 'align' => 'center', 'wrap' => true, 'color' => '#7C3AED', 'margin' => 'md'],
       ],
     ],
     'footer' => [
       'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'paddingAll' => '16px',
       'contents' => [
-        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#EA580C', 'action' => ['type' => 'message', 'label' => 'เลือกสินค้าอื่นเพิ่มเติม', 'text' => 'เลือกสินค้าอื่นเพิ่มเติม']],
-        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#7E22CE', 'action' => ['type' => 'message', 'label' => 'สรุปคำสั่งซื้อ', 'text' => 'สรุปคำสั่งซื้อ']],
+        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#EC4899', 'action' => ['type' => 'message', 'label' => 'เลือกสินค้าอื่นเพิ่มเติม', 'text' => 'เลือกสินค้าอื่นเพิ่มเติม']],
+        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#7C3AED', 'action' => ['type' => 'message', 'label' => 'สรุปคำสั่งซื้อ', 'text' => 'สรุปคำสั่งซื้อ']],
+        ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'color' => '#64748B', 'action' => ['type' => 'message', 'label' => 'ยกเลิกรายการสินค้า', 'text' => 'ยกเลิกรายการสินค้า']],
       ],
     ],
   ];
@@ -1728,8 +1751,8 @@ function flex_payment_options(array $order): array {
     'type' => 'bubble',
     'size' => 'mega',
     'styles' => [
-      'body' => ['backgroundColor' => '#18181B'],
-      'footer' => ['backgroundColor' => '#09090B'],
+      'body' => ['backgroundColor' => '#F8FAFC'],
+      'footer' => ['backgroundColor' => '#EEF2FF'],
     ],
     'body' => [
       'type' => 'box',
@@ -1737,25 +1760,26 @@ function flex_payment_options(array $order): array {
       'spacing' => 'md',
       'paddingAll' => '20px',
       'contents' => [
-        ['type' => 'text', 'text' => 'เลือกช่องทางชำระเงิน', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => '#FF7A00'],
-        ['type' => 'text', 'text' => 'ตรวจสอบรายการก่อนเลือกช่องทางชำระเงิน', 'size' => 'xs', 'align' => 'center', 'color' => '#9CA3AF'],
-        ['type' => 'separator', 'margin' => 'md', 'color' => '#4C1D95'],
-        ['type' => 'text', 'text' => $summary, 'wrap' => true, 'size' => 'sm', 'color' => '#F3F4F6'],
+        ['type' => 'text', 'text' => 'เลือกช่องทางชำระเงิน', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => '#0F172A'],
+        ['type' => 'text', 'text' => 'ตรวจสอบรายการก่อนเลือกช่องทางชำระเงิน', 'size' => 'xs', 'align' => 'center', 'color' => '#64748B'],
+        ['type' => 'separator', 'margin' => 'md', 'color' => '#CBD5E1'],
+        ['type' => 'text', 'text' => $summary, 'wrap' => true, 'size' => 'sm', 'color' => '#334155'],
         [
           'type' => 'box', 'layout' => 'baseline', 'margin' => 'md',
           'contents' => [
-            ['type' => 'text', 'text' => 'ยอดชำระทั้งหมด', 'flex' => 0, 'weight' => 'bold', 'color' => '#A78BFA'],
-            ['type' => 'text', 'text' => $total . ' บาท', 'flex' => 1, 'align' => 'end', 'weight' => 'bold', 'size' => 'xxl', 'color' => '#FF7A00'],
+            ['type' => 'text', 'text' => 'ยอดชำระทั้งหมด', 'flex' => 0, 'weight' => 'bold', 'color' => '#475569'],
+            ['type' => 'text', 'text' => $total . ' บาท', 'flex' => 1, 'align' => 'end', 'weight' => 'bold', 'size' => 'xxl', 'color' => '#0F172A'],
           ],
         ],
-        ['type' => 'separator', 'margin' => 'md', 'color' => '#4C1D95'],
+        ['type' => 'separator', 'margin' => 'md', 'color' => '#CBD5E1'],
       ],
     ],
     'footer' => [
       'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'paddingAll' => '16px',
       'contents' => [
-        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#4338CA', 'action' => ['type' => 'message', 'label' => 'ชำระผ่าน PromptPay', 'text' => 'ชำระผ่านพร้อมเพย์']],
-        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#EA580C', 'action' => ['type' => 'message', 'label' => 'ชำระผ่าน TrueMoney', 'text' => 'ชำระผ่าน TrueWallet']],
+        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#1D4E89', 'action' => ['type' => 'message', 'label' => 'ชำระผ่าน PromptPay', 'text' => 'ชำระผ่านพร้อมเพย์']],
+        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#F97316', 'action' => ['type' => 'message', 'label' => 'ชำระผ่าน TrueMoney', 'text' => 'ชำระผ่าน TrueWallet']],
+        ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'color' => '#64748B', 'action' => ['type' => 'message', 'label' => 'ยกเลิกรายการสินค้า', 'text' => 'ยกเลิกรายการสินค้า']],
       ],
     ],
   ];
@@ -1764,40 +1788,36 @@ function flex_payment_options(array $order): array {
 function flex_invoice_promptpay(string $productLine, int $price): array {
   return [
     'type' => 'bubble',
-    'styles' => [
-      'body' => ['backgroundColor' => '#18181B'],
-      'footer' => ['backgroundColor' => '#09090B'],
-    ],
     'body' => [
       'type' => 'box',
       'layout' => 'vertical',
       'spacing' => 'sm',
       'contents' => [
-        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#FF7A00'],
-        ['type' => 'separator', 'margin' => 'md', 'color' => '#4C1D95'],
+        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#1D4E89'],
+        ['type' => 'separator', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#F3F4F6'],
+        ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#334155'],
 
         [
           'type' => 'box',
           'layout' => 'baseline',
           'margin' => 'md',
           'contents' => [
-            ['type' => 'text', 'text' => 'ราคารวม', 'flex' => 0, 'color' => '#9CA3AF'],
-            ['type' => 'text', 'text' => "{$price} บาท", 'flex' => 1, 'align' => 'end', 'weight' => 'bold', 'color' => '#FF7A00'],
+            ['type' => 'text', 'text' => 'ราคารวม', 'flex' => 0, 'color' => '#475569'],
+            ['type' => 'text', 'text' => "{$price} บาท", 'flex' => 1, 'align' => 'end', 'weight' => 'bold', 'color' => '#0f172a'],
           ],
         ],
 
-        ['type' => 'separator', 'margin' => 'md', 'color' => '#4C1D95'],
+        ['type' => 'separator', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => 'สแกน qrcode เพื่อชำระเงิน', 'align' => 'center', 'weight' => 'bold', 'color' => '#A78BFA', 'wrap' => true, 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'สแกน qrcode เพื่อชำระเงิน', 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'wrap' => true, 'margin' => 'md'],
 
         ['type' => 'image', 'url' => BANK_QR_IMAGE_URL, 'size' => 'xl', 'aspectMode' => 'fit', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => STORE_ACCOUNT_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#FF8C00', 'margin' => 'md'],
-        ['type' => 'text', 'text' => 'เลขบัญชี : ' . STORE_BANK_ACCOUNT_NO . ' ' . STORE_BANK_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#F3F4F6', 'size' => 'lg', 'wrap' => true],
+        ['type' => 'text', 'text' => STORE_ACCOUNT_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'เลขบัญชี : ' . STORE_BANK_ACCOUNT_NO . ' ' . STORE_BANK_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'size' => 'lg', 'wrap' => true],
 
-        ['type' => 'text', 'text' => '!! เเจ้งสลิปทุกครั้งหลังโอน !!', 'align' => 'center', 'color' => '#DC2626', 'weight' => 'bold', 'wrap' => true, 'margin' => 'md'],
+        ['type' => 'text', 'text' => '!! เเเจ้งสลิปทุกครั้งหลังโอน !!', 'align' => 'center', 'color' => '#DC2626', 'weight' => 'bold', 'wrap' => true, 'margin' => 'md'],
       ],
     ],
     'footer' => [
@@ -1808,7 +1828,7 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
         [
           'type' => 'button',
           'style' => 'primary',
-          'color' => '#4338CA',
+          'color' => '#1D4E89',
           'action' => ['type' => 'clipboard', 'label' => '📋 คัดลอกเลขบัญชี', 'clipboardText' => STORE_BANK_ACCOUNT_NO],
         ],
       ],
@@ -1819,54 +1839,685 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
 function flex_invoice_truewallet(string $productLine, int $price): array {
   return [
     'type' => 'bubble',
-    'styles' => [
-      'body' => ['backgroundColor' => '#18181B'],
-      'footer' => ['backgroundColor' => '#09090B'],
-    ],
     'body' => [
       'type' => 'box',
       'layout' => 'vertical',
       'spacing' => 'sm',
       'contents' => [
-        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#EA580C'],
-        ['type' => 'separator', 'margin' => 'md', 'color' => '#6B21A8'],
+        ['type' => 'text', 'text' => '📋 ใบรายการสินค้า', 'weight' => 'bold', 'size' => 'xl', 'color' => '#F97316'],
+        ['type' => 'separator', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#F3F4F6'],
+        ['type' => 'text', 'text' => "🛒 ซื้อสินค้า : {$productLine}", 'wrap' => true, 'size' => 'md', 'color' => '#334155'],
 
         [
           'type' => 'box',
           'layout' => 'baseline',
           'margin' => 'md',
           'contents' => [
-            ['type' => 'text', 'text' => 'ราคารวม', 'flex' => 0, 'color' => '#9CA3AF'],
-            ['type' => 'text', 'text' => "{$price} บาท", 'flex' => 1, 'align' => 'end', 'weight' => 'bold', 'color' => '#EA580C'],
+            ['type' => 'text', 'text' => 'ราคารวม', 'flex' => 0, 'color' => '#475569'],
+            ['type' => 'text', 'text' => "{$price} บาท", 'flex' => 1, 'align' => 'end', 'weight' => 'bold', 'color' => '#0f172a'],
           ],
         ],
 
-        ['type' => 'separator', 'margin' => 'md', 'color' => '#6B21A8'],
+        ['type' => 'separator', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => 'สแกน qrcode เพื่อชำระเงิน', 'align' => 'center', 'weight' => 'bold', 'color' => '#F59E0B', 'wrap' => true, 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'สแกน qrcode เพื่อชำระเงิน', 'align' => 'center', 'weight' => 'bold', 'color' => '#F97316', 'wrap' => true, 'margin' => 'md'],
 
         ['type' => 'image', 'url' => WALLET_QR_IMAGE_URL, 'size' => 'xl', 'aspectMode' => 'fit', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => STORE_ACCOUNT_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#EF4444', 'margin' => 'md'],
-        ['type' => 'text', 'text' => 'เลขบัญชีวอเลต : ' . STORE_WALLET_NO, 'align' => 'center', 'weight' => 'bold', 'color' => '#F3F4F6', 'size' => 'lg', 'wrap' => true],
+        ['type' => 'text', 'text' => STORE_ACCOUNT_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#DC2626', 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'เลขบัญชีวอเลต : ' . STORE_WALLET_NO, 'align' => 'center', 'weight' => 'bold', 'color' => '#DC2626', 'size' => 'lg', 'wrap' => true],
 
-        ['type' => 'text', 'text' => '!! เเจ้งสลิปทุกครั้งหลังโอน !!', 'align' => 'center', 'color' => '#DC2626', 'weight' => 'bold', 'wrap' => true, 'margin' => 'md'],
+        ['type' => 'text', 'text' => '!! เเเจ้งสลิปทุกครั้งหลังโอน !!', 'align' => 'center', 'color' => '#DC2626', 'weight' => 'bold', 'wrap' => true, 'margin' => 'md'],
+      ],
+    ],
+    'footer' => [
+  'type' => 'box',
+  'layout' => 'vertical',
+  'spacing' => 'sm',
+  'contents' => [
+    [
+      'type' => 'button',
+      'style' => 'primary',
+      'color' => '#F59E0B',
+      'action' => ['type' => 'clipboard', 'label' => '📋 คัดลอกวอเลต', 'clipboardText' => STORE_WALLET_NO],
+    ],
+  ],
+],
+  ];
+}
+
+
+/* =========================
+   7) WEBHOOK ENTRY
+   ========================= */
+
+// ทดสอบด้วยเบราว์เซอร์ (GET) ให้ขึ้น OK เฉยๆ
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+  header('Content-Type: text/plain; charset=utf-8');
+  echo 'OK';
+  exit;
+}
+
+$body = file_get_contents('php://input') ?: '';
+$signature = $_SERVER['HTTP_X_LINE_SIGNATURE'] ?? '';
+
+if (VERIFY_SIGNATURE) {
+  if ($signature === '') {
+    http_response_code(400);
+    echo 'Missing signature';
+    exit;
+  }
+  $hash = base64_encode(hash_hmac('sha256', $body, CHANNEL_SECRET, true));
+  if (!hash_equals($hash, $signature)) {
+    http_response_code(400);
+    echo 'Bad signature';
+    exit;
+  }
+}
+
+$data = json_decode($body, true);
+$events = $data['events'] ?? [];
+if (!is_array($events) || count($events) === 0) {
+  echo 'OK';
+  exit;
+}
+
+// ===== ส่ง 200 ให้ LINE เร็วที่สุด แล้วค่อยประมวลผลต่อ =====
+// ช่วยลดปัญหา LINE รอ/รีไทร และลดอาการลูกค้าต้องกดย้ำเมื่อระบบหน่วง
+header('Content-Type: text/plain; charset=utf-8');
+echo 'OK';
+if (function_exists('fastcgi_finish_request')) {
+  @fastcgi_finish_request(); // ปล่อย response ให้ LINE ก่อน (ถ้าเป็น PHP-FPM)
+}
+@ignore_user_abort(true);
+
+foreach ($events as $event) {
+  $type = $event['type'] ?? '';
+  $sourceType = $event['source']['type'] ?? '';
+  $userId = $event['source']['userId'] ?? '';
+  $chatKey = chat_key($event);
+
+  // 1) ตอนเพิ่มเพื่อน (follow) -> ส่งข้อความครั้งเดียว
+  if (ENABLE_WELCOME && $type === 'follow' && $chatKey !== '') {
+    if (!welcome_has_sent($chatKey)) {
+      welcome_mark_sent($chatKey);
+      line_reply($event['replyToken'], [
+        welcome_flex_message(),
+      ]);
+    }
+    continue;
+  }
+
+  // 2) ลูกค้าส่งรูป -> ตอบเฉพาะรูปที่มี QR เท่านั้น
+  if ($type === 'message') {
+    $msgType = $event['message']['type'] ?? '';
+    if ($msgType === 'image') {
+      $replyToken = $event['replyToken'] ?? '';
+      $messageId  = $event['message']['id'] ?? '';
+
+      if ($chatKey !== '') inbound_mark_now($chatKey);
+
+      $bytes = ($messageId !== '') ? line_get_message_content($messageId) : null;
+
+// ถ้ากำลังอยู่ในโหมดแจ้งปัญหา (รอรูป) ให้รับรูปนี้เป็นหลักฐาน แล้วปิดเคส
+if ($userId !== '') {
+  $st = support_get($userId);
+  if (is_array($st) && (int)($st['step'] ?? 0) === 3) {
+    $app = (string)($st['app'] ?? '');
+    $issue = (string)($st['issue'] ?? '');
+    support_clear($userId);
+
+    line_reply($replyToken, [
+      [
+        'type' => 'flex',
+        'altText' => 'รับแจ้งปัญหาแล้ว',
+        'contents' => [
+          'type' => 'bubble',
+          'styles' => ['body' => ['backgroundColor' => '#FFF7E6']],
+          'body' => [
+            'type' => 'box',
+            'layout' => 'vertical',
+            'spacing' => 'md',
+            'contents' => [
+              ['type' => 'text', 'text' => '✅ รับแจ้งปัญหาแล้ว', 'weight' => 'bold', 'size' => 'lg', 'align' => 'center', 'color' => '#3B2F2F'],
+              ['type' => 'separator', 'margin' => 'md', 'color' => '#E8DCC8'],
+              ['type' => 'text', 'text' => 'ชื่อแอพ: ' . ($app !== '' ? $app : '-'), 'wrap' => true, 'color' => '#6B5B4D'],
+              ['type' => 'text', 'text' => 'ปัญหา: ' . ($issue !== '' ? $issue : '-'), 'wrap' => true, 'color' => '#6B5B4D'],
+              ['type' => 'text', 'text' => 'ได้รับภาพหน้าจอแล้ว ทีมงานจะตรวจสอบและตอบกลับในแชทนี้ค่ะ', 'wrap' => true, 'color' => '#6B5B4D'],
+              ['type' => 'text', 'text' => 'เวลาทำการ 10:00–00:00 น. งดเร่ง ทีมงานตอบตามคิว', 'size' => 'xs', 'wrap' => true, 'color' => '#8B7E74'],
+            ],
+          ],
+        ],
+      ],
+    ]);
+    continue;
+  }
+}
+
+
+      // ตรวจ QR เฉพาะลูกค้าที่ระบบส่งใบชำระเงินไปแล้วเท่านั้น
+      $slipState = ($userId !== '') ? awaiting_slip_get($userId) : null;
+      $isWaitingSlip = is_array($slipState)
+        && (($slipState['stage'] ?? '') === 'awaiting_slip');
+
+      if (
+        $isWaitingSlip
+        && $bytes !== null
+        && $replyToken !== ''
+        && image_has_qr($bytes)
+      ) {
+        line_reply($replyToken, [
+          [
+            'type' => 'flex',
+            'altText' => 'ใบยืนยันคำสั่งซื้อ',
+            'contents' => flex_slip_received(),
+          ],
+        ]);
+
+        // รับรูปที่มี QR แล้ว ปิดสถานะรอสลิปเพื่อไม่ให้ตอบซ้ำ
+        awaiting_slip_clear($userId);
+      }
+      continue;
+    }
+  }
+
+
+
+
+// =========================
+// Flex Message: ข้อมูลบัญชีธนาคารกรุงไทย
+// เรียกใช้เมื่อผู้ใช้พิมพ์ "เลขบัญชี" หรือ "บัญชีธนาคาร"
+// =========================
+function flex_bank_account(): array {
+  return [
+    'type' => 'bubble',
+    'size' => 'mega',
+    'styles' => [
+      'header' => ['backgroundColor' => '#FFFFFF'],
+      'body'   => ['backgroundColor' => '#F4FBFF'],
+      'footer' => ['backgroundColor' => '#FFFFFF'],
+    ],
+    'header' => [
+      'type' => 'box',
+      'layout' => 'horizontal',
+      'paddingAll' => '20px',
+      'spacing' => 'md',
+      'contents' => [
+        [
+          'type' => 'image',
+          'url' => 'https://images.seeklogo.com/logo-png/43/1/krungthai-bank-logo-png_seeklogo-432962.png',
+          'size' => 'sm',
+          'aspectMode' => 'fit',
+          'aspectRatio' => '1:1',
+          'flex' => 0,
+        ],
+        [
+          'type' => 'box',
+          'layout' => 'vertical',
+          'justifyContent' => 'center',
+          'contents' => [
+            [
+              'type' => 'text',
+              'text' => 'บัญชีธนาคาร',
+              'weight' => 'bold',
+              'size' => 'xl',
+              'color' => '#009FE3',
+              'wrap' => true,
+            ],
+            [
+              'type' => 'text',
+              'text' => 'Krungthai Bank',
+              'size' => 'xs',
+              'color' => '#6A7A86',
+              'margin' => 'xs',
+            ],
+          ],
+        ],
+      ],
+    ],
+    'body' => [
+      'type' => 'box',
+      'layout' => 'vertical',
+      'paddingAll' => '20px',
+      'spacing' => 'lg',
+      'contents' => [
+        [
+          'type' => 'box',
+          'layout' => 'vertical',
+          'backgroundColor' => '#FFFFFF',
+          'cornerRadius' => '16px',
+          'paddingAll' => '18px',
+          'spacing' => 'md',
+          'contents' => [
+            [
+              'type' => 'box',
+              'layout' => 'horizontal',
+              'contents' => [
+                ['type' => 'text', 'text' => 'ธนาคาร', 'size' => 'sm', 'color' => '#6A7A86', 'flex' => 3],
+                ['type' => 'text', 'text' => 'ธ.กรุงไทย', 'size' => 'sm', 'weight' => 'bold', 'color' => '#123B5D', 'align' => 'end', 'flex' => 5, 'wrap' => true],
+              ],
+            ],
+            ['type' => 'separator', 'color' => '#DCEEF8'],
+            [
+              'type' => 'box',
+              'layout' => 'horizontal',
+              'contents' => [
+                ['type' => 'text', 'text' => 'ชื่อบัญชี', 'size' => 'sm', 'color' => '#6A7A86', 'flex' => 3],
+                ['type' => 'text', 'text' => 'ธีรติกรณ์ ชุนรัตน', 'size' => 'sm', 'weight' => 'bold', 'color' => '#123B5D', 'align' => 'end', 'flex' => 5, 'wrap' => true],
+              ],
+            ],
+            ['type' => 'separator', 'color' => '#DCEEF8'],
+            [
+              'type' => 'box',
+              'layout' => 'vertical',
+              'spacing' => 'xs',
+              'contents' => [
+                ['type' => 'text', 'text' => 'เลขบัญชี', 'size' => 'sm', 'color' => '#6A7A86'],
+                ['type' => 'text', 'text' => '534-0-70662-1', 'size' => 'xxl', 'weight' => 'bold', 'color' => '#009FE3', 'align' => 'center', 'margin' => 'sm'],
+              ],
+            ],
+          ],
+        ],
+        [
+          'type' => 'text',
+          'text' => 'กรุณาตรวจสอบชื่อบัญชีก่อนโอนทุกครั้ง',
+          'size' => 'xs',
+          'color' => '#6A7A86',
+          'align' => 'center',
+          'wrap' => true,
+        ],
       ],
     ],
     'footer' => [
       'type' => 'box',
       'layout' => 'vertical',
-      'spacing' => 'sm',
+      'paddingAll' => '18px',
       'contents' => [
         [
           'type' => 'button',
           'style' => 'primary',
-          'color' => '#EA580C',
-          'action' => ['type' => 'clipboard', 'label' => '📋 คัดลอกเบอร์วอเลต', 'clipboardText' => STORE_WALLET_NO],
+          'height' => 'sm',
+          'color' => '#009FE3',
+          'action' => [
+            'type' => 'clipboard',
+            'label' => 'คัดลอกเลขบัญชี',
+            'clipboardText' => '5340706621',
+          ],
         ],
       ],
     ],
   ];
 }
+
+
+// 3) ข้อความทั่วไป
+  if ($type !== 'message') continue;
+  if (($event['message']['type'] ?? '') !== 'text') continue;
+
+  $replyToken = $event['replyToken'] ?? '';
+  $textIn = trim((string)($event['message']['text'] ?? ''));
+  if ($replyToken === '' || $textIn === '') continue;
+
+  $textUpper = strtoupper($textIn);
+
+  // ===== คำสั่งทดสอบข้อความทักทาย (แสดงได้ทุกครั้ง ไม่ติด cooldown) =====
+  if ($textIn === '/ทดสอบทักทาย') {
+    line_reply($replyToken, [ welcome_flex_message() ]);
+    continue;
+  }
+
+  // บันทึกเวลา "ข้อความล่าสุดจากลูกค้า" เสมอ
+  if ($chatKey !== '') inbound_mark_now($chatKey);
+
+  // ===== ทักทายครั้งแรก: ส่ง FLEX ตามรูป (ปุ่มกดได้ -> ส่งคำว่า "เมนู") =====
+  // เงื่อนไขตามที่ขอ:
+  // - ถ้าลูกค้า "ไม่เคยทัก" แล้วทักมาเป็นคีย์เวิร์ดที่ตั้งไว้ (เช่น เมนู/ชื่อสินค้า/วิธีการสมัคร/แจ้งปัญหา) -> ไม่ต้องส่งทักทาย
+  //   แต่ต้อง mark ว่าเคยทักแล้ว เพื่อไม่ให้ข้อความถัดไปโดนทักทายย้อนหลัง
+  // - ถ้าข้อความไม่ใช่คีย์เวิร์ด -> ส่งทักทายตามปกติ
+
+  if (ENABLE_WELCOME && $chatKey !== '' && !welcome_has_sent($chatKey)) {
+
+    // กลุ่มคีย์เวิร์ดที่ "ไม่ต้องทักทาย" (เพิ่มได้ตามต้องการ)
+    $noWelcomeKeywords = [
+      'เมนู','MENU',
+      // เมนู/บริการ
+      'สั่งซื้อสินค้า','BUY','ORDER',
+      'วิธีการสมัคร','วิธีใช้','HOWTO',
+      'แจ้งปัญหาการใช้งาน','แจ้งปัญหา','เริ่มแจ้งปัญหา','ปัญหาอื่นๆ',
+      'เลขบัญชี','บัญชีธนาคาร',
+      // หมวดสินค้า (ตามปุ่มเมนูสินค้า)
+      'NETFLIX','IQYI','DISNEY+','DISNEY PLUS','WETV','HBO MAX','HBO',
+      'สินค้าอื่นๆ','สินค้าอื่นๆ'
+    ];
+
+    // normalize ข้อความ
+    $t = trim($textIn);
+    $tUpper = strtoupper($t);
+
+    $isKeyword = in_array($t, $noWelcomeKeywords, true) || in_array($tUpper, $noWelcomeKeywords, true);
+
+    if ($isKeyword) {
+      // mark ว่าเคยทักแล้ว แต่ "ไม่ส่ง" ข้อความทักทาย
+      welcome_mark_sent($chatKey);
+      // ปล่อยให้ไหลไปทำงานตามคีย์เวิร์ดด้านล่าง
+    } else {
+      // ไม่ใช่คีย์เวิร์ด -> ส่งทักทายตามปกติ
+      welcome_mark_sent($chatKey);
+      line_reply($replyToken, [ welcome_flex_message() ]);
+      continue;
+    }
+  }
+
+
+// ===== ข้อมูลบัญชีธนาคาร =====
+if ($textIn === 'เลขบัญชี' || $textIn === 'บัญชีธนาคาร') {
+  line_reply($replyToken, [
+    ['type' => 'flex', 'altText' => 'ข้อมูลบัญชีธนาคาร กรุงไทย 5340706621', 'contents' => flex_bank_account()],
+  ]);
+  continue;
+}
+
+// ===== เมนู (ไม่ดึงโปรไฟล์) =====
+if ($textIn === 'โปรไฟล์' || $textUpper === 'PROFILE') {
+  line_reply($replyToken, [ welcome_flex_message() ]);
+  continue;
+}
+
+// ===== วิธีการสมัคร / วิธีสั่งซื้อ =====
+if ($textIn === 'วิธีการสมัคร' || $textIn === 'วิธีใช้' || $textUpper === 'HOWTO') {
+  line_reply($replyToken, [
+    ['type' => 'flex', 'altText' => 'วิธีการสมัคร', 'contents' => flex_howto()],
+  ]);
+  continue;
+}
+
+// ===== แจ้งปัญหาการใช้งาน (Netflix quick support) =====
+if ($textIn === 'แจ้งปัญหาการใช้งาน') {
+  if ($userId !== '') {
+    support_set($userId, ['step' => 0, 'mode' => 'netflix_menu', 'app' => 'Netflix', 'issue' => '']);
+  }
+  line_reply($replyToken, [
+    ['type' => 'flex', 'altText' => 'แจ้งปัญหา Netflix', 'contents' => flex_support_netflix()],
+  ]);
+  continue;
+}
+
+// ===== ปัญหาอื่นๆ -> เข้าสู่ระบบแจ้งปัญหาแบบเดิม =====
+if ($textIn === 'ปัญหาอื่นๆ' || $textIn === 'แจ้งปัญหา' || $textIn === 'เริ่มแจ้งปัญหา') {
+  if ($userId === '') {
+    line_reply($replyToken, [['type' => 'text', 'text' => 'ขออภัย ระบบไม่พบ userId (กรณีห้องแชทบางแบบ) กรุณาพิมพ์รายละเอียดปัญหามาได้เลยค่ะ']]);
+    continue;
+  }
+  support_set($userId, ['step' => 1, 'mode' => 'generic', 'app' => '', 'issue' => '']);
+  line_reply($replyToken, [['type' => 'text', 'text' => "กรุณาพิมพ์ “ชื่อแอพที่สมัคร” เช่น Netflix / iQIYI / Disney+
+
+เวลาทำการ 10:00-00:00 น.
+งดเร่งระยะเวลา ทีมงานตอบตามคิว และติดต่อผู้บริการตามขั้นตอน"]]);
+  continue;
+}
+
+// ===== ถ้ากำลังอยู่หน้า Netflix support ให้พิมพ์อาการที่เจอได้เลย =====
+if ($userId !== '') {
+  $st = support_get($userId);
+  if (is_array($st) && (($st['mode'] ?? '') === 'netflix_menu') && (int)($st['step'] ?? 0) === 0) {
+    $issueLabel = match_netflix_issue_label($textIn);
+    if ($issueLabel !== null) {
+      $detail = trim($textIn);
+      $issueText = $issueLabel;
+      if ($detail !== '' && $detail !== $issueLabel) {
+        $issueText .= ' - ' . $detail;
+      }
+      support_set($userId, ['step' => 3, 'mode' => 'netflix_direct', 'app' => 'Netflix', 'issue' => $issueText]);
+      line_reply($replyToken, [['type' => 'text', 'text' => "รับทราบค่ะ ✅
+ปัญหาที่แจ้ง: {$issueLabel}
+หากสะดวก กรุณาพิมพ์สาเหตุหรือรายละเอียดเพิ่มเติมมาได้เลย และส่ง “แคป/ภาพหน้าจอ” ที่มีปัญหาในแชทนี้ได้เลยค่ะ"]]);
+      continue;
+    }
+  }
+}
+
+// ===== ถ้ากำลังอยู่ในโหมดแจ้งปัญหา ให้รับข้อความตาม step =====
+if ($userId !== '') {
+  $st = support_get($userId);
+  if (is_array($st)) {
+    $step = (int)($st['step'] ?? 0);
+
+    if ($step === 1) {
+      $st['app'] = $textIn;
+      $st['step'] = 2;
+      support_set($userId, $st);
+      line_reply($replyToken, [['type' => 'text', 'text' => "ขอบคุณค่ะ ✅ 
+(อ่านเเล้วตอบให้ตรงคำถามนะคะงดส่งรูป) 
+ตอนนี้พิมพ์ “ปัญหาการใช้งาน” ที่เจอ (อธิบายสั้นๆได้เลย) "]]);
+      continue; 
+    }
+
+    if ($step === 2) {
+      $st['issue'] = $textIn;
+      $st['step'] = 3;
+      support_set($userId, $st);
+      line_reply($replyToken, [['type' => 'text', 'text' => "รับทราบค่ะ ✅
+ขั้นตอนสุดท้าย: ส่ง “แคป/ภาพหน้าจอ” ที่มีปัญหาในแชทนี้ได้เลย"]]);
+      continue;
+    }
+
+    if ($step === 3) {
+      // รอรูป ถ้าลูกค้าพิมพ์มา ให้เตือนส่งรูป
+      line_reply($replyToken, [['type' => 'text', 'text' => "ตอนนี้ระบบรอ “ภาพหน้าจอ” อยู่ค่ะ 🙏
+กรุณาส่งรูปในแชทนี้ได้เลย"]]);
+      continue;
+    }
+  }
+}
+
+
+
+  // ===== เลือกช่องทางชำระเงิน (หลังจากเลือกรหัสสินค้า) =====
+  $method = payment_method_from_text($textIn);
+  if ($method !== null) {
+    if ($userId === '') {
+      line_reply($replyToken, [['type' => 'text', 'text' => 'กรุณาเลือกรหัสสินค้าก่อนนะคะ']]);
+      continue;
+    }
+
+    $order = pending_order_get($userId);
+    if (!$order) {
+      line_reply($replyToken, [['type' => 'text', 'text' => 'ยังไม่พบรายการสั่งซื้อค่ะ กรุณาพิมพ์รหัสสินค้า (เช่น NF1) ก่อนนะคะ']]);
+      continue;
+    }
+
+    $items = pending_order_items($order);
+    $productLine = implode("\n", cart_product_lines($items));
+    $price = cart_total($items);
+
+    $contents = ($method === 'wallet')
+      ? flex_invoice_truewallet($productLine, $price)
+      : flex_invoice_promptpay($productLine, $price);
+
+    line_reply($replyToken, [
+      ['type' => 'flex', 'altText' => 'ใบเสนอราคา', 'contents' => $contents],
+    ]);
+
+    // หลังส่งใบชำระเงินแล้ว จึงเปิดให้ตรวจรูป QR ของลูกค้าคนนี้
+    awaiting_slip_set($userId, $method);
+
+    // ล้างตะกร้าตามพฤติกรรมเดิม เพื่อไม่ให้กระทบการเริ่มออเดอร์ใหม่
+    pending_order_clear($userId);
+    continue;
+  }
+
+  // ===== ตะกร้าสินค้า: เลือกเพิ่ม / สรุปคำสั่งซื้อ / ยกเลิกรายการสินค้า =====
+  if ($textIn === 'เลือกสินค้าอื่นเพิ่มเติม') {
+    if ($userId === '' || !pending_order_get($userId)) {
+      line_reply($replyToken, [['type' => 'text', 'text' => 'ยังไม่พบรายการในตะกร้าค่ะ กรุณาเลือกรหัสสินค้าก่อน']]);
+      continue;
+    }
+    $order = pending_order_get($userId);
+    $order['stage'] = 'adding';
+    $order['ts'] = time();
+    pending_order_set($userId, $order);
+    line_reply($replyToken, [
+      ['type' => 'flex', 'altText' => 'เลือกสินค้าเพิ่มเติม', 'contents' => flex_main_menu()],
+    ]);
+    continue;
+  }
+
+  if ($textIn === 'สรุปคำสั่งซื้อ') {
+    $order = $userId !== '' ? pending_order_get($userId) : null;
+    if (!$order || count(pending_order_items($order)) === 0) {
+      line_reply($replyToken, [['type' => 'text', 'text' => 'ยังไม่พบรายการในตะกร้าค่ะ กรุณาเลือกรหัสสินค้าก่อน']]);
+      continue;
+    }
+    $order['stage'] = 'payment';
+    $order['ts'] = time();
+    pending_order_set($userId, $order);
+    line_reply($replyToken, [
+      ['type' => 'flex', 'altText' => 'เลือกช่องทางชำระเงิน', 'contents' => flex_payment_options($order)],
+    ]);
+    continue;
+  }
+
+  // ===== ยกเลิกรายการสินค้า (เคลียร์ตะกร้าและเริ่มใหม่) =====
+  if ($textIn === 'ยกเลิกรายการสินค้า') {
+    if ($userId !== '') {
+      $order = pending_order_get($userId);
+      if ($order && count(pending_order_items($order)) > 0) {
+        // ดึงรายการเก่ามาแสดงให้ลูกค้าดูก่อนว่ายกเลิกอะไรไปบ้าง
+        $items = pending_order_items($order);
+        $summary = implode("\n", cart_product_lines($items));
+        
+        // สั่งล้างตะกร้า
+        pending_order_clear($userId);
+        
+        // ส่งข้อความแจ้งยกเลิก และส่งเมนูให้เริ่มทำรายการใหม่
+        line_reply($replyToken, [
+          [
+            'type' => 'text', 
+            'text' => "รายการสินค้าที่คุณเคยกดไว้:\n" . $summary . "\n\n❌ ถูกยกเลิกเรียบร้อยแล้ว\nกรุณาทำรายการสั่งซื้อใหม่อีกครั้งค่ะ"
+          ],
+          ['type' => 'flex', 'altText' => 'เมนูสินค้า', 'contents' => flex_main_menu()]
+        ]);
+      } else {
+        line_reply($replyToken, [['type' => 'text', 'text' => 'ไม่มีรายการสินค้าค้างในระบบค่ะ สามารถเลือกสินค้าใหม่ได้เลย']]);
+      }
+    }
+    continue;
+  }
+
+  // A) เมนูหลัก
+  if ($textIn === 'เมนู' || $textUpper === 'MENU') {
+    line_reply($replyToken, [
+      ['type' => 'flex', 'altText' => 'เมนูสินค้า', 'contents' => flex_main_menu()],
+    ]);
+    continue;
+  }
+
+  // B) เลือกหมวด (NETFLIX / IQIYI / DISNEY / WETV / HBOMAX)
+  $cats = catalog();
+  if (isset($cats[$textUpper])) {
+    $flex = flex_product($textUpper);
+    if ($flex) {
+      line_reply($replyToken, [
+        ['type' => 'flex', 'altText' => 'รายการแพ็กเกจ', 'contents' => $flex],
+      ]);
+    }
+    continue;
+  }
+
+  // C) สินค้าอื่น
+  if ($textIn === 'สินค้าอื่น' || $textIn === 'อื่นๆ' || $textUpper === 'OTHER') {
+    line_reply($replyToken, [
+      flex_other_products_menu(),
+    ]);
+    continue;
+  }
+
+
+  // C.1) สินค้าเพิ่มเติม: เลือกสินค้า (VIU / PRIME / YOUKU / YOUTUBE)
+  if ($textUpper === 'VIU') {
+    line_reply($replyToken, [ flex_viu_options() ]);
+    continue;
+  }
+  if ($textUpper === 'PRIME' || $textUpper === 'PRIMEVIDEO' || $textUpper === 'PRIME VIDEO') {
+    line_reply($replyToken, [ flex_prime_options() ]);
+    continue;
+  }
+  if ($textUpper === 'YOUKU') {
+    line_reply($replyToken, [ flex_youku_options() ]);
+    continue;
+  }
+  if ($textUpper === 'YOUTUBE' || $textUpper === 'YOUTUBE PREMIUM' || $textUpper === 'YTPREMIUM') {
+    line_reply($replyToken, [ flex_youtube_options() ]);
+    continue;
+  }
+
+  // C.2) รายการจากเมนูสินค้าอื่น (ปุ่มส่งชื่อแพ็กเกจและราคา)
+  $otherItem = find_other_product_selection($textIn);
+  if ($otherItem !== null) {
+    if ($userId === '') {
+      line_reply($replyToken, [['type' => 'text', 'text' => 'ระบบไม่พบ userId กรุณาลองใหม่ในแชทส่วนตัวค่ะ']]);
+      continue;
+    }
+    $existing = pending_order_get($userId);
+    $isAdding = is_array($existing) && (($existing['stage'] ?? '') === 'adding');
+    $order = pending_order_add_item($userId, $otherItem);
+    line_reply($replyToken, [[
+      'type' => 'flex',
+      'altText' => $isAdding ? 'เลือกช่องทางชำระเงิน' : 'เลือกสินค้าเพิ่มเติมหรือสรุปคำสั่งซื้อ',
+      'contents' => $isAdding ? flex_payment_options($order) : flex_continue_shopping($order),
+    ]]);
+    continue;
+  }
+
+  // D) พิมพ์รหัส (NF1, DS4, ...)
+  $found = find_by_code($textUpper);
+  if ($found) {
+    $title = (string)$found['productTitle'];
+    $group = (string)$found['groupName'];
+    $label = (string)$found['item']['label'];
+    $price = (int)$found['item']['price'];
+
+    if ($userId !== '') {
+      $existing = pending_order_get($userId);
+      $isAdding = is_array($existing) && (($existing['stage'] ?? '') === 'adding');
+      $order = pending_order_add_item($userId, order_item_from_found($found));
+
+      if ($isAdding) {
+        // เลือกสินค้าเพิ่มเสร็จแล้ว: รวมยอดและเข้าสู่ช่องทางชำระเงินทันที
+        line_reply($replyToken, [
+          ['type' => 'flex', 'altText' => 'เลือกช่องทางชำระเงิน', 'contents' => flex_payment_options($order)],
+        ]);
+      } else {
+        // สินค้าชิ้นแรก: ถามก่อนว่าต้องการเลือกสินค้าเพิ่มหรือไม่
+        line_reply($replyToken, [
+          ['type' => 'flex', 'altText' => 'เลือกสินค้าเพิ่มเติมหรือสรุปคำสั่งซื้อ', 'contents' => flex_continue_shopping($order)],
+        ]);
+      }
+    } else {
+      // fallback (กรณีไม่มี userId) ใช้แบบเดิม
+      $sum = flex_order_summary($found);
+      line_reply($replyToken, [
+        ['type' => 'text', 'text' => $sum['text']],
+        ['type' => 'image', 'originalContentUrl' => $sum['qrUrl'], 'previewImageUrl' => $sum['qrUrl']],
+      ]);
+    }
+    continue;
+  }
+
+  // E) ถ้าพิมพ์ว่ามีสลิป/โอนแล้ว (เป็นข้อความ)
+  if (mb_stripos($textIn, 'สลิป') !== false || mb_stripos($textIn, 'โอน') !== false) {
+    line_reply($replyToken, [
+      ['type' => 'text', 'text' => 'ส่งสลิปยืนยันด้วยนะคะหากส่งเเล้ว
+รอดำเนินการนะคะ งดเร่งทีมงานตอบตามคิว'],
+    ]);
+    continue;
+  }
+
+  // ไม่เข้าใจ -> ไม่ส่งซ้ำๆ (กันสแปม)
+  // ถ้าต้องการให้ตอบกลับ ให้ปลดคอมเมนต์ด้านล่าง
+  // line_reply($replyToken, [['type' => 'text', 'text' => 'พิมพ์ "เมนู" เพื่อดูรายการสินค้า หรือพิมพ์รหัส (เช่น NF1) ได้เลยค่ะ']]);
+}
+
+
+echo 'OK';
