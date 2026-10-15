@@ -4,13 +4,12 @@ declare(strict_types=1);
 /**
  * - เมนูสินค้า + เลือกแพ็กเกจด้วยปุ่ม (ส่งรหัสอัตโนมัติ) หรือพิมพ์รหัสเอง
  * - สรุปรายการ + ช่องทางชำระเงิน + QR PromptPay (ตามยอด)
- * - ดึงข้อมูลสินค้าจาก Supabase (PostgreSQL) อัตโนมัติเมื่อลูกค้าส่งสลิปผ่าน
+ * - ดึงข้อมูลสินค้าจาก Supabase (PostgreSQL) ตามหมวดหมู่ทันทีเมื่อส่งสลิปผ่าน
  *
  * ไฟล์นี้วางที่: C:\xampp\htdocs\linebot\webhook.php
  */
 
 date_default_timezone_set('Asia/Bangkok');
-
 /* =========================
    1) CONFIG (ต้องใส่ให้ถูก)
    ========================= */
@@ -28,9 +27,10 @@ const DB_PASS = 'i49ufVIFty9f4b3';
 const PROMPTPAY_PHONE = '0828129100';
 const STATIC_QR_IMAGE_URL = 'https://manager.line-scdn.net/0hqi1I6-1WLkYMMD-ClSVREV11ICt7HjcOYg1gZVVrCzZydhZTYgo8I0FVBHZJSAJbUTAgZlZCG3dAaRVMZTNgaUJ7EDBzZjRTTAozIFdFADBaXDMYTCY';
 
-// ===== ใบเสนอราคา =====
+// ===== ใบเสนอราคาแบบใหม่ (เลือกช่องทางชำระเงิน) =====
 const BANK_QR_IMAGE_URL   = 'https://img2.pic.in.th/line_oa_chat_260814_171707.jpg';
 const WALLET_QR_IMAGE_URL = 'https://img2.pic.in.th/line_oa_chat_260212_193657.jpg';
+const WALLET_DEEPLINK_URL = 'https:/';
 
 const STORE_ACCOUNT_NAME     = 'นาย ธีรติกรณ์ ชุนรัตน';
 const STORE_BANK_ACCOUNT_NO  = '1231634823';
@@ -38,11 +38,10 @@ const STORE_BANK_NAME        = 'กสิกรไทย';
 const STORE_WALLET_NO        = '0801852952';
 
 const BANK_TEXT = "ช่องทางการชำระเงิน\n5340706621 กรุงไทย\n1231634823 กสิกรไทย\n0801852952 วอเลต\nชื่อบัญชี ธีรติกรณ์ ชุนรัตน\n";
-
 const VERIFY_SIGNATURE = true;
 
 /* =========================
-   1.5) DATABASE HELPER (ดึงสินค้าจาก Supabase)
+   1.5) DATABASE HELPER (ดึงสินค้าตามหมวดหมู่)
    ========================= */
 function get_db_connection(): ?PDO {
   try {
@@ -58,35 +57,34 @@ function get_db_connection(): ?PDO {
   }
 }
 
-function fetch_and_consume_product(string $categoryName, string $duration): ?string {
+function fetch_and_consume_product_by_category(string $categoryName): ?string {
   $pdo = get_db_connection();
-  if (!$pdo) return null;
+  if (! $pdo) return null;
 
   try {
+    // 1. ค้นหา Category ID จากชื่อหมวดหมู่ (เช่น Netflix)
     $stmtCat = $pdo->prepare("SELECT id FROM \"Category\" WHERE LOWER(name) = LOWER(:name) LIMIT 1");
     $stmtCat->execute(['name' => trim($categoryName)]);
     $cat = $stmtCat->fetch();
-    if (!$cat) return null;
+    if (! $cat) return null;
     $categoryId = $cat['id'];
 
+    // 2. ดึงสินค้าชิ้นแรกที่อยู่ในหมวดหมู่นี้
     $stmtProd = $pdo->prepare("
       SELECT id, \"digitalData\", title FROM \"Product\" 
       WHERE \"categoryId\" = :categoryId 
-      AND (duration = :duration OR duration ILIKE :durationLike)
+      ORDER BY \"createdAt\" ASC 
       LIMIT 1
     ");
-    $stmtProd->execute([
-      'categoryId' => $categoryId,
-      'duration' => $duration,
-      'durationLike' => "%{$duration}%"
-    ]);
+    $stmtProd->execute(['categoryId' => $categoryId]);
     $product = $stmtProd->fetch();
 
-    if (!$product) return null;
+    if (! $product) return null;
 
     $productId = $product['id'];
     $digitalData = $product['digitalData'];
 
+    // 3. เมื่อดึงข้อมูลแล้ว ให้ลบออกจากสต็อกทันทีเพื่อป้องกันการส่งซ้ำ
     $stmtDel = $pdo->prepare("DELETE FROM \"Product\" WHERE id = :id");
     $stmtDel->execute(['id' => $productId]);
 
@@ -229,7 +227,7 @@ function flex_howto(): array {
       'type' => 'box', 'layout' => 'vertical', 'spacing' => 'md',
       'contents' => [
         ['type' => 'text', 'text' => '🎃 วิธีการสมัคร / วิธีสั่งซื้อ 👻', 'weight' => 'bold', 'size' => 'xl', 'color' => '#F7E9D0'],
-        ['type' => 'text', 'text' => '1) กด “สั่งซื้อสินค้า” หรือพิมพ์ เมนู\n2) เลือกแพ็กเกจ\n3) โอนเงินและส่งสลิป ระบบจะส่งรหัสให้ทันที', 'wrap' => true, 'color' => '#F5D7A8'],
+        ['type' => 'text', 'text' => '1) เลือกเมนูสินค้า\n2) เลือกแพ็กเกจ\n3) โอนเงินและส่งสลิป ระบบจะส่งรหัสสินค้าให้ทันที', 'wrap' => true, 'color' => '#F5D7A8'],
       ],
     ],
   ];
@@ -243,7 +241,7 @@ function flex_support_info(): array {
       'type' => 'box', 'layout' => 'vertical', 'spacing' => 'md',
       'contents' => [
         ['type' => 'text', 'text' => '👻 แจ้งปัญหาการใช้งาน', 'weight' => 'bold', 'size' => 'xl', 'color' => '#F7E9D0'],
-        ['type' => 'text', 'text' => '1) ชื่อแอพ\n2) ปัญหาที่เจอ\n3) รูปภาพหน้าจอ', 'wrap' => true, 'color' => '#F5D7A8'],
+        ['type' => 'text', 'text' => 'กรุณาแจ้งรายละเอียดปัญหาและส่งภาพหน้าจอในแชทนี้ได้เลยครับ', 'wrap' => true, 'color' => '#F5D7A8'],
       ],
     ],
   ];
@@ -564,13 +562,6 @@ function catalog(): array {
             ['code' => 'NF4', 'label' => '30วัน 199฿', 'price' => 199],
           ],
         ],
-        [
-          'name' => 'จอเสริมส่วนตัวไม่ชน',
-          'items' => [
-            ['code' => 'NF5', 'label' => '7วัน 99฿',  'price' => 99],
-            ['code' => 'NF6', 'label' => '30วัน 210฿', 'price' => 210],
-          ],
-        ],
       ],
     ],
     'IQIYI' => [
@@ -596,7 +587,6 @@ function catalog(): array {
           'name' => 'แพ็กเกจ',
           'items' => [
             ['code' => 'DS1', 'label' => '1วัน 39฿', 'price' => 39],
-            ['code' => 'DS2', 'label' => '7วัน 69฿', 'price' => 69],
             ['code' => 'DS4', 'label' => '30วัน 149฿', 'price' => 149],
           ],
         ],
@@ -611,7 +601,6 @@ function catalog(): array {
           'name' => 'แพ็กเกจ',
           'items' => [
             ['code' => 'WE1', 'label' => '30วัน 49฿', 'price' => 49],
-            ['code' => 'WE2', 'label' => '30วัน 79฿', 'price' => 79],
           ],
         ],
       ],
@@ -625,7 +614,6 @@ function catalog(): array {
           'name' => 'แพ็กเกจ',
           'items' => [
             ['code' => 'HB1', 'label' => '30วัน 99฿', 'price' => 99],
-            ['code' => 'HB2', 'label' => '30วัน 139฿', 'price' => 139],
           ],
         ],
       ],
@@ -690,8 +678,6 @@ function flex_main_menu(): array {
   foreach ($cats as $key => $p) {
     $buttons[] = ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#F28C5B', 'action' => ['type' => 'message', 'label' => $p['title'], 'text' => $key]];
   }
-  $buttons[] = ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#A45EE5', 'action' => ['type' => 'message', 'label' => 'สินค้าอื่นๆ', 'text' => 'สินค้าอื่น']];
-
   return [
     'type' => 'bubble',
     'styles' => ['body' => ['backgroundColor' => '#1F1028']],
@@ -875,7 +861,7 @@ foreach ($events as $event) {
   }
 
   // =========================
-  // จัดการเมื่อลูกค้าส่งสลิป (ดึงสินค้าจาก Supabase)
+  // จัดการเมื่อลูกค้าส่งสลิป (ดึงสินค้าตามหมวดหมู่)
   // =========================
   if ($type === 'message') {
     $msgType = $event['message']['type'] ?? '';
@@ -893,13 +879,11 @@ foreach ($events as $event) {
         
         $deliveredText = "";
         foreach ($items as $item) {
-          $categoryName = $item['productTitle'] ?? '';
+          $categoryName = $item['productTitle'] ?? ''; // เช่น NETFLIX
           $label = $item['label'] ?? '';
-          preg_match('/(\d+วัน|\d+เดือน|1วัน)/u', $label, $match);
-          $duration = $match[0] ?? $label;
 
-          // ดึงข้อมูลสินค้าจากตาราง Product และ Category ใน Supabase
-          $productData = fetch_and_consume_product($categoryName, $duration);
+          // ดึงสินค้าชิ้นแรกในหมวดหมู่จากฐานข้อมูล Supabase ทันที
+          $productData = fetch_and_consume_product_by_category($categoryName);
           if ($productData) {
             $deliveredText .= "📌 " . $categoryName . " (" . $label . ")\n" . $productData . "\n\n";
           }
@@ -927,17 +911,6 @@ foreach ($events as $event) {
   if ($replyToken === '' || $textIn === '') continue;
 
   $textUpper = strtoupper($textIn);
-
-  if (ENABLE_WELCOME && $chatKey !== '' && !welcome_has_sent($chatKey)) {
-    $noWelcomeKeywords = ['เมนู', 'MENU', 'สั่งซื้อสินค้า', 'วิธีการสมัคร', 'NETFLIX', 'IQIYI', 'DISNEY', 'WETV', 'HBOMAX', 'สินค้าอื่น'];
-    if (in_array($textIn, $noWelcomeKeywords, true) || in_array($textUpper, $noWelcomeKeywords, true)) {
-      welcome_mark_sent($chatKey);
-    } else {
-      welcome_mark_sent($chatKey);
-      line_reply($replyToken, [ welcome_flex_message() ]);
-      continue;
-    }
-  }
 
   if ($textIn === 'เมนู' || $textUpper === 'MENU') {
     line_reply($replyToken, [ ['type' => 'flex', 'altText' => 'เมนูสินค้า', 'contents' => flex_main_menu()] ]);
