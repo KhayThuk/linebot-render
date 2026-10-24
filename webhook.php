@@ -54,21 +54,12 @@ function json_response(int $code, array $payload): void {
   exit;
 }
 
-function line_reply(string $replyToken, array $messages): bool {
-  if ($replyToken === '') {
-    log_debug('LINE reply skipped: empty reply token');
-    return false;
-  }
-
+function line_reply(string $replyToken, array $messages): void {
   $url = 'https://api.line.me/v2/bot/message/reply';
   $body = json_encode([
     'replyToken' => $replyToken,
     'messages'   => $messages,
   ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-  if (!is_string($body)) {
-    log_debug('LINE reply failed: unable to encode request body');
-    return false;
-  }
 
   $ch = curl_init($url);
   curl_setopt_array($ch, [
@@ -88,12 +79,10 @@ function line_reply(string $replyToken, array $messages): bool {
   $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
   curl_close($ch);
 
-  if ($errno !== 0 || !is_string($resp) || $http < 200 || $http >= 300) {
+  if ($errno !== 0 || $http >= 300) {
     log_debug("LINE reply failed http={$http} errno={$errno} err={$err} resp={$resp}");
-    return false;
   } else {
     log_debug("LINE reply ok http={$http}");
-    return true;
   }
 }
 
@@ -496,11 +485,7 @@ function qr_decode_bytes(string $bytes): array {
 
   $tmp = tempnam(sys_get_temp_dir(), 'qr_');
   if ($tmp === false) return [];
-  if (@file_put_contents($tmp, $bytes) === false) {
-    @unlink($tmp);
-    log_debug('Unable to save image temporarily for QR detection');
-    return [];
-  }
+  @file_put_contents($tmp, $bytes);
 
   $decoded = [];
 
@@ -517,42 +502,38 @@ function qr_decode_bytes(string $bytes): array {
           if ($line !== '') $decoded[] = $line;
         }
       }
-    }
+    } else {
+      // 2) fallback: ใช้บริการอ่าน QR ทั่วไป (กรณีไม่มี zbarimg)
+      if (function_exists('curl_init') && class_exists('CURLFile')) {
+        $ch = curl_init('https://api.qrserver.com/v1/read-qr-code/');
+        $file = new CURLFile($tmp);
+        curl_setopt_array($ch, [
+          CURLOPT_POST => true,
+          CURLOPT_RETURNTRANSFER => true,
+          CURLOPT_TIMEOUT => 12,
+          CURLOPT_POSTFIELDS => ['file' => $file],
+        ]);
+        $resp = curl_exec($ch);
+        $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
 
-    // 2) ใช้บริการสำรองเมื่อไม่มีตัวอ่านในเครื่องหรืออ่าน QR ไม่สำเร็จ
-    if (count($decoded) === 0 && function_exists('curl_init') && class_exists('CURLFile')) {
-      $ch = curl_init('https://api.qrserver.com/v1/read-qr-code/');
-      $file = new CURLFile($tmp);
-      curl_setopt_array($ch, [
-        CURLOPT_POST => true,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 12,
-        CURLOPT_POSTFIELDS => ['file' => $file],
-      ]);
-      $resp = curl_exec($ch);
-      $errno = curl_errno($ch);
-      $err = curl_error($ch);
-      $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-      curl_close($ch);
-
-      if (is_string($resp) && $errno === 0 && $http >= 200 && $http < 300) {
-        $j = json_decode($resp, true);
-        if (is_array($j)) {
-          foreach ($j as $item) {
-            $sym = $item['symbol'] ?? null;
-            if (is_array($sym)) {
-              foreach ($sym as $s) {
-                $d = $s['data'] ?? '';
-                if (is_string($d)) {
-                  $d = trim($d);
-                  if ($d !== '') $decoded[] = $d;
+        if (is_string($resp) && $http < 300) {
+          $j = json_decode($resp, true);
+          if (is_array($j)) {
+            foreach ($j as $item) {
+              $sym = $item['symbol'] ?? null;
+              if (is_array($sym)) {
+                foreach ($sym as $s) {
+                  $d = $s['data'] ?? '';
+                  if (is_string($d)) {
+                    $d = trim($d);
+                    if ($d !== '') $decoded[] = $d;
+                  }
                 }
               }
             }
           }
         }
-      } else {
-        log_debug("QR fallback failed http={$http} errno={$errno} err={$err}");
       }
     }
   } finally {
@@ -887,8 +868,8 @@ function awaiting_slip_store_path(): string {
   return $dir . '/awaiting_slip.json';
 }
 
-function awaiting_slip_set(string $userId, string $paymentMethod = ''): bool {
-  if ($userId === '') return false;
+function awaiting_slip_set(string $userId, string $paymentMethod = ''): void {
+  if ($userId === '') return;
 
   $path = awaiting_slip_store_path();
   $data = [];
@@ -904,16 +885,11 @@ function awaiting_slip_set(string $userId, string $paymentMethod = ''): bool {
     'ts' => time(),
   ];
 
-  $written = @file_put_contents(
+  @file_put_contents(
     $path,
     json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
     LOCK_EX
   );
-  if ($written === false) {
-    log_debug('Unable to save awaiting-slip state');
-    return false;
-  }
-  return true;
 }
 
 function awaiting_slip_get(string $userId): ?array {
@@ -2037,33 +2013,22 @@ if ($userId !== '') {
       $isWaitingSlip = is_array($slipState)
         && (($slipState['stage'] ?? '') === 'awaiting_slip');
 
-      if ($isWaitingSlip && $replyToken !== '') {
-        if ($bytes === null) {
-          line_reply($replyToken, [[
-            'type' => 'text',
-            'text' => 'ระบบยังดาวน์โหลดรูปไม่สำเร็จค่ะ กรุณาส่งรูปสลิปอีกครั้งนะคะ',
-          ]]);
-        } elseif (image_has_qr($bytes)) {
-          $slipAcknowledged = line_reply($replyToken, [
-            [
-              'type' => 'flex',
-              'altText' => 'ใบยืนยันคำสั่งซื้อ',
-              'contents' => flex_slip_received(),
-            ],
-          ]);
+      if (
+        $isWaitingSlip
+        && $bytes !== null
+        && $replyToken !== ''
+        && image_has_qr($bytes)
+      ) {
+        line_reply($replyToken, [
+          [
+            'type' => 'flex',
+            'altText' => 'ใบยืนยันคำสั่งซื้อ',
+            'contents' => flex_slip_received(),
+          ],
+        ]);
 
-          // ปิดสถานะรอสลิปเมื่อ LINE ยืนยันการส่งข้อความสำเร็จเท่านั้น
-          if ($slipAcknowledged) {
-            awaiting_slip_clear($userId);
-          } else {
-            log_debug('Slip acknowledgment failed; awaiting-slip state retained');
-          }
-        } else {
-          line_reply($replyToken, [[
-            'type' => 'text',
-            'text' => 'ได้รับรูปแล้วค่ะ แต่ระบบยังอ่าน QR Code ไม่ได้ กรุณาส่งรูปสลิปที่เห็น QR ชัดเจนและไม่ถูกตัดขอบอีกครั้งนะคะ',
-          ]]);
-        }
+        // รับรูปที่มี QR แล้ว ปิดสถานะรอสลิปเพื่อไม่ให้ตอบซ้ำ
+        awaiting_slip_clear($userId);
       }
       continue;
     }
@@ -2382,25 +2347,15 @@ if ($userId !== '') {
       ? flex_invoice_truewallet($productLine, $price)
       : flex_invoice_promptpay($productLine, $price);
 
-    // บันทึกสถานะก่อนส่งใบชำระเงิน เพื่อไม่ให้ลูกค้าส่งสลิปก่อนระบบพร้อมรับ
-    if (!awaiting_slip_set($userId, $method)) {
-      line_reply($replyToken, [[
-        'type' => 'text',
-        'text' => 'ขออภัยค่ะ ระบบยังไม่พร้อมรับรายการชำระเงิน กรุณาลองเลือกช่องทางชำระเงินอีกครั้ง หรือติดต่อแอดมินค่ะ',
-      ]]);
-      continue;
-    }
-
-    $invoiceSent = line_reply($replyToken, [
+    line_reply($replyToken, [
       ['type' => 'flex', 'altText' => 'ใบเสนอราคา', 'contents' => $contents],
     ]);
 
-    // ล้างตะกร้าเมื่อส่งใบชำระเงินสำเร็จเท่านั้น
-    if ($invoiceSent) {
-      pending_order_clear($userId);
-    } else {
-      awaiting_slip_clear($userId);
-    }
+    // หลังส่งใบชำระเงินแล้ว จึงเปิดให้ตรวจรูป QR ของลูกค้าคนนี้
+    awaiting_slip_set($userId, $method);
+
+    // ล้างตะกร้าตามพฤติกรรมเดิม เพื่อไม่ให้กระทบการเริ่มออเดอร์ใหม่
+    pending_order_clear($userId);
     continue;
   }
 
