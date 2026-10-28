@@ -26,7 +26,8 @@ const BANK_QR_IMAGE_URL   = 'https://img2.pic.in.th/line_oa_chat_261028_212225.j
 const WALLET_QR_IMAGE_URL = 'https://img2.pic.in.th/line_oa_chat_260212_193657.jpg';
 const WALLET_DEEPLINK_URL = 'https:/';
 
-const STORE_ACCOUNT_NAME     = 'หรือ นาย ธีรติกรณ์ ชุนรัตน กรณีโอนเงินผ่านธนาคาร';
+const STORE_ACCOUNT_NAME     = 'หรือ นาย ธีรติกรณ์ ชุนรัตน 
+กรณีโอนเงินผ่านธนาคาร';
 const STORE_BANK_ACCOUNT_NO  = '1231634823';
 const STORE_BANK_NAME        = 'กสิกรไทย';
 const STORE_WALLET_NO        = '0801852952';
