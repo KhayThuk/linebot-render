@@ -54,7 +54,47 @@ function json_response(int $code, array $payload): void {
   exit;
 }
 
+function flex_apply_palette(array $component): array {
+  $type = $component['type'] ?? '';
+
+  if (array_key_exists('backgroundColor', $component)) {
+    $component['backgroundColor'] = '#FFF9E8';
+  }
+  if (array_key_exists('borderColor', $component)) {
+    $component['borderColor'] = '#FDE74C';
+  }
+
+  if ($type === 'button') {
+    $style = $component['style'] ?? '';
+    if ($style === 'primary') {
+      $component['color'] = '#F5C352';
+    } elseif ($style === 'secondary') {
+      $component['color'] = '#EC9E57';
+    } elseif ($style === 'link') {
+      $component['color'] = '#49351F';
+    }
+  } elseif ($type === 'separator') {
+    $component['color'] = '#F1B155';
+  } elseif ($type === 'text' && array_key_exists('color', $component)) {
+    $component['color'] = ($component['weight'] ?? '') === 'bold' ? '#49351F' : '#76624B';
+  }
+
+  foreach ($component as $key => $value) {
+    if (is_array($value)) {
+      $component[$key] = flex_apply_palette($value);
+    }
+  }
+
+  return $component;
+}
+
 function line_reply(string $replyToken, array $messages): void {
+  foreach ($messages as $index => $message) {
+    if (is_array($message) && ($message['type'] ?? '') === 'flex' && is_array($message['contents'] ?? null)) {
+      $messages[$index]['contents'] = flex_apply_palette($message['contents']);
+    }
+  }
+
   $url = 'https://api.line.me/v2/bot/message/reply';
   $body = json_encode([
     'replyToken' => $replyToken,
