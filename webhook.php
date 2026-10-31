@@ -1252,10 +1252,10 @@ function catalog(): array {
         [
           'name' => 'แพ็กเกจ OneD 30 วัน',
           'items' => [
-            ['code' => 'OD1', 'label' => '30วัน 79฿ หาร4 ชน', 'price' => 79],
-            ['code' => 'OD2', 'label' => '30วัน 99฿ หาร3 ชน', 'price' => 99],
-            ['code' => 'OD3', 'label' => '30วัน 119฿ หาร2 ไม่ชน', 'price' => 119],
-            ['code' => 'OD4', 'label' => '30วัน 179฿ ยกแอคส่วนตัว', 'price' => 179],
+            ['code' => 'OD1', 'label' => '30 วัน 79.- หาร 4 ชน', 'price' => 79],
+            ['code' => 'OD2', 'label' => '30 วัน 99.- หาร 3 ชน', 'price' => 99],
+            ['code' => 'OD3', 'label' => '30 วัน 119.- หาร 2 ไม่ชน', 'price' => 119],
+            ['code' => 'OD4', 'label' => '30 วัน 179.- ยกแอคส่วนตัว ไม่หาร', 'price' => 179],
           ],
         ],
       ],
@@ -1674,8 +1674,19 @@ function flex_product(string $productKey): ?array {
     ];
 
     foreach ($g['items'] as $it) {
-      $label = $it['code'] . ' ' . $it['label'];
-      if (mb_strlen($label) > 20) $label = $it['code'] . ' เลือกแพ็ก';
+      if ($productKey === 'ONED') {
+        $contents[] = [
+          'type' => 'text',
+          'text' => $it['code'] . ' ' . $it['label'],
+          'size' => 'sm',
+          'wrap' => true,
+          'color' => '#666666',
+        ];
+        $label = 'เลือก ' . $it['code'];
+      } else {
+        $label = $it['code'] . ' ' . $it['label'];
+        if (mb_strlen($label) > 20) $label = $it['code'] . ' เลือกแพ็ก';
+      }
       $contents[] = [
         'type' => 'button',
         'style' => 'primary',
