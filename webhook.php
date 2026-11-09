@@ -2342,6 +2342,7 @@ function flex_bank_account(): array {
       'NETFLIX','IQYI','DISNEY+','DISNEY PLUS','WETV','HBO MAX','HBO',
       'สินค้าอื่นๆ','สินค้าอื่นๆ'
     ];
+    $noWelcomeKeywords = array_merge($noWelcomeKeywords, array_keys(catalog()));
 
     // normalize ข้อความ
     $t = trim($textIn);
