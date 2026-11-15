@@ -86,7 +86,7 @@ function flex_apply_palette(array $component): array {
   return $component;
 }
 
-function line_reply(string $replyToken, array $messages): void {
+function line_reply(string $replyToken, array $messages): int {
   foreach ($messages as $index => $message) {
     if (is_array($message) && ($message['type'] ?? '') === 'flex' && is_array($message['contents'] ?? null)) {
       $messages[$index]['contents'] = flex_apply_palette($message['contents']);
@@ -117,11 +117,15 @@ function line_reply(string $replyToken, array $messages): void {
   $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
   curl_close($ch);
 
-  if ($errno !== 0 || $http >= 300) {
-    log_debug("LINE reply failed http={$http} errno={$errno} err={$err} resp={$resp}");
+  if ($errno !== 0 || $http >= 300 || $http === 0) {
+    // stderr is visible in Render -> Logs. Never log channel tokens or secrets.
+    $details = substr(preg_replace('/[\r\n]+/', ' ', (string)$resp) ?? '', 0, 700);
+    error_log("LINE reply failed http={$http} errno={$errno} err={$err} resp={$details}");
+    log_debug("LINE reply failed http={$http} errno={$errno} err={$err} resp={$details}");
   } else {
     log_debug("LINE reply ok http={$http}");
   }
+  return $http;
 }
 
 
@@ -1677,7 +1681,8 @@ function price_display_box(array $item): array {
       [
         'type' => 'box',
         'layout' => 'vertical',
-        'align' => 'end',
+        // LINE Flex box has alignItems, not align. Text children already use align=end.
+        // Removing unsupported box.align keeps the original right-aligned price appearance.
         'contents' => $priceContents,
       ],
     ],
@@ -2508,14 +2513,38 @@ if ($userId !== '') {
     continue;
   }
 
-  // B) เลือกหมวด (NETFLIX / IQIYI / DISNEY / WETV / HBOMAX)
+  // B) เลือกหมวดหลัก: ใช้รายการและหน้าตาเดิม พร้อม fallback เมื่อรูปภายนอกถูก LINE ปฏิเสธ
   $cats = catalog();
   if (isset($cats[$textUpper])) {
     $flex = flex_product($textUpper);
     if ($flex) {
-      line_reply($replyToken, [
+      $replyStatus = line_reply($replyToken, [
         ['type' => 'flex', 'altText' => 'รายการแพ็กเกจ', 'contents' => $flex],
       ]);
+      if ($replyStatus === 400) {
+        // Hero images from other sites may be blocked/expired. Preserve all buttons,
+        // prices, colors and group structure; only drop the hero if the first reply failed.
+        $fallback = $flex;
+        foreach ($fallback['contents'] as &$bubble) {
+          unset($bubble['hero']);
+        }
+        unset($bubble);
+        $retryStatus = line_reply($replyToken, [
+          ['type' => 'flex', 'altText' => 'รายการแพ็กเกจ', 'contents' => $fallback],
+        ]);
+        if ($retryStatus === 400) {
+          // Plain text is a last-resort escape hatch rather than silently ignoring a category.
+          $lines = [$cats[$textUpper]['title'] . ' - รายการแพ็กเกจ'];
+          foreach ($cats[$textUpper]['groups'] as $group) {
+            $lines[] = $group['name'];
+            foreach ($group['items'] as $item) {
+              $lines[] = $item['code'] . ' ' . $item['label'] . ' ' . (int)$item['price'] . ' บาท';
+            }
+          }
+          $lines[] = 'พิมพ์รหัสสินค้าที่ต้องการเพื่อสั่งซื้อได้เลยค่ะ';
+          line_reply($replyToken, [['type' => 'text', 'text' => implode("\n", $lines)]]);
+        }
+      }
     }
     continue;
   }
