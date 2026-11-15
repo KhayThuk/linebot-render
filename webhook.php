@@ -1086,22 +1086,22 @@ function catalog(): array {
         [
           'name' => 'มือถือ iPad คอม🍁 แอค5จอพร้อมกัน4จอ',
           'items' => [
-            ['code' => 'NF1', 'label' => '7วัน', 'price' => 45, 'oldPrice' => 49],
-            ['code' => 'NF2', 'label' => '30วัน', 'price' => 125, 'oldPrice' => 129],
+            ['code' => 'NF1', 'label' => '7วัน 49฿', 'price' => 49],
+            ['code' => 'NF2', 'label' => '30วัน 129฿', 'price' => 129],
           ],
         ],
         [
           'name' => 'ทีวีและอุปกรณ์ต่างๆ แอค5จอพร้อมกัน4จอ',
           'items' => [
-            ['code' => 'NF3', 'label' => '7วัน', 'price' => 65, 'oldPrice' => 69],
-            ['code' => 'NF4', 'label' => '30วัน', 'price' => 195, 'oldPrice' => 199],
+            ['code' => 'NF3', 'label' => '7วัน 69฿', 'price' => 69],
+            ['code' => 'NF4', 'label' => '30วัน 199฿', 'price' => 199],
           ],
         ],
         [
           'name' => 'จอเสริมส่วนตัวไม่ชนไม่หารกับใคร',
           'items' => [
-            ['code' => 'NF5', 'label' => '7วัน', 'price' => 95, 'oldPrice' => 99],
-            ['code' => 'NF6', 'label' => '30วัน', 'price' => 200, 'oldPrice' => 210],
+            ['code' => 'NF5', 'label' => '7วัน 99฿', 'price' => 99],
+            ['code' => 'NF6', 'label' => '30วัน 210฿', 'price' => 210],
           ],
         ],
       ],
@@ -1115,9 +1115,9 @@ function catalog(): array {
         [
           'name' => 'แพ็กเกจ งดใช้บนทีวี',
           'items' => [
-            ['code' => 'IQ1', 'label' => '30วัน 45฿ชน',   'price' => 45],
-            ['code' => 'IQ2', 'label' => '30วัน 75฿ไม่ชน', 'price' => 75],
-            ['code' => 'IQ3', 'label' => '30วัน 105฿ยกแอค', 'price' => 105],
+            ['code' => 'IQ1', 'label' => '30วัน 49฿ชน', 'price' => 49],
+            ['code' => 'IQ2', 'label' => '30วัน 79฿ไม่ชน', 'price' => 79],
+            ['code' => 'IQ3', 'label' => '30วัน 110฿ยกแอค', 'price' => 110],
           ],
         ],
       ],
@@ -1632,36 +1632,15 @@ function flex_youtube_options(): array {
 
 function price_display_box(array $item): array {
   $price = (int)($item['price'] ?? 0);
-  $oldPrice = isset($item['oldPrice']) ? (int)$item['oldPrice'] : null;
-
-  $priceContents = [];
-  if ($oldPrice !== null && $oldPrice > $price) {
-    $priceContents[] = [
-      'type' => 'text',
-      'text' => number_format($oldPrice) . '.-',
-      'size' => 'sm',
-      'color' => '#D94A48',
-      'decoration' => 'line-through',
-      'align' => 'end',
-    ];
-    $priceContents[] = [
-      'type' => 'text',
-      'text' => 'เพียง ' . number_format($price) . '.-',
-      'size' => 'md',
-      'weight' => 'bold',
-      'color' => '#1D9B5C',
-      'align' => 'end',
-    ];
-  } else {
-    $priceContents[] = [
-      'type' => 'text',
-      'text' => number_format($price) . '.-',
-      'size' => 'md',
-      'weight' => 'bold',
-      'color' => '#3B2F22',
-      'align' => 'end',
-    ];
-  }
+  // Show only the regular catalog price; no promotional strike-through or SALE calculation.
+  $priceContents = [[
+    'type' => 'text',
+    'text' => number_format($price) . '.-',
+    'size' => 'md',
+    'weight' => 'bold',
+    'color' => '#3B2F22',
+    'align' => 'end',
+  ]];
 
   return [
     'type' => 'box',
