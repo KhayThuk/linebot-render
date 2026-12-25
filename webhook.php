@@ -1587,7 +1587,7 @@ function flex_youku_options(): array {
 function flex_youtube_options(): array {
   return [
     'type' => 'flex',
-    'altText' => 'YOUTUBE ราคา/แพ็กเกจ',
+    'altText' => 'YOUTUBE ราคา/แพ็กเกจ/เมลลูกค้า/เมลร้านสอบถามแอดมินเพิ่มเติม',
     'contents' => [
       'type' => 'bubble',
       'size' => 'mega',
