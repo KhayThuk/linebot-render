@@ -56,25 +56,25 @@ function flex_apply_palette(array $component): array {
   $type = $component['type'] ?? '';
 
   if (array_key_exists('backgroundColor', $component)) {
-    $component['backgroundColor'] = '#FFF9E8';
+    $component['backgroundColor'] = '#FFF8F0';
   }
   if (array_key_exists('borderColor', $component)) {
-    $component['borderColor'] = '#FDE74C';
+    $component['borderColor'] = '#C9A227';
   }
 
   if ($type === 'button') {
     $style = $component['style'] ?? '';
     if ($style === 'primary') {
-      $component['color'] = '#F5C352';
+      $component['color'] = '#B3261E';
     } elseif ($style === 'secondary') {
-      $component['color'] = '#EC9E57';
+      $component['color'] = '#E8C766';
     } elseif ($style === 'link') {
-      $component['color'] = '#49351F';
+      $component['color'] = '#14532D';
     }
   } elseif ($type === 'separator') {
-    $component['color'] = '#F1B155';
+    $component['color'] = '#C9A227';
   } elseif ($type === 'text' && array_key_exists('color', $component)) {
-    $component['color'] = ($component['weight'] ?? '') === 'bold' ? '#49351F' : '#76624B';
+    $component['color'] = ($component['weight'] ?? '') === 'bold' ? '#14532D' : '#4A6352';
   }
 
   foreach ($component as $key => $value) {
@@ -1129,23 +1129,38 @@ function catalog(): array {
       'image' => 'https://storage.googleapis.com/techsauce-prod/uploads/2018/11/Disney-Logo-700x464.jpg',
       'groups' => [
         [
-          'name' => 'ราคา Disney+ 1 วัน',
+          'name' => 'ราคา Disney+ 1 วัน ไม่ชน',
           'items' => [
-            ['code' => 'DS1', 'label' => '1วัน 39฿ ไม่ชน', 'price' => 39],
+            ['code' => 'DS1', 'label' => '1วัน 39฿ ไม่ชน มือถือ', 'button' => 'DS1 มือถือ 39฿', 'price' => 39],
+            ['code' => 'DS2', 'label' => '1วัน 49฿ ไม่ชน ทีวี', 'button' => 'DS2 ทีวี 49฿', 'price' => 49],
           ],
         ],
         [
-          'name' => 'ราคา Disney+ 7 วัน',
+          'name' => 'ราคา Disney+ 7 วัน จอชน',
           'items' => [
-            ['code' => 'DS2', 'label' => '7วัน 69฿ จอชน', 'price' => 69],
-            ['code' => 'DS3', 'label' => '7วัน 79฿ ไม่ชน', 'price' => 79],
+            ['code' => 'DS3', 'label' => '7วัน 69฿ จอชน มือถือ', 'button' => 'DS3 มือถือ 69฿', 'price' => 69],
+            ['code' => 'DS4', 'label' => '7วัน 79฿ จอชน ทีวี', 'button' => 'DS4 ทีวี 79฿', 'price' => 79],
           ],
         ],
         [
-          'name' => 'ราคา Disney+ 30 วัน',
+          'name' => 'ราคา Disney+ 7 วัน ไม่ชน',
           'items' => [
-            ['code' => 'DS4', 'label' => '30วัน 149฿ ไม่ชน', 'price' => 149],
-            ['code' => 'DS5', 'label' => '30วัน 139฿ จอชน', 'price' => 139],
+            ['code' => 'DS5', 'label' => '7วัน 79฿ ไม่ชน มือถือ', 'button' => 'DS5 มือถือ 79฿', 'price' => 79],
+            ['code' => 'DS6', 'label' => '7วัน 89฿ ไม่ชน ทีวี', 'button' => 'DS6 ทีวี 89฿', 'price' => 89],
+          ],
+        ],
+        [
+          'name' => 'ราคา Disney+ 30 วัน จอชน',
+          'items' => [
+            ['code' => 'DS7', 'label' => '30วัน 139฿ จอชน มือถือ', 'button' => 'DS7 มือถือ 139฿', 'price' => 139],
+            ['code' => 'DS8', 'label' => '30วัน 149฿ จอชน ทีวี', 'button' => 'DS8 ทีวี 149฿', 'price' => 149],
+          ],
+        ],
+        [
+          'name' => 'ราคา Disney+ 30 วัน ไม่ชน',
+          'items' => [
+            ['code' => 'DS9', 'label' => '30วัน 149฿ ไม่ชน มือถือ', 'button' => 'DS9 มือถือ 149฿', 'price' => 149],
+            ['code' => 'DS10', 'label' => '30วัน 159฿ ไม่ชน ทีวี', 'button' => 'DS10 ทีวี 159฿', 'price' => 159],
           ],
         ],
       ],
@@ -1336,34 +1351,57 @@ function flex_slip_received(): array
 }
 
 function flex_main_menu(): array {
-  $cats = catalog();
-  $buttons = [];
-  foreach ($cats as $key => $p) {
-    if (($p['showInMainMenu'] ?? true) === false) continue;
-    $buttons[] = [
-      'type' => 'button',
-      'style' => 'primary',
-      'height' => 'sm',
-      'action' => ['type' => 'message', 'label' => $p['title'], 'text' => $key],
+  $apps = [
+    'NETFLIX' => ['Netflix', 'netflix'],
+    'IQIYI' => ['iQIYI', 'iqiyi'],
+    'DISNEY' => ['Disney+', 'disney'],
+    'WETV' => ['WeTV', 'wetv'],
+    'HBOMAX' => ['HBO Max', 'hbomax'],
+    'ONED' => ['oneD', 'oned'],
+  ];
+  $tiles = [];
+  foreach ($apps as $key => [$name, $logo]) {
+    $tiles[] = [
+      'type' => 'box',
+      'layout' => 'vertical',
+      'flex' => 1,
+      'spacing' => 'sm',
+      'paddingAll' => '8px',
+      'cornerRadius' => '12px',
+      'borderWidth' => '1px',
+      'borderColor' => '#C9A227',
+      'action' => ['type' => 'message', 'label' => $name, 'text' => $key],
+      'contents' => [
+        ['type' => 'image', 'url' => public_asset_url('images/logo-' . $logo . '.png'), 'size' => 'full', 'aspectRatio' => '1:1', 'aspectMode' => 'fit'],
+        ['type' => 'text', 'text' => $name, 'size' => 'sm', 'weight' => 'bold', 'align' => 'center', 'color' => '#14532D'],
+      ],
     ];
   }
-  $buttons[] = [
-    'type' => 'button',
-    'style' => 'secondary',
-    'height' => 'sm',
-    'action' => ['type' => 'message', 'label' => 'สินค้าอื่นๆ', 'text' => 'สินค้าอื่น'],
-  ];
+  $rows = [];
+  foreach (array_chunk($tiles, 3) as $row) {
+    $rows[] = ['type' => 'box', 'layout' => 'horizontal', 'spacing' => 'sm', 'contents' => $row];
+  }
 
   return [
     'type' => 'bubble',
+    'size' => 'mega',
     'body' => [
       'type' => 'box',
       'layout' => 'vertical',
-      'spacing' => 'md',
+      'spacing' => 'sm',
+      'paddingAll' => '14px',
+      'backgroundColor' => '#FFF8F0',
       'contents' => array_merge([
-        ['type' => 'text', 'text' => 'เมนูสินค้า', 'weight' => 'bold', 'size' => 'xl'],
-        ['type' => 'text', 'text' => 'กดเลือกหมวด หรือพิมพ์รหัสสินค้า (เช่น NF1, DS4)', 'size' => 'sm', 'wrap' => true, 'color' => '#666666'],
-      ], $buttons),
+        ['type' => 'text', 'text' => '🎄 เมนูสินค้า 🎄', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => '#14532D'],
+        ['type' => 'text', 'text' => 'เลือกแอปที่ต้องการ หรือพิมพ์รหัสสินค้า', 'size' => 'sm', 'align' => 'center', 'wrap' => true, 'color' => '#4A6352'],
+        ['type' => 'separator', 'margin' => 'md'],
+      ], $rows, [[
+        'type' => 'button',
+        'style' => 'primary',
+        'height' => 'sm',
+        'margin' => 'md',
+        'action' => ['type' => 'message', 'label' => 'สินค้าอื่นๆ', 'text' => 'สินค้าอื่น'],
+      ]]),
     ],
   ];
 }
@@ -1656,6 +1694,7 @@ function price_display_box(array $item): array {
         'size' => 'sm',
         'color' => '#3B2F22',
         'flex' => 1,
+        'wrap' => true,
       ],
       [
         'type' => 'box',
@@ -1687,7 +1726,7 @@ function flex_product(string $productKey): ?array {
       if ($productKey === 'ONED') {
         $label = 'เลือก ' . $it['code'];
       } else {
-        $label = $it['code'] . ' ' . $it['label'];
+        $label = $it['button'] ?? ($it['code'] . ' ' . $it['label']);
         if (mb_strlen($label) > 20) $label = $it['code'] . ' เลือกแพ็ก';
       }
       $contents[] = [
