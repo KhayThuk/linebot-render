@@ -1782,7 +1782,7 @@ function flex_order_summary(array $found): array {
     "{$title} / {$group} / {$label}\n" .
     "ยอดชำระ: {$price}฿\n\n " .
     BANK_TEXT . "\n\n" .
-    "PromptPay QR (ยอด {$price}฿) ส่งให้ด้านล่างนะคะ\n" .
+    "QR ถุงเงิน ร้าน KhayThuk (ยอด {$price}฿) ส่งให้ด้านล่างนะคะ\n" .
     "โอนแล้วเเจ้งสลิปมาได้เลยนะคะ ขอบคุณค่ะ";
 
   return [
@@ -1927,7 +1927,7 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
 
         ['type' => 'separator', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => 'สแกน QR พร้อมเพย์ ยอด ' . number_format($price, 2) . ' บาท', 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'wrap' => true, 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'สแกน QR ถุงเงิน ร้าน KhayThuk ยอด ' . number_format($price, 2) . ' บาท', 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'wrap' => true, 'margin' => 'md'],
 
         ['type' => 'image', 'url' => promptpay_qr_url((float)$price), 'size' => 'xl', 'aspectMode' => 'fit', 'margin' => 'md'],
 

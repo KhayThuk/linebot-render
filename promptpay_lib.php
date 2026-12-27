@@ -2,11 +2,14 @@
 declare(strict_types=1);
 
 /**
- * PromptPay Thai phone number + amount QR, in EMVCo TLV format.
+ * Krungthai Tung Ngern (Thai QR bill payment) + amount, in EMVCo TLV format.
+ * Values below come from the shop's own Tung Ngern receive QR.
  * Pure PHP payload and signing logic, no bank API and no payment verification.
  * The PNG renderer lives in promptpay_qr.php (qrencode CLI from Dockerfile).
  */
-const PROMPTPAY_PHONE = '0828129100';
+const TUNGNGERN_BILLER_ID = '010753700088205';
+const TUNGNGERN_REF1 = 'TU112970QO1461531XI';
+const TUNGNGERN_REF2 = 'KHAYTHUK';
 
 function pp_crc16(string $data): string {
     $crc = 0xFFFF;
@@ -28,28 +31,21 @@ function tlv(string $id, string $value): string {
     return $id . sprintf('%02d', $size) . $value;
 }
 
-function pp_phone_0066(string $phone): string {
-    $number = preg_replace('/\D+/', '', $phone) ?? '';
-    if (!preg_match('/^0[689][0-9]{8}$/D', $number)) {
-        throw new InvalidArgumentException('Invalid Thai PromptPay mobile number');
-    }
-    return '0066' . substr($number, 1);
-}
-
-function promptpay_payload_phone_amount(string $phone, float $amount): string {
+function tungngern_payload_amount(float $amount): string {
     if (!is_finite($amount) || $amount <= 0 || $amount > 999999.99) {
-        throw new InvalidArgumentException('Invalid PromptPay amount');
+        throw new InvalidArgumentException('Invalid QR amount');
     }
-    $merchantInfo = tlv('00', 'A000000677010111') . tlv('01', pp_phone_0066($phone));
+    $merchantInfo = tlv('00', 'A000000677010112')
+        . tlv('01', TUNGNGERN_BILLER_ID)
+        . tlv('02', TUNGNGERN_REF1)
+        . tlv('03', TUNGNGERN_REF2);
     $payload = tlv('00', '01')
         . tlv('01', '12')
-        . tlv('29', $merchantInfo)
-        . tlv('52', '0000')
+        . tlv('30', $merchantInfo)
         . tlv('53', '764')
         . tlv('54', number_format($amount, 2, '.', ''))
         . tlv('58', 'TH')
-        . tlv('59', 'TIRATIKORN')
-        . tlv('60', 'BANGKOK');
+        . tlv('62', tlv('07', '0000'));
     $withoutCrc = $payload . '6304';
     return $withoutCrc . pp_crc16($withoutCrc);
 }
@@ -78,5 +74,5 @@ function promptpay_qr_url(float $amount): string {
         throw new RuntimeException('Missing valid HTTPS PUBLIC_BASE_URL / RENDER_EXTERNAL_URL');
     }
     $url = rtrim($baseUrl, '/') . '/promptpay_qr.php';
-    return $url . '?satang=' . $satang . '&sig=' . promptpay_amount_signature($satang);
+    return $url . '?v=tn&satang=' . $satang . '&sig=' . promptpay_amount_signature($satang);
 }
