@@ -31,7 +31,7 @@ const STORE_WALLET_NO        = '0801852952';
 
 
 // ช่องทางการชำระเงิน
-const BANK_TEXT = "ช่องทางการชำระเงิน\n5340706621 กรุงไทย\n1231634823 กสิกรไทย\n0801852952 วอเลต\nชื่อบัญชี ธีรติกรณ์ ชุนรัตน\n";
+const BANK_TEXT = "ช่องทางการชำระเงิน\n5340706621 กรุงไทย\n1231634823 กสิกรไทย\n0801852952 วอเลต\n";
 
 // เปิด/ปิดตรวจ signature (ตอนดีบักตั้งเป็น false ได้)
 const VERIFY_SIGNATURE = true;
@@ -1782,7 +1782,7 @@ function flex_order_summary(array $found): array {
     "{$title} / {$group} / {$label}\n" .
     "ยอดชำระ: {$price}฿\n\n " .
     BANK_TEXT . "\n\n" .
-    "QR ถุงเงิน ร้าน KhayThuk (ยอด {$price}฿) ส่งให้ด้านล่างนะคะ\n" .
+    "QR Code ชื่อบัญชี KhayThuk (ยอด {$price}฿) ส่งให้ด้านล่างนะคะ\n" .
     "โอนแล้วเเจ้งสลิปมาได้เลยนะคะ ขอบคุณค่ะ";
 
   return [
@@ -1927,12 +1927,11 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
 
         ['type' => 'separator', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => 'สแกน QR ถุงเงิน ร้าน KhayThuk ยอด ' . number_format($price, 2) . ' บาท', 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'wrap' => true, 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'สแกน QR Code ชื่อบัญชี KhayThuk ยอด ' . number_format($price, 2) . ' บาท', 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'wrap' => true, 'margin' => 'md'],
 
         ['type' => 'image', 'url' => promptpay_qr_url((float)$price), 'size' => 'xl', 'aspectMode' => 'fit', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => STORE_ACCOUNT_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'margin' => 'md'],
-        ['type' => 'text', 'text' => 'เลขบัญชี : ' . STORE_BANK_ACCOUNT_NO . ' ' . STORE_BANK_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'size' => 'lg', 'wrap' => true],
+        ['type' => 'text', 'text' => 'หรือโอนเข้าเลขบัญชี : ' . STORE_BANK_ACCOUNT_NO . ' ' . STORE_BANK_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'size' => 'lg', 'wrap' => true, 'margin' => 'md'],
 
         ['type' => 'text', 'text' => '!! เเเจ้งสลิปทุกครั้งหลังโอน !!', 'align' => 'center', 'color' => '#DC2626', 'weight' => 'bold', 'wrap' => true, 'margin' => 'md'],
       ],
