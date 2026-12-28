@@ -789,94 +789,38 @@ function should_greet_by_inactivity(string $chatKey): bool {
 
 // Flex Message: ข้อความต้อนรับ + ปุ่มเมนู
 function welcome_flex_message(): array {
+  $rows = [];
+  foreach ([
+    ['🛍️', 'ดูรายการสินค้า', 'เลือกแอปและแพ็กเกจที่ต้องการ', 'เมนู'],
+    ['📦', 'วิธีการสมัคร', 'ดูขั้นตอนสั่งซื้อและชำระเงิน', 'วิธีการสมัคร'],
+    ['🛠️', 'แจ้งปัญหาการใช้งาน', 'เข้าไม่ได้ จอชน หรือปัญหาอื่น', 'แจ้งปัญหาการใช้งาน'],
+  ] as [$icon, $title, $detail, $send]) {
+    $rows[] = [
+      'type' => 'box', 'layout' => 'horizontal', 'spacing' => 'md', 'paddingAll' => '12px',
+      'cornerRadius' => '12px', 'borderWidth' => '1px', 'borderColor' => '#C9A227',
+      'action' => ['type' => 'message', 'label' => $title, 'text' => $send],
+      'contents' => [
+        ['type' => 'text', 'text' => $icon, 'size' => 'xxl', 'flex' => 0, 'gravity' => 'center'],
+        ['type' => 'box', 'layout' => 'vertical', 'contents' => [
+          ['type' => 'text', 'text' => $title, 'weight' => 'bold', 'size' => 'md', 'wrap' => true],
+          ['type' => 'text', 'text' => $detail, 'size' => 'xs', 'wrap' => true],
+        ]],
+        ['type' => 'text', 'text' => '›', 'size' => 'xxl', 'flex' => 0, 'gravity' => 'center'],
+      ],
+    ];
+  }
   return [
     'type' => 'flex',
     'altText' => 'สวัสดีค่ะ ✨ เลือกเมนูที่ต้องการได้เลยค่ะ',
-    'contents' => [
-      'type' => 'bubble',
-      'size' => 'mega',
-      'styles' => [
-        'body' => ['backgroundColor' => '#FFF9F6'],
-        'footer' => ['backgroundColor' => '#FFF0F5'],
-      ],
-      'body' => [
-        'type' => 'box',
-        'layout' => 'vertical',
-        'spacing' => 'md',
-        'paddingAll' => '18px',
-        'contents' => [
-          [
-            'type' => 'text',
-            'text' => 'สวัสดีค่ะ ยินดีต้อนรับสู่ร้านของเรา ✨',
-            'size' => 'sm',
-            'align' => 'center',
-            'wrap' => true,
-            'color' => '#8A5A6A',
-          ],
-          [
-            'type' => 'text',
-            'text' => 'เลือกเมนูที่ต้องการได้เลยค่ะ',
-            'size' => 'xs',
-            'align' => 'center',
-            'wrap' => true,
-            'color' => '#A47B88',
-          ],
-          [
-            'type' => 'separator',
-            'margin' => 'md',
-            'color' => '#F3C5D2',
-          ],
-          [
-            'type' => 'button',
-            'style' => 'primary',
-            'height' => 'sm',
-            'color' => '#FF496C',
-            'action' => [
-              'type' => 'message',
-              'label' => '🛍️ รายการสินค้า',
-              'text' => 'เมนู',
-            ],
-          ],
-          [
-            'type' => 'button',
-            'style' => 'primary',
-            'height' => 'sm',
-            'color' => '#6C8CD5',
-            'action' => [
-              'type' => 'message',
-              'label' => '📦 วิธีการสมัคร',
-              'text' => 'วิธีการสมัคร',
-            ],
-          ],
-          [
-            'type' => 'button',
-            'style' => 'primary',
-            'height' => 'sm',
-            'color' => '#F59E5B',
-            'action' => [
-              'type' => 'message',
-              'label' => '🛠️ แจ้งปัญหาการใช้งาน',
-              'text' => 'แจ้งปัญหาการใช้งาน',
-            ],
-          ],
-        ],
-      ],
-      'footer' => [
-        'type' => 'box',
-        'layout' => 'vertical',
-        'paddingAll' => '14px',
-        'contents' => [
-          [
-            'type' => 'text',
-            'text' => 'ขอบคุณที่ไว้วางใจเรา 💗',
-            'align' => 'center',
-            'size' => 'sm',
-            'weight' => 'bold',
-            'color' => '#FF496C',
-          ],
-        ],
-      ],
-    ],
+    'contents' => ['type' => 'bubble', 'size' => 'mega', 'body' => [
+      'type' => 'box', 'layout' => 'vertical', 'spacing' => 'md', 'paddingAll' => '16px',
+      'contents' => array_merge([
+        ['type' => 'text', 'text' => '🎄 สวัสดีค่ะ 🎄', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center'],
+        ['type' => 'text', 'text' => "ยินดีต้อนรับสู่ร้านของเรา\nแตะเลือกสิ่งที่ต้องการได้เลยค่ะ", 'size' => 'sm', 'align' => 'center', 'wrap' => true],
+      ], $rows, [
+        ['type' => 'text', 'text' => '🤖 ระบบอัตโนมัติ | ร้านเปิด 11:00–03:00 น.', 'size' => 'xxs', 'align' => 'center', 'wrap' => true],
+      ]),
+    ]],
   ];
 }
 
@@ -1969,12 +1913,26 @@ function flex_payment_options(array $order): array {
       ],
     ],
     'footer' => [
-      'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'paddingAll' => '16px',
+      'type' => 'box', 'layout' => 'vertical', 'spacing' => 'md', 'paddingAll' => '16px',
       'contents' => [
-        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#1D4E89', 'action' => ['type' => 'message', 'label' => 'ชำระผ่าน PromptPay', 'text' => 'ชำระผ่านพร้อมเพย์']],
-        ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'color' => '#F97316', 'action' => ['type' => 'message', 'label' => 'ชำระผ่าน TrueMoney', 'text' => 'ชำระผ่าน TrueWallet']],
-        ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'color' => '#64748B', 'action' => ['type' => 'message', 'label' => 'ยกเลิกรายการสินค้า', 'text' => 'ยกเลิกรายการสินค้า']],
+        ['type' => 'box', 'layout' => 'horizontal', 'spacing' => 'md', 'contents' => [
+          payment_logo_tile('logo-promptpay', 'ชำระผ่านพร้อมเพย์', 'ชำระผ่านพร้อมเพย์'),
+          payment_logo_tile('logo-truemoney', 'ชำระผ่าน TrueMoney', 'ชำระผ่าน TrueWallet'),
+        ]],
+        ['type' => 'button', 'style' => 'secondary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => 'ยกเลิกรายการสินค้า', 'text' => 'ยกเลิกรายการสินค้า']],
       ],
+    ],
+  ];
+}
+
+function payment_logo_tile(string $logo, string $label, string $send): array {
+  return [
+    'type' => 'box', 'layout' => 'vertical', 'flex' => 1, 'spacing' => 'sm', 'paddingAll' => '10px',
+    'cornerRadius' => '12px', 'borderWidth' => '1px', 'borderColor' => '#C9A227',
+    'action' => ['type' => 'message', 'label' => $label, 'text' => $send],
+    'contents' => [
+      ['type' => 'image', 'url' => public_asset_url('images/' . $logo . '.png'), 'size' => 'full', 'aspectRatio' => '1:1', 'aspectMode' => 'fit'],
+      ['type' => 'text', 'text' => $label, 'size' => 'xxs', 'align' => 'center', 'wrap' => true],
     ],
   ];
 }
