@@ -86,6 +86,43 @@ function flex_apply_palette(array $component): array {
   return $component;
 }
 
+/* ===== ขึ้น "อ่านแล้ว" ทุกข้อความ ยกเว้นเรื่องที่รอแอดมิน ===== */
+function line_hold_path(string $userId): string {
+  return dirname(support_store_path()) . '/hold_' . md5($userId);
+}
+function line_hold_if_waiting(array $messages): void {
+  $userId = (string)($GLOBALS['readUserId'] ?? '');
+  if ($userId === '') return;
+  $json = (string)json_encode($messages, JSON_UNESCAPED_UNICODE);
+  foreach (['รับแจ้งปัญหาแล้ว', 'ได้รับสลิปและแจ้งแอดมิน', 'รอดำเนินการนะคะ'] as $waiting) {
+    if (strpos($json, $waiting) !== false) { @touch(line_hold_path($userId)); return; }
+  }
+}
+function line_mark_read(array $events): void {
+  foreach ($events as $event) {
+    $token = (string)($event['message']['markAsReadToken'] ?? '');
+    $userId = (string)($event['source']['userId'] ?? '');
+    if ($token === '' || $userId === '') continue;
+    // การกดอ่านมีผลกับข้อความก่อนหน้าด้วย จึงพักไว้ 12 ชั่วโมงหลังมีเรื่องรอแอดมิน
+    $hold = line_hold_path($userId);
+    clearstatcache();
+    if (is_file($hold) && time() - filemtime($hold) < 43200) continue;
+
+    $ch = curl_init('https://api.line.me/v2/bot/chat/markAsRead');
+    curl_setopt_array($ch, [
+      CURLOPT_POST => true,
+      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . CHANNEL_ACCESS_TOKEN],
+      CURLOPT_POSTFIELDS => json_encode(['markAsReadToken' => $token]),
+      CURLOPT_TIMEOUT => 5,
+    ]);
+    curl_exec($ch);
+    $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    if ($http !== 200) log_debug("LINE markAsRead failed http={$http}");
+  }
+}
+
 function line_reply(string $replyToken, array $messages): int {
   foreach ($messages as $index => $message) {
     if (is_array($message) && ($message['type'] ?? '') === 'flex' && is_array($message['contents'] ?? null)) {
@@ -125,6 +162,7 @@ function line_reply(string $replyToken, array $messages): int {
   } else {
     log_debug("LINE reply ok http={$http}");
   }
+  line_hold_if_waiting($messages);
   return $http;
 }
 
@@ -209,6 +247,44 @@ function support_clear(string $userId): void {
   unset($data[$userId]);
   @file_put_contents($path, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
 }
+/* ===== แจ้งปัญหาแบบกดเลือก ===== */
+function support_photo_path(string $userId): string {
+  return dirname(support_store_path()) . '/photo_' . md5($userId);
+}
+function support_photo_recent(string $userId): bool {
+  $f = support_photo_path($userId);
+  clearstatcache();
+  return is_file($f) && time() - filemtime($f) < 3600;
+}
+function support_choices(string $title, array $choices, string $fill = ''): array {
+  $buttons = [];
+  if ($fill !== '') { // เปิดแป้นพิมพ์ให้ลูกค้าพิมพ์เอง (LINE มือถือ 12.6.0 ขึ้นไป)
+    $buttons[] = ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => [
+      'type' => 'postback', 'label' => '✍️ แตะเพื่อพิมพ์', 'data' => 'support_type',
+      'inputOption' => 'openKeyboard', 'fillInText' => $fill]];
+  }
+  foreach ($choices as $label => $text) {
+    $buttons[] = ['type' => 'button', 'style' => 'secondary', 'height' => 'sm',
+      'action' => ['type' => 'message', 'label' => $label, 'text' => $text]];
+  }
+  $buttons[] = ['type' => 'button', 'style' => 'link', 'height' => 'sm',
+    'action' => ['type' => 'message', 'label' => 'ยกเลิกการแจ้งปัญหา', 'text' => 'ยกเลิกแจ้งปัญหา']];
+  $buttons[] = ['type' => 'text', 'text' => '🤖 ระบบอัตโนมัติ | ร้านเปิด 11:00–03:00 น. รอแอดมินดำเนินการตามคิว', 'size' => 'xxs', 'wrap' => true, 'align' => 'center', 'margin' => 'md'];
+  return ['type' => 'flex', 'altText' => $title, 'contents' => ['type' => 'bubble', 'body' => [
+    'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm',
+    'contents' => array_merge([['type' => 'text', 'text' => $title, 'weight' => 'bold', 'size' => 'lg', 'wrap' => true]], $buttons),
+  ]]];
+}
+function support_done_message(string $app, string $issue): array {
+  $lines = ["ชื่อแอป: " . ($app !== '' ? $app : '-'), "ปัญหา: " . ($issue !== '' ? $issue : '-'),
+    'ทีมงานจะตรวจสอบรูปและตอบกลับในแชทนี้ค่ะ', 'เวลาทำการ 11:00–03:00 น. งดเร่ง ทีมงานตอบตามคิว'];
+  $contents = [['type' => 'text', 'text' => '✅ รับแจ้งปัญหาแล้ว', 'weight' => 'bold', 'size' => 'lg', 'align' => 'center']];
+  foreach ($lines as $l) $contents[] = ['type' => 'text', 'text' => $l, 'wrap' => true];
+  $contents[] = ['type' => 'text', 'text' => '🤖 ระบบอัตโนมัติ | ร้านเปิด 11:00–03:00 น. รอแอดมินดำเนินการตามคิว', 'size' => 'xxs', 'wrap' => true, 'align' => 'center', 'margin' => 'md'];
+  return ['type' => 'flex', 'altText' => 'รับแจ้งปัญหาแล้ว', 'contents' => ['type' => 'bubble',
+    'body' => ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'md', 'contents' => $contents]]];
+}
+
 
 /* =========================
    2.4) FLEX: โปรไฟล์/หน้าแรก (โทนครีม)
@@ -303,7 +379,7 @@ function flex_profile_home(string $displayName, string $pictureUrl): array {
       'contents' => [
         [
           'type' => 'text',
-          'text' => 'เวลาทำการ 10:00–00:00 น. (งดเร่ง ทีมงานตอบตามคิว)',
+          'text' => 'เวลาทำการ 11:00–03:00 น. (งดเร่ง ทีมงานตอบตามคิว)',
           'size' => 'xs',
           'wrap' => true,
           'align' => 'center',
@@ -370,7 +446,7 @@ function flex_support_info(): array {
             ['type' => 'text', 'text' => '1) ชื่อแอพที่สมัคร', 'wrap' => true, 'color' => '#6B5B4D'],
             ['type' => 'text', 'text' => '2) ปัญหาการใช้งานคืออะไร', 'wrap' => true, 'color' => '#6B5B4D'],
             ['type' => 'text', 'text' => '3) แคป/ถ่ายภาพหน้าจอที่มีปัญหา', 'wrap' => true, 'color' => '#6B5B4D'],
-            ['type' => 'text', 'text' => 'เวลาทำการ 10:00-00:00 น. งดเร่ง ทีมงานตอบตามคิว หากกดเเจ้งปัญหาเเล้วรบกวนตอบคำถามให้ครบทุกครั้ง', 'size' => 'xs', 'wrap' => true, 'color' => '#8B7E74', 'margin' => 'md'],
+            ['type' => 'text', 'text' => 'เวลาทำการ 11:00–03:00 น. งดเร่ง ทีมงานตอบตามคิว หากกดเเจ้งปัญหาเเล้วรบกวนตอบคำถามให้ครบทุกครั้ง', 'size' => 'xs', 'wrap' => true, 'color' => '#8B7E74', 'margin' => 'md'],
           ],
         ],
         [
@@ -1284,7 +1360,7 @@ function flex_slip_received(): array
             'contents' => [
                 [
                     'type' => 'text',
-                    'text' => '✅ ได้รับหลักฐานการชำระเงินแล้ว',
+                    'text' => '✅ ได้รับสลิปและแจ้งแอดมินเรียบร้อยแล้วค่ะ',
                     'weight' => 'bold',
                     'size' => 'xl',
                     'align' => 'center',
@@ -1298,7 +1374,7 @@ function flex_slip_received(): array
                 ],
                 [
                     'type' => 'text',
-                    'text' => 'ระบบได้รับรูปสลิปของคุณเรียบร้อยแล้ว',
+                    'text' => 'กรุณารอแอดมินตรวจสอบยอดและจัดส่งสินค้าตามคิวนะคะ อาจไม่ได้รับทันที',
                     'size' => 'md',
                     'align' => 'center',
                     'wrap' => true,
@@ -1306,7 +1382,7 @@ function flex_slip_received(): array
                 ],
                 [
                     'type' => 'text',
-                    'text' => 'โปรดรอแอดมินตรวจสอบยอดชำระ และดำเนินการส่งข้อมูลสินค้าให้ตามลำดับคิวค่ะ',
+                    'text' => 'ร้านเปิด 11:00 – 03:00 น. หากส่งนอกเวลา แอดมินจะดำเนินการเมื่อร้านเปิดค่ะ',
                     'size' => 'sm',
                     'align' => 'center',
                     'wrap' => true,
@@ -1322,7 +1398,7 @@ function flex_slip_received(): array
                     'contents' => [
                         [
                             'type' => 'text',
-                            'text' => 'กรุณาอย่าส่งสลิปซ้ำ หากแอดมินยังไม่ตอบกลับ เวลาทำการ 10.00-00.00 น.',
+                            'text' => 'กรุณาอย่าส่งสลิปซ้ำนะคะ',
                             'size' => 'xs',
                             'align' => 'center',
                             'wrap' => true,
@@ -1330,6 +1406,7 @@ function flex_slip_received(): array
                         ],
                     ],
                 ],
+                ['type' => 'text', 'text' => '🤖 ตอบรับโดยระบบอัตโนมัติ ยังไม่ใช่การตอบจากแอดมิน', 'size' => 'xxs', 'align' => 'center', 'wrap' => true, 'color' => '#8B7E74', 'margin' => 'md'],
             ],
         ],
         'footer' => [
@@ -1934,6 +2011,7 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
         ['type' => 'text', 'text' => 'หรือโอนเข้าเลขบัญชี : ' . STORE_BANK_ACCOUNT_NO . ' ' . STORE_BANK_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#1D4E89', 'size' => 'lg', 'wrap' => true, 'margin' => 'md'],
 
         ['type' => 'text', 'text' => '!! เเเจ้งสลิปทุกครั้งหลังโอน !!', 'align' => 'center', 'color' => '#DC2626', 'weight' => 'bold', 'wrap' => true, 'margin' => 'md'],
+        ['type' => 'text', 'text' => "🤖 ข้อความนี้ส่งโดยระบบอัตโนมัติ\nร้านเปิด 11:00 – 03:00 น.\nสินค้าไม่ได้จัดส่งทันที แอดมินดำเนินการตามคิวค่ะ", 'size' => 'xxs', 'align' => 'center', 'wrap' => true, 'color' => '#8B7E74', 'margin' => 'md'],
       ],
     ],
     'footer' => [
@@ -1985,6 +2063,7 @@ function flex_invoice_truewallet(string $productLine, int $price): array {
         ['type' => 'text', 'text' => 'เลขบัญชีวอเลต : ' . STORE_WALLET_NO, 'align' => 'center', 'weight' => 'bold', 'color' => '#DC2626', 'size' => 'lg', 'wrap' => true],
 
         ['type' => 'text', 'text' => '!! เเเจ้งสลิปทุกครั้งหลังโอน !!', 'align' => 'center', 'color' => '#DC2626', 'weight' => 'bold', 'wrap' => true, 'margin' => 'md'],
+        ['type' => 'text', 'text' => "🤖 ข้อความนี้ส่งโดยระบบอัตโนมัติ\nร้านเปิด 11:00 – 03:00 น.\nสินค้าไม่ได้จัดส่งทันที แอดมินดำเนินการตามคิวค่ะ", 'size' => 'xxs', 'align' => 'center', 'wrap' => true, 'color' => '#8B7E74', 'margin' => 'md'],
       ],
     ],
     'footer' => [
@@ -2048,11 +2127,13 @@ if (function_exists('fastcgi_finish_request')) {
 }
 @ignore_user_abort(true);
 
+register_shutdown_function('line_mark_read', $events); // กดอ่านหลังประมวลผลครบ
 foreach ($events as $event) {
   $type = $event['type'] ?? '';
   $sourceType = $event['source']['type'] ?? '';
   $userId = $event['source']['userId'] ?? '';
   $chatKey = chat_key($event);
+  $GLOBALS['readUserId'] = $userId;
 
   // 1) ตอนเพิ่มเพื่อน (follow) -> ส่งข้อความครั้งเดียว
   if (ENABLE_WELCOME && $type === 'follow' && $chatKey !== '') {
@@ -2076,39 +2157,16 @@ foreach ($events as $event) {
 
       $bytes = ($messageId !== '') ? line_get_message_content($messageId) : null;
 
-// ถ้ากำลังอยู่ในโหมดแจ้งปัญหา (รอรูป) ให้รับรูปนี้เป็นหลักฐาน แล้วปิดเคส
+// จำว่าลูกค้าส่งรูปแล้ว และปิดเคสถ้ากำลังรอรูปแจ้งปัญหา
 if ($userId !== '') {
   $st = support_get($userId);
-  if (is_array($st) && (int)($st['step'] ?? 0) === 3) {
-    $app = (string)($st['app'] ?? '');
-    $issue = (string)($st['issue'] ?? '');
+  $inFlow = is_array($st) && time() - (int)($st['ts'] ?? 0) < 21600;
+  if ($inFlow && (int)($st['step'] ?? 0) === 3) {
     support_clear($userId);
-
-    line_reply($replyToken, [
-      [
-        'type' => 'flex',
-        'altText' => 'รับแจ้งปัญหาแล้ว',
-        'contents' => [
-          'type' => 'bubble',
-          'styles' => ['body' => ['backgroundColor' => '#FFF7E6']],
-          'body' => [
-            'type' => 'box',
-            'layout' => 'vertical',
-            'spacing' => 'md',
-            'contents' => [
-              ['type' => 'text', 'text' => '✅ รับแจ้งปัญหาแล้ว', 'weight' => 'bold', 'size' => 'lg', 'align' => 'center', 'color' => '#3B2F2F'],
-              ['type' => 'separator', 'margin' => 'md', 'color' => '#E8DCC8'],
-              ['type' => 'text', 'text' => 'ชื่อแอพ: ' . ($app !== '' ? $app : '-'), 'wrap' => true, 'color' => '#6B5B4D'],
-              ['type' => 'text', 'text' => 'ปัญหา: ' . ($issue !== '' ? $issue : '-'), 'wrap' => true, 'color' => '#6B5B4D'],
-              ['type' => 'text', 'text' => 'ได้รับภาพหน้าจอแล้ว ทีมงานจะตรวจสอบและตอบกลับในแชทนี้ค่ะ', 'wrap' => true, 'color' => '#6B5B4D'],
-              ['type' => 'text', 'text' => 'เวลาทำการ 10:00–00:00 น. งดเร่ง ทีมงานตอบตามคิว', 'size' => 'xs', 'wrap' => true, 'color' => '#8B7E74'],
-            ],
-          ],
-        ],
-      ],
-    ]);
+    line_reply($replyToken, [support_done_message((string)($st['app'] ?? ''), (string)($st['issue'] ?? ''))]);
     continue;
   }
+  if ((awaiting_slip_get($userId)['stage'] ?? '') !== 'awaiting_slip') @touch(support_photo_path($userId));
 }
 
 
@@ -2349,86 +2407,78 @@ if ($textIn === 'วิธีการสมัคร' || $textIn === 'วิธ
   continue;
 }
 
-// ===== แจ้งปัญหาการใช้งาน (Netflix quick support) =====
-if ($textIn === 'แจ้งปัญหาการใช้งาน') {
-  if ($userId !== '') {
-    support_set($userId, ['step' => 0, 'mode' => 'netflix_menu', 'app' => 'Netflix', 'issue' => '']);
-  }
-  line_reply($replyToken, [
-    ['type' => 'flex', 'altText' => 'แจ้งปัญหา Netflix', 'contents' => flex_support_netflix()],
-  ]);
+// ===== แจ้งปัญหา: เลือกแอป -> เลือกอาการ -> ส่งรูป =====
+if ($textIn === 'ยกเลิกแจ้งปัญหา') {
+  support_clear($userId);
+  line_reply($replyToken, [['type' => 'text', 'text' => 'ยกเลิกการแจ้งปัญหาแล้วค่ะ พิมพ์ “เมนู” เพื่อดูสินค้าได้เลย']]);
   continue;
 }
-
-// ===== ปัญหาอื่นๆ -> เข้าสู่ระบบแจ้งปัญหาแบบเดิม =====
-if ($textIn === 'ปัญหาอื่นๆ' || $textIn === 'แจ้งปัญหา' || $textIn === 'เริ่มแจ้งปัญหา') {
-  if ($userId === '') {
-    line_reply($replyToken, [['type' => 'text', 'text' => 'ขออภัย ระบบไม่พบ userId (กรณีห้องแชทบางแบบ) กรุณาพิมพ์รายละเอียดปัญหามาได้เลยค่ะ']]);
+$supportApps = ['Netflix' => 'แจ้งแอป Netflix', 'YouTube Premium' => 'แจ้งแอป YouTube', 'แอปอื่นๆ' => 'แจ้งแอป อื่นๆ'];
+if (in_array($textIn, ['แจ้งปัญหาการใช้งาน', 'แจ้งปัญหา', 'เริ่มแจ้งปัญหา', 'ปัญหาอื่นๆ'], true)) {
+  support_set($userId, ['step' => 1, 'app' => '', 'issue' => '']);
+  line_reply($replyToken, [support_choices('พบปัญหากับแอปไหนคะ', $supportApps)]);
+  continue;
+}
+if ($userId !== '' && is_array($st = support_get($userId))) {
+  $step = (int)($st['step'] ?? 0);
+  $isCommand = in_array($textUpper, ['เมนู', 'MENU', 'เลขบัญชี', 'บัญชีธนาคาร', 'สั่งซื้อสินค้า', 'สินค้าอื่น', 'สินค้าอื่นๆ'], true)
+    || isset(catalog()[$textUpper]) || find_by_code($textUpper) !== null;
+  $done = false;
+  if ($isCommand || time() - (int)($st['ts'] ?? 0) >= 21600) {
+    support_clear($userId); // ลูกค้าไปทำอย่างอื่นแล้ว
+  } elseif ($step === 1) {
+    $app = array_search($textIn, $supportApps, true);
+    if ($app === false) $app = $textIn;
+    support_set($userId, ['step' => 2, 'app' => $app, 'issue' => '']);
+    $symptoms = [
+      'Netflix' => ['เข้าใช้งานไม่ได้', 'รหัสผ่านไม่ถูกต้อง', 'ถูกเด้งออกจากระบบ', 'จอชน / ดูไม่ได้', 'ดูบนทีวีไม่ได้'],
+      'YouTube Premium' => ['Premium หาย', 'เข้ากลุ่มครอบครัวไม่ได้', 'ยังมีโฆษณา', 'เข้าบัญชีไม่ได้'],
+    ][$app] ?? null;
+    if ($symptoms === null) {
+      line_reply($replyToken, [support_choices('พิมพ์ชื่อแอปและอาการที่เจอได้เลยค่ะ', [], "แอป: \nอาการ: ")]);
+    } else {
+      $choices = array_combine($symptoms, $symptoms);
+      $choices['อื่นๆ'] = 'อาการอื่นๆ';
+      line_reply($replyToken, [support_choices($app . ' มีอาการแบบไหนคะ', $choices)]);
+    }
     continue;
-  }
-  support_set($userId, ['step' => 1, 'mode' => 'generic', 'app' => '', 'issue' => '']);
-  line_reply($replyToken, [['type' => 'text', 'text' => "กรุณาพิมพ์ “ชื่อแอพที่สมัคร” เช่น Netflix / iQIYI / Disney+
-
-เวลาทำการ 10:00-00:00 น.
-งดเร่งระยะเวลา ทีมงานตอบตามคิว และติดต่อผู้บริการตามขั้นตอน"]]);
-  continue;
-}
-
-// ===== ถ้ากำลังอยู่หน้า Netflix support ให้พิมพ์อาการที่เจอได้เลย =====
-if ($userId !== '') {
-  $st = support_get($userId);
-  if (is_array($st) && (($st['mode'] ?? '') === 'netflix_menu') && (int)($st['step'] ?? 0) === 0) {
-    $issueLabel = match_netflix_issue_label($textIn);
-    if ($issueLabel !== null) {
-      $detail = trim($textIn);
-      $issueText = $issueLabel;
-      if ($detail !== '' && $detail !== $issueLabel) {
-        $issueText .= ' - ' . $detail;
-      }
-      support_set($userId, ['step' => 3, 'mode' => 'netflix_direct', 'app' => 'Netflix', 'issue' => $issueText]);
-      line_reply($replyToken, [['type' => 'text', 'text' => "รับทราบค่ะ ✅
-ปัญหาที่แจ้ง: {$issueLabel}
-หากสะดวก กรุณาพิมพ์สาเหตุหรือรายละเอียดเพิ่มเติมมาได้เลย และส่ง “แคป/ภาพหน้าจอ” ที่มีปัญหาในแชทนี้ได้เลยค่ะ"]]);
+  } elseif ($step === 2 || $step === 4) {
+    if ($textIn === 'อาการอื่นๆ') {
+      line_reply($replyToken, [support_choices('พิมพ์อาการที่เจอได้เลยค่ะ', [], 'อาการ: ')]);
       continue;
     }
-  }
-}
-
-// ===== ถ้ากำลังอยู่ในโหมดแจ้งปัญหา ให้รับข้อความตาม step =====
-if ($userId !== '') {
-  $st = support_get($userId);
-  if (is_array($st)) {
-    $step = (int)($st['step'] ?? 0);
-
-    if ($step === 1) {
-      $st['app'] = $textIn;
-      $st['step'] = 2;
+    $confirmed = $step === 4 && $textIn === 'ยืนยันการแจ้งปัญหา';
+    $tapped = in_array($textIn, ['เข้าใช้งานไม่ได้', 'รหัสผ่านไม่ถูกต้อง', 'ถูกเด้งออกจากระบบ', 'จอชน / ดูไม่ได้', 'ดูบนทีวีไม่ได้',
+      'Premium หาย', 'เข้ากลุ่มครอบครัวไม่ได้', 'ยังมีโฆษณา', 'เข้าบัญชีไม่ได้'], true);
+    if (!$confirmed) $st['issue'] = $textIn;
+    if (!$confirmed && !$tapped) { // ข้อความที่พิมพ์เอง ให้ยืนยันก่อน
+      $st['step'] = 4;
       support_set($userId, $st);
-      line_reply($replyToken, [['type' => 'text', 'text' => "ขอบคุณค่ะ ✅ 
-(อ่านเเล้วตอบให้ตรงคำถามนะคะงดส่งรูป) 
-ตอนนี้พิมพ์ “ปัญหาการใช้งาน” ที่เจอ (อธิบายสั้นๆได้เลย) "]]);
-      continue; 
+      line_reply($replyToken, [support_choices(($st['app'] === 'แอปอื่นๆ' ? '' : "แอป: {$st['app']}\n") . "{$textIn}\n\nถูกต้องไหมคะ (ถ้าจะแก้ พิมพ์ใหม่ได้เลย)", ['ยืนยันการแจ้งปัญหา' => 'ยืนยันการแจ้งปัญหา'])]);
+      continue;
     }
-
-    if ($step === 2) {
-      $st['issue'] = $textIn;
+    if (support_photo_recent($userId)) {
+      $done = true;
+    } else {
       $st['step'] = 3;
       support_set($userId, $st);
-      line_reply($replyToken, [['type' => 'text', 'text' => "รับทราบค่ะ ✅
-ขั้นตอนสุดท้าย: ส่ง “แคป/ภาพหน้าจอ” ที่มีปัญหาในแชทนี้ได้เลย"]]);
+      line_reply($replyToken, [support_choices('ส่งภาพหน้าจอที่มีปัญหาได้เลยค่ะ', ['ส่งรูปไปแล้ว' => 'ส่งรูปไปแล้ว'])]);
       continue;
     }
-
-    if ($step === 3) {
-      // รอรูป ถ้าลูกค้าพิมพ์มา ให้เตือนส่งรูป
-      line_reply($replyToken, [['type' => 'text', 'text' => "ตอนนี้ระบบรอ “ภาพหน้าจอ” อยู่ค่ะ 🙏
-กรุณาส่งรูปในแชทนี้ได้เลย"]]);
+  } elseif ($step === 3) {
+    if ($textIn === 'ส่งรูปไปแล้ว') {
+      $done = true;
+    } else {
+      line_reply($replyToken, [support_choices('รอภาพหน้าจออยู่ค่ะ', ['ส่งรูปไปแล้ว' => 'ส่งรูปไปแล้ว'])]);
       continue;
     }
   }
+  if ($done) {
+    support_clear($userId);
+    line_reply($replyToken, [support_done_message((string)$st['app'], (string)$st['issue'])]);
+    continue;
+  }
 }
-
-
 
   // ===== เลือกช่องทางชำระเงิน (หลังจากเลือกรหัสสินค้า) =====
   $method = payment_method_from_text($textIn);
