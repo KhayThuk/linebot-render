@@ -55,6 +55,11 @@ function json_response(int $code, array $payload): void {
 function flex_apply_palette(array $component): array {
   $type = $component['type'] ?? '';
 
+  if (!empty($component['keepColors'])) { // ใช้สีของตัวเอง
+    unset($component['keepColors']);
+    return $component;
+  }
+
   if (array_key_exists('backgroundColor', $component)) {
     $component['backgroundColor'] = '#FFF8F0';
   }
@@ -1977,11 +1982,17 @@ function flex_invoice_promptpay(string $productLine, int $price): array {
       'layout' => 'vertical',
       'spacing' => 'sm',
       'contents' => [
-        [
-          'type' => 'button',
-          'style' => 'primary',
-          'color' => '#1D4E89',
-          'action' => ['type' => 'clipboard', 'label' => '📋 คัดลอกเลขบัญชี', 'clipboardText' => STORE_BANK_ACCOUNT_NO],
+        [ // กรอบนูน: ขอบล่างเข้มทำให้ดูเป็นปุ่มยกขึ้น
+          'type' => 'box', 'layout' => 'vertical', 'keepColors' => true,
+          'backgroundColor' => '#7A1712', 'cornerRadius' => '14px', 'paddingBottom' => '5px',
+          'contents' => [[
+            'type' => 'box', 'layout' => 'vertical', 'backgroundColor' => '#B3261E',
+            'cornerRadius' => '14px', 'paddingAll' => '12px',
+            'contents' => [
+              ['type' => 'text', 'text' => '📸 แคปหน้าจอนี้', 'weight' => 'bold', 'size' => 'lg', 'align' => 'center', 'color' => '#FFFFFF'],
+              ['type' => 'text', 'text' => 'แล้วสแกนจ่ายในแอปธนาคารได้เลยค่ะ', 'size' => 'sm', 'align' => 'center', 'wrap' => true, 'color' => '#FFFFFF'],
+            ],
+          ]],
         ],
       ],
     ],
