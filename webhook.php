@@ -1072,7 +1072,7 @@ function find_other_product_selection(string $text): ?array {
     '/^VIU\\s+หาร4\\s+(30วัน|60วัน|90วัน)\\s+(?<price>39|59|69)$/iu',
     '/^VIU\\s+ส่วนตัว\\s+30วัน\\s+(?<price>79)$/iu',
     '/^PRIME\\s+(7วัน|30วัน)\\s+(?<price>29|49|79|99)\\s+(หาร6|หาร4|ชน|ไม่ชน)$/iu',
-    '/^YOUKU\\s+30วัน\\s+(?<price>49|59|69)\\s+(ชน|ชนน้อย|ไม่ชน)$/iu',
+    '/^YOUKU\\s+30วัน\\s+(?<price>49)\\s+ชน$/iu',
     '/^YOUTUBE\\s+(บุคคล|แฟมิลี่)\\s+(1เดือน|2เดือน|3เดือน|รายปี)\\s+(?<price>59|129|139|219|229|299|309|1390|1400)$/iu',
   ];
   foreach ($patterns as $pattern) {
@@ -1242,6 +1242,28 @@ function catalog(): array {
             ['code' => 'OD2', 'label' => '30 วัน 99.- หาร 3 ชน', 'price' => 99],
             ['code' => 'OD3', 'label' => '30 วัน 119.- หาร 2 ไม่ชน', 'price' => 119],
             ['code' => 'OD4', 'label' => '30 วัน 179.- ยกแอคส่วนตัว ไม่หาร', 'price' => 179],
+          ],
+        ],
+      ],
+    ],
+
+    'CH3PLUS' => [
+      'title' => 'CH3 Plus',
+      'subtitle' => 'ราคา CH3 Plus 30 วัน',
+      'image' => public_asset_url('images/ch3plus.png'),
+      'showInMainMenu' => false,
+      'groups' => [
+        [
+          'name' => 'แบบจอหาร (มีชน)',
+          'items' => [
+            ['code' => 'CH31', 'label' => '30วัน 59฿ จอหาร มีชน', 'button' => 'CH31 จอหาร 59฿', 'price' => 59],
+          ],
+        ],
+        [
+          'name' => 'แอคเคาท์ส่วนตัว',
+          'items' => [
+            ['code' => 'CH32', 'label' => '30วัน 99฿ ใช้เบอร์โทร ลูกค้ากดเอง', 'button' => 'CH32 กดเอง 99฿', 'price' => 99],
+            ['code' => 'CH33', 'label' => '30วัน 109฿ ยกเมลให้ร้านทำให้', 'button' => 'CH33 ร้านทำ 109฿', 'price' => 109],
           ],
         ],
       ],
@@ -1464,7 +1486,7 @@ function flex_other_products_menu(): array {
       'key' => 'YOUKU',
       'title' => 'YOUKU',
       'subtitle' => 'กดเพื่อดูแพ็กเกจ/ราคา',
-      'image' => public_asset_url('images/youku.png'),
+      'image' => public_asset_url('images/youku-v2.png'),
       'actionText' => 'YOUKU',
     ],
     [
@@ -1487,6 +1509,13 @@ function flex_other_products_menu(): array {
       'subtitle' => 'กดเพื่อดูแพ็กเกจ/ราคา',
       'image' => 'https://image-sapp-prod.bugaboo.tv/share/share-light.jpg',
       'actionText' => 'CH7ON',
+    ],
+    [
+      'key' => 'CH3PLUS',
+      'title' => 'CH3 Plus',
+      'subtitle' => 'กดเพื่อดูแพ็กเกจ/ราคา',
+      'image' => public_asset_url('images/ch3plus.png'),
+      'actionText' => 'CH3PLUS',
     ],
   ];
 
@@ -1521,14 +1550,16 @@ function flex_other_products_menu(): array {
     ];
   }
 
-  return [
-    'type' => 'flex',
-    'altText' => 'สินค้าเพิ่มเติม',
-    'contents' => [
-      'type' => 'carousel',
-      'contents' => $bubbles,
-    ],
-  ];
+  // แบ่งเป็น 2 ข้อความ เพื่อให้ลูกค้าไม่ต้องเลื่อนยาว
+  $messages = [];
+  foreach (array_chunk($bubbles, (int)ceil(count($bubbles) / 2)) as $i => $chunk) {
+    $messages[] = [
+      'type' => 'flex',
+      'altText' => 'สินค้าเพิ่มเติม (' . ($i + 1) . ')',
+      'contents' => ['type' => 'carousel', 'contents' => $chunk],
+    ];
+  }
+  return $messages;
 }
 
 function flex_viu_options(): array {
@@ -1620,7 +1651,7 @@ function flex_youku_options(): array {
       'size' => 'mega',
       'hero' => [
         'type' => 'image',
-        'url' => public_asset_url('images/youku.png'),
+        'url' => public_asset_url('images/youku-v2.png'),
         'size' => 'full',
         'aspectRatio' => '16:9',
         'aspectMode' => 'fit',
@@ -1637,8 +1668,6 @@ function flex_youku_options(): array {
 
           ['type' => 'text', 'text' => 'หัวข้อที่ 1: เลือกรายการ', 'weight' => 'bold', 'size' => 'sm', 'wrap' => true, 'margin' => 'md'],
           ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 49.- (ชน)', 'text' => 'YOUKU 30วัน 49 ชน']],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 59.- (ชนน้อย)', 'text' => 'YOUKU 30วัน 59 ชนน้อย']],
-          ['type' => 'button', 'style' => 'primary', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '30 วัน 69.- (ไม่ชน)', 'text' => 'YOUKU 30วัน 69 ไม่ชน']],
 
           ['type' => 'separator', 'margin' => 'md'],
           ['type' => 'button', 'style' => 'link', 'height' => 'sm', 'action' => ['type' => 'message', 'label' => '⬅️ กลับสินค้าอื่นๆ', 'text' => 'สินค้าอื่น']],
@@ -2587,9 +2616,7 @@ if ($userId !== '' && is_array($st = support_get($userId))) {
 
   // C) สินค้าอื่น
   if ($textIn === 'สินค้าอื่น' || $textIn === 'อื่นๆ' || $textUpper === 'OTHER') {
-    line_reply($replyToken, [
-      flex_other_products_menu(),
-    ]);
+    line_reply($replyToken, flex_other_products_menu());
     continue;
   }
 
