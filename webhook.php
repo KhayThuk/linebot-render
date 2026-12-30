@@ -1421,7 +1421,7 @@ function flex_main_menu(): array {
       'action' => ['type' => 'message', 'label' => $name, 'text' => $key],
       'contents' => [
         ['type' => 'image', 'url' => public_asset_url('images/logo-' . $logo . '.png'), 'size' => 'full', 'aspectRatio' => '1:1', 'aspectMode' => 'fit'],
-        ['type' => 'text', 'text' => $name, 'size' => 'sm', 'weight' => 'bold', 'align' => 'center', 'color' => '#14532D'],
+        ['type' => 'text', 'text' => $name, 'size' => 'md', 'weight' => 'bold', 'align' => 'center', 'color' => '#14532D'],
       ],
     ];
   }
@@ -1432,7 +1432,7 @@ function flex_main_menu(): array {
 
   return [
     'type' => 'bubble',
-    'size' => 'mega',
+    'size' => 'giga',
     'body' => [
       'type' => 'box',
       'layout' => 'vertical',
@@ -1441,7 +1441,7 @@ function flex_main_menu(): array {
       'backgroundColor' => '#FFF8F0',
       'contents' => array_merge([
         ['type' => 'text', 'text' => '🎄 เมนูสินค้า 🎄', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => '#14532D'],
-        ['type' => 'text', 'text' => 'เลือกแอปที่ต้องการ หรือพิมพ์รหัสสินค้า', 'size' => 'sm', 'align' => 'center', 'wrap' => true, 'color' => '#4A6352'],
+        ['type' => 'text', 'text' => "👇 แตะที่ไอคอนแอปที่ต้องการได้เลยค่ะ ไม่ต้องพิมพ์\nแอปอื่นๆ กดปุ่ม “สินค้าอื่นๆ” ด้านล่าง", 'size' => 'md', 'align' => 'center', 'wrap' => true, 'color' => '#4A6352'],
         ['type' => 'separator', 'margin' => 'md'],
       ], $rows, [[
         'type' => 'button',
