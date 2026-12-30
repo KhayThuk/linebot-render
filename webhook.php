@@ -1441,7 +1441,7 @@ function flex_main_menu(): array {
       'backgroundColor' => '#FFF8F0',
       'contents' => array_merge([
         ['type' => 'text', 'text' => '🎄 เมนูสินค้า 🎄', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => '#14532D'],
-        ['type' => 'text', 'text' => "👇 แตะที่ไอคอนแอปที่ต้องการได้เลยค่ะ ไม่ต้องพิมพ์\nแอปอื่นๆ กดปุ่ม “สินค้าอื่นๆ” ด้านล่าง", 'size' => 'md', 'align' => 'center', 'wrap' => true, 'color' => '#4A6352'],
+        ['type' => 'text', 'text' => "👇 แตะที่ไอคอนแอปที่ต้องการได้เลยค่ะ\nหรือกดปุ่ม “สินค้าอื่นๆ” ด้านล่าง เพื่อเลือกรายการเพิ่มเติม", 'size' => 'md', 'align' => 'center', 'wrap' => true, 'color' => '#4A6352'],
         ['type' => 'separator', 'margin' => 'md'],
       ], $rows, [[
         'type' => 'button',
