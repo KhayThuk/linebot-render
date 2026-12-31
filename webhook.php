@@ -2162,6 +2162,22 @@ function flex_invoice_truewallet(string $productLine, int $price): array {
         ['type' => 'text', 'text' => "🤖 ข้อความนี้ส่งโดยระบบอัตโนมัติ\nร้านเปิด 11:00 – 03:00 น.\nสินค้าไม่ได้จัดส่งทันที แอดมินดำเนินการตามคิวค่ะ", 'size' => 'xxs', 'align' => 'center', 'wrap' => true, 'color' => '#8B7E74', 'margin' => 'md'],
       ],
     ],
+    'footer' => [
+      'type' => 'box', 'layout' => 'vertical',
+      'contents' => [[ // กรอบนูน: ขอบล่างเข้ม
+        'type' => 'box', 'layout' => 'vertical', 'keepColors' => true,
+        'backgroundColor' => '#9A3D00', 'cornerRadius' => '14px', 'paddingBottom' => '5px',
+        'contents' => [[
+          'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'paddingAll' => '14px',
+          'backgroundColor' => '#C2500A', 'cornerRadius' => '14px',
+          'contents' => [
+            ['type' => 'text', 'text' => '📸 แคปหน้าจอนี้', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => '#FFFFFF'],
+            ['type' => 'text', 'text' => 'แล้วสแกนจ่ายในแอป TrueMoney Wallet ได้เลยค่ะ', 'weight' => 'bold', 'size' => 'md', 'align' => 'center', 'wrap' => true, 'color' => '#FFFFFF'],
+            ['type' => 'text', 'text' => 'ไม่ต้องพิมพ์เบอร์มือถือ', 'size' => 'md', 'align' => 'center', 'wrap' => true, 'color' => '#FFFFFF'],
+          ],
+        ]],
+      ]],
+    ],
   ];
 }
 
