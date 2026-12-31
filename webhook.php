@@ -2200,123 +2200,100 @@ if ($userId !== '') {
 // =========================
 // Flex Message: ข้อมูลบัญชีธนาคารกรุงไทย
 // เรียกใช้เมื่อผู้ใช้พิมพ์ "เลขบัญชี" หรือ "บัญชีธนาคาร"
-// =========================
+// QR ในการ์ดนี้เป็น QR จริงของร้านแบบไม่ล็อกยอด ไม่เกี่ยวกับ QR ตามออเดอร์
+function payment_config(): array {
+  return [
+    'STORE_NAME' => 'KhayThuk Premium',
+    'BANK_NAME' => 'ธนาคารกรุงไทย',
+    'BANK_NAME_EN' => 'Krungthai Bank',
+    'ACCOUNT_TYPE' => 'NEXT Savings',
+    'ACCOUNT_NAME' => 'นาย ธีรติกรณ์ ชุนรัตน',
+    'ACCOUNT_NUMBER' => '534-0-70662-1',
+    'ACCOUNT_NUMBER_RAW' => '5340706621',
+    // header มีโลโก้ Krungthai และมัสคอตร้านรวมอยู่ในรูปเดียว
+    'HEADER_IMAGE_URL' => public_asset_url('images/pay-header.png'),
+    'QR_IMAGE_URL' => public_asset_url('images/qr-shop-static.png'),
+    'BANK_LOGO_URL' => public_asset_url('images/logo-krungthai.png'),
+    'THAIQR_LOGO_URL' => public_asset_url('images/logo-promptpay.png'),
+    'PRIMARY_COLOR' => '#00A6D6',
+    'SECONDARY_COLOR' => '#004578',
+    'BUTTON_COLOR' => '#007DB9',
+    'BACKGROUND_COLOR' => '#EAF7FC',
+    'TEXT_COLOR' => '#002B50',
+  ];
+}
+
 function flex_bank_account(): array {
+  $c = payment_config();
+  $text = fn(string $t, array $o = []) => array_merge(['type' => 'text', 'text' => $t, 'wrap' => true, 'color' => $c['TEXT_COLOR']], $o);
+  $bar = fn(string $logo, array $lines) => [
+    'type' => 'box', 'layout' => 'horizontal', 'spacing' => 'md', 'paddingAll' => '10px',
+    'backgroundColor' => $c['SECONDARY_COLOR'],
+    'contents' => [
+      ['type' => 'image', 'url' => $logo, 'size' => 'xxs', 'aspectRatio' => '1:1', 'aspectMode' => 'fit', 'flex' => 0],
+      ['type' => 'box', 'layout' => 'vertical', 'justifyContent' => 'center', 'contents' => $lines],
+    ],
+  ];
+  $card = fn(array $contents) => [
+    'type' => 'box', 'layout' => 'vertical', 'backgroundColor' => '#FFFFFF', 'cornerRadius' => '14px',
+    'borderWidth' => '1px', 'borderColor' => $c['PRIMARY_COLOR'], 'contents' => $contents,
+  ];
+  $line = ['type' => 'box', 'layout' => 'vertical', 'height' => '2px', 'backgroundColor' => $c['PRIMARY_COLOR'], 'contents' => [['type' => 'filler']]];
+  $lineWrap = ['type' => 'box', 'layout' => 'vertical', 'justifyContent' => 'center', 'flex' => 3, 'contents' => [$line]];
+
   return [
     'type' => 'bubble',
-    'size' => 'mega',
-    'styles' => [
-      'header' => ['backgroundColor' => '#FFFFFF'],
-      'body'   => ['backgroundColor' => '#F4FBFF'],
-      'footer' => ['backgroundColor' => '#FFFFFF'],
-    ],
-    'header' => [
-      'type' => 'box',
-      'layout' => 'horizontal',
-      'paddingAll' => '20px',
-      'spacing' => 'md',
-      'contents' => [
-        [
-          'type' => 'image',
-          'url' => 'https://images.seeklogo.com/logo-png/43/1/krungthai-bank-logo-png_seeklogo-432962.png',
-          'size' => 'sm',
-          'aspectMode' => 'fit',
-          'aspectRatio' => '1:1',
-          'flex' => 0,
-        ],
-        [
-          'type' => 'box',
-          'layout' => 'vertical',
-          'justifyContent' => 'center',
-          'contents' => [
-            [
-              'type' => 'text',
-              'text' => 'บัญชีธนาคาร',
-              'weight' => 'bold',
-              'size' => 'xl',
-              'color' => '#009FE3',
-              'wrap' => true,
-            ],
-            [
-              'type' => 'text',
-              'text' => 'Krungthai Bank',
-              'size' => 'xs',
-              'color' => '#6A7A86',
-              'margin' => 'xs',
-            ],
-          ],
-        ],
-      ],
+    'size' => 'giga',
+    'hero' => [
+      'type' => 'image', 'url' => $c['HEADER_IMAGE_URL'],
+      'size' => 'full', 'aspectRatio' => '1024:350', 'aspectMode' => 'cover',
     ],
     'body' => [
-      'type' => 'box',
-      'layout' => 'vertical',
-      'paddingAll' => '20px',
-      'spacing' => 'lg',
+      'type' => 'box', 'layout' => 'vertical', 'spacing' => 'md', 'paddingAll' => '12px',
+      'keepColors' => true, // ไม่ให้ธีมคริสต์มาสเขียนทับสีธนาคาร
+      'background' => ['type' => 'linearGradient', 'angle' => '180deg', 'startColor' => $c['BACKGROUND_COLOR'], 'endColor' => $c['PRIMARY_COLOR']],
       'contents' => [
-        [
-          'type' => 'box',
-          'layout' => 'vertical',
-          'backgroundColor' => '#FFFFFF',
-          'cornerRadius' => '16px',
-          'paddingAll' => '18px',
-          'spacing' => 'md',
-          'contents' => [
-            [
-              'type' => 'box',
-              'layout' => 'horizontal',
-              'contents' => [
-                ['type' => 'text', 'text' => 'ธนาคาร', 'size' => 'sm', 'color' => '#6A7A86', 'flex' => 3],
-                ['type' => 'text', 'text' => 'ธ.กรุงไทย', 'size' => 'sm', 'weight' => 'bold', 'color' => '#123B5D', 'align' => 'end', 'flex' => 5, 'wrap' => true],
-              ],
-            ],
-            ['type' => 'separator', 'color' => '#DCEEF8'],
-            [
-              'type' => 'box',
-              'layout' => 'horizontal',
-              'contents' => [
-                ['type' => 'text', 'text' => 'ชื่อบัญชี', 'size' => 'sm', 'color' => '#6A7A86', 'flex' => 3],
-                ['type' => 'text', 'text' => 'ธีรติกรณ์ ชุนรัตน', 'size' => 'sm', 'weight' => 'bold', 'color' => '#123B5D', 'align' => 'end', 'flex' => 5, 'wrap' => true],
-              ],
-            ],
-            ['type' => 'separator', 'color' => '#DCEEF8'],
-            [
-              'type' => 'box',
-              'layout' => 'vertical',
-              'spacing' => 'xs',
-              'contents' => [
-                ['type' => 'text', 'text' => 'เลขบัญชี', 'size' => 'sm', 'color' => '#6A7A86'],
-                ['type' => 'text', 'text' => '534-0-70662-1', 'size' => 'xxl', 'weight' => 'bold', 'color' => '#009FE3', 'align' => 'center', 'margin' => 'sm'],
-              ],
-            ],
-          ],
-        ],
-        [
-          'type' => 'text',
-          'text' => 'กรุณาตรวจสอบชื่อบัญชีก่อนโอนทุกครั้ง',
-          'size' => 'xs',
-          'color' => '#6A7A86',
-          'align' => 'center',
-          'wrap' => true,
-        ],
-      ],
-    ],
-    'footer' => [
-      'type' => 'box',
-      'layout' => 'vertical',
-      'paddingAll' => '18px',
-      'contents' => [
-        [
-          'type' => 'button',
-          'style' => 'primary',
-          'height' => 'sm',
-          'color' => '#009FE3',
-          'action' => [
-            'type' => 'clipboard',
-            'label' => 'คัดลอกเลขบัญชี',
-            'clipboardText' => '5340706621',
-          ],
-        ],
+        $card([
+          $bar($c['BANK_LOGO_URL'], [
+            $text($c['BANK_NAME'] . ' (' . $c['BANK_NAME_EN'] . ')', ['weight' => 'bold', 'size' => 'sm', 'color' => '#FFFFFF']),
+            $text('บัญชีออมทรัพย์ (' . $c['ACCOUNT_TYPE'] . ')', ['size' => 'xs', 'color' => '#FFFFFF']),
+          ]),
+          ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'paddingAll' => '12px', 'contents' => [
+            $text('ชื่อบัญชี', ['size' => 'xs', 'align' => 'center']),
+            $text($c['ACCOUNT_NAME'], ['weight' => 'bold', 'size' => 'lg', 'align' => 'center']),
+            ['type' => 'separator', 'color' => '#CBE7F5'],
+            $text('เลขที่บัญชี', ['size' => 'xs', 'align' => 'center']),
+            ['type' => 'box', 'layout' => 'vertical', 'backgroundColor' => $c['BACKGROUND_COLOR'], 'cornerRadius' => '10px', 'paddingAll' => '8px', 'contents' => [
+              $text($c['ACCOUNT_NUMBER'], ['weight' => 'bold', 'size' => 'xxl', 'align' => 'center', 'color' => $c['SECONDARY_COLOR']]),
+            ]],
+            ['type' => 'button', 'style' => 'primary', 'color' => $c['BUTTON_COLOR'], 'margin' => 'md',
+              'action' => ['type' => 'clipboard', 'label' => 'คัดลอกเลขบัญชี', 'clipboardText' => $c['ACCOUNT_NUMBER_RAW']]],
+          ]],
+        ]),
+        ['type' => 'box', 'layout' => 'horizontal', 'spacing' => 'md', 'contents' => [
+          $lineWrap,
+          $text('หรือ', ['weight' => 'bold', 'align' => 'center', 'flex' => 2, 'color' => $c['SECONDARY_COLOR']]),
+          $lineWrap,
+        ]],
+        $card([
+          $bar($c['THAIQR_LOGO_URL'], [$text('THAI QR PAYMENT', ['weight' => 'bold', 'size' => 'md', 'color' => '#FFFFFF'])]),
+          ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'paddingAll' => '12px', 'contents' => [
+            ['type' => 'image', 'url' => $c['QR_IMAGE_URL'], 'size' => 'full', 'aspectRatio' => '1:1', 'aspectMode' => 'fit',
+              'action' => ['type' => 'uri', 'label' => 'ดูรูป QR', 'uri' => $c['QR_IMAGE_URL']]],
+            $text($c['STORE_NAME'], ['weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => $c['SECONDARY_COLOR']]),
+            $text('สแกน QR เพื่อชำระเงินผ่านแอปธนาคาร', ['size' => 'xs', 'align' => 'center']),
+          ]],
+        ]),
+        ['type' => 'box', 'layout' => 'horizontal', 'spacing' => 'md', 'paddingAll' => '10px', 'backgroundColor' => '#FFFFFF', 'cornerRadius' => '12px', 'contents' => [
+          $text('🛡️', ['size' => 'xxl', 'flex' => 0, 'gravity' => 'center']),
+          ['type' => 'box', 'layout' => 'vertical', 'contents' => [
+            $text('กรุณาตรวจสอบชื่อบัญชีและยอดเงินก่อนโอนทุกครั้ง', ['size' => 'xs']),
+            $text('หลังชำระเงินแล้ว กรุณาส่งสลิปในแชท', ['size' => 'xs']),
+          ]],
+        ]],
+        ['type' => 'box', 'layout' => 'vertical', 'paddingAll' => '10px', 'backgroundColor' => $c['SECONDARY_COLOR'], 'cornerRadius' => '12px', 'contents' => [
+          $text('Thai QR Payment | จากธนาคารกรุงไทย', ['size' => 'xs', 'align' => 'center', 'color' => '#FFFFFF']),
+        ]],
       ],
     ],
   ];
