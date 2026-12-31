@@ -24,7 +24,9 @@ try {
     if (!hash_equals(promptpay_amount_signature($satang), $signature)) {
         qr_image_fail(404);
     }
-    $payload = tungngern_payload_amount($satang / 100.0);
+    $payload = ($_GET['w'] ?? '') === '1'
+        ? truemoney_payload_amount($satang / 100.0)
+        : tungngern_payload_amount($satang / 100.0);
 } catch (Throwable $e) {
     error_log('PromptPay QR configuration or payload error: ' . $e->getMessage());
     qr_image_fail(503);

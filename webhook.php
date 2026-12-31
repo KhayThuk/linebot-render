@@ -2151,9 +2151,9 @@ function flex_invoice_truewallet(string $productLine, int $price): array {
 
         ['type' => 'separator', 'margin' => 'md'],
 
-        ['type' => 'text', 'text' => 'สแกน qrcode เพื่อชำระเงิน', 'align' => 'center', 'weight' => 'bold', 'color' => '#F97316', 'wrap' => true, 'margin' => 'md'],
+        ['type' => 'text', 'text' => 'สแกน QR Code เพื่อชำระเงิน ยอด ' . number_format($price, 2) . ' บาท', 'align' => 'center', 'weight' => 'bold', 'color' => '#F97316', 'wrap' => true, 'margin' => 'md'],
 
-        ['type' => 'image', 'url' => WALLET_QR_IMAGE_URL, 'size' => 'xl', 'aspectMode' => 'fit', 'margin' => 'md'],
+        ['type' => 'image', 'url' => promptpay_qr_url((float)$price, true), 'size' => 'xl', 'aspectMode' => 'fit', 'margin' => 'md'],
 
         ['type' => 'text', 'text' => STORE_ACCOUNT_NAME, 'align' => 'center', 'weight' => 'bold', 'color' => '#DC2626', 'margin' => 'md'],
         ['type' => 'text', 'text' => 'เลขบัญชีวอเลต : ' . STORE_WALLET_NO, 'align' => 'center', 'weight' => 'bold', 'color' => '#DC2626', 'size' => 'lg', 'wrap' => true],
@@ -2162,19 +2162,6 @@ function flex_invoice_truewallet(string $productLine, int $price): array {
         ['type' => 'text', 'text' => "🤖 ข้อความนี้ส่งโดยระบบอัตโนมัติ\nร้านเปิด 11:00 – 03:00 น.\nสินค้าไม่ได้จัดส่งทันที แอดมินดำเนินการตามคิวค่ะ", 'size' => 'xxs', 'align' => 'center', 'wrap' => true, 'color' => '#8B7E74', 'margin' => 'md'],
       ],
     ],
-    'footer' => [
-  'type' => 'box',
-  'layout' => 'vertical',
-  'spacing' => 'sm',
-  'contents' => [
-    [
-      'type' => 'button',
-      'style' => 'primary',
-      'color' => '#F59E0B',
-      'action' => ['type' => 'clipboard', 'label' => '📋 คัดลอกวอเลต', 'clipboardText' => STORE_WALLET_NO],
-    ],
-  ],
-],
   ];
 }
 

@@ -50,6 +50,19 @@ function tungngern_payload_amount(float $amount): string {
     return $withoutCrc . pp_crc16($withoutCrc);
 }
 
+// TrueMoney Wallet: พร้อมเพย์ e-Wallet ID จาก QR รับเงินของร้าน + ยอด
+const TRUEMONEY_EWALLET_ID = '140000801852952';
+function truemoney_payload_amount(float $amount): string {
+    if (!is_finite($amount) || $amount <= 0 || $amount > 999999.99) {
+        throw new InvalidArgumentException('Invalid QR amount');
+    }
+    $payload = tlv('00', '01') . tlv('01', '12')
+        . tlv('29', tlv('00', 'A000000677010111') . tlv('03', TRUEMONEY_EWALLET_ID))
+        . tlv('58', 'TH') . tlv('53', '764')
+        . tlv('54', number_format($amount, 2, '.', '')) . '6304';
+    return $payload . pp_crc16($payload);
+}
+
 function promptpay_signing_secret(): string {
     // Optional dedicated secret; fall back to LINE channel secret already required by the bot.
     $secret = trim((string)(getenv('QR_SIGNING_SECRET') ?: getenv('LINE_CHANNEL_SECRET') ?: ''));
@@ -63,7 +76,7 @@ function promptpay_amount_signature(int $satang): string {
     return hash_hmac('sha256', 'promptpay-qr:v1:' . $satang, promptpay_signing_secret());
 }
 
-function promptpay_qr_url(float $amount): string {
+function promptpay_qr_url(float $amount, bool $wallet = false): string {
     if (!is_finite($amount) || $amount <= 0 || $amount > 999999.99) {
         throw new InvalidArgumentException('Invalid PromptPay amount');
     }
@@ -74,5 +87,5 @@ function promptpay_qr_url(float $amount): string {
         throw new RuntimeException('Missing valid HTTPS PUBLIC_BASE_URL / RENDER_EXTERNAL_URL');
     }
     $url = rtrim($baseUrl, '/') . '/promptpay_qr.php';
-    return $url . '?v=tn&satang=' . $satang . '&sig=' . promptpay_amount_signature($satang);
+    return $url . ($wallet ? '?v=tm&w=1&satang=' : '?v=tn&satang=') . $satang . '&sig=' . promptpay_amount_signature($satang);
 }
