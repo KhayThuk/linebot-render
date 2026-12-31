@@ -92,6 +92,19 @@ function flex_apply_palette(array $component): array {
 }
 
 /* ===== ขึ้น "อ่านแล้ว" ทุกข้อความ ยกเว้นเรื่องที่รอแอดมิน ===== */
+function transfer_intent(string $text): string {
+  $t = preg_replace('/\s+/u', '', mb_strtolower($text));
+  if (!preg_match('/โอน|สลิป/u', $t)) return '';
+  if (preg_match('/คืน|โอนผิด/u', $t)) return ''; // เรื่องคืนเงิน/โอนผิด ให้แอดมินตอบ
+  // ถามวิธีหรือช่องทางโอน
+  if (preg_match('/(โอน(เงิน)?(ยังไง|อย่างไร|ไง|ทางไหน|ช่องทาง|เข้าไหน|ที่ไหน|บัญชีไหน|เลขไหน|ได้ที่))|(ช่องทาง(การ)?โอน)|(ขอ(เลข(บัญชี)?|บัญชี)(สำหรับ)?โอน)|(เลข(บัญชี)?(ที่จะ)?โอน)/u', $t)) return 'howto';
+  // คำถาม ปฏิเสธ หรือเรื่องคืนเงิน ปล่อยให้แอดมินตอบ
+  if (preg_match('/ไหม|มั้ย|หรือยัง|รึยัง|ยังไม่|ไม่ได้โอน|คืน|ผิด|\?/u', $t)) return '';
+  // แจ้งว่าโอนหรือส่งสลิปแล้ว
+  if (preg_match('/(โอน(เงิน)?(ให้|ไป|มา)?(แล้ว|เเล้ว|เรียบร้อย))|((ส่ง|แนบ)สลิป)|(สลิป(แล้ว|ค่ะ|คะ|ครับ|นะ|$))|(^โอน(ละ|ล่ะ))/u', $t)) return 'done';
+  return '';
+}
+
 function line_hold_path(string $userId): string {
   return dirname(support_store_path()) . '/hold_' . md5($userId);
 }
@@ -99,7 +112,7 @@ function line_hold_if_waiting(array $messages): void {
   $userId = (string)($GLOBALS['readUserId'] ?? '');
   if ($userId === '') return;
   $json = (string)json_encode($messages, JSON_UNESCAPED_UNICODE);
-  foreach (['รับแจ้งปัญหาแล้ว', 'ได้รับสลิปและแจ้งแอดมิน', 'รอดำเนินการนะคะ'] as $waiting) {
+  foreach (['รับแจ้งปัญหาแล้ว', 'ได้รับสลิปและแจ้งแอดมิน'] as $waiting) {
     if (strpos($json, $waiting) !== false) { @touch(line_hold_path($userId)); return; }
   }
 }
@@ -2669,8 +2682,15 @@ if ($userId !== '' && is_array($st = support_get($userId))) {
     continue;
   }
 
-  // E) ถ้าพิมพ์ว่ามีสลิป/โอนแล้ว (เป็นข้อความ)
-  if (mb_stripos($textIn, 'สลิป') !== false || mb_stripos($textIn, 'โอน') !== false) {
+  // E) ข้อความเรื่องการโอน: ดูความหมาย ไม่ใช่แค่มีคำว่า "โอน"
+  $transfer = transfer_intent($textIn);
+  if ($transfer === 'howto') { // ถามช่องทางโอน -> ส่งการ์ดเลขบัญชี
+    line_reply($replyToken, [
+      ['type' => 'flex', 'altText' => 'ข้อมูลบัญชีธนาคาร กรุงไทย 5340706621', 'contents' => flex_bank_account()],
+    ]);
+    continue;
+  }
+  if ($transfer === 'done') { // แจ้งว่าโอนแล้ว -> ขอสลิป
     line_reply($replyToken, [
       ['type' => 'text', 'text' => 'ส่งสลิปยืนยันด้วยนะคะหากส่งเเล้ว
 รอดำเนินการนะคะ งดเร่งทีมงานตอบตามคิว'],
