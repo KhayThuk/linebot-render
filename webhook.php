@@ -2227,7 +2227,7 @@ function flex_bank_account(): array {
   $c = payment_config();
   $text = fn(string $t, array $o = []) => array_merge(['type' => 'text', 'text' => $t, 'wrap' => true, 'color' => $c['TEXT_COLOR']], $o);
   $bar = fn(string $logo, array $lines) => [
-    'type' => 'box', 'layout' => 'horizontal', 'spacing' => 'md', 'paddingAll' => '10px',
+    'type' => 'box', 'layout' => 'horizontal', 'spacing' => 'md', 'paddingAll' => '6px',
     'backgroundColor' => $c['SECONDARY_COLOR'],
     'contents' => [
       ['type' => 'image', 'url' => $logo, 'size' => 'xxs', 'aspectRatio' => '1:1', 'aspectMode' => 'fit', 'flex' => 0],
@@ -2243,13 +2243,13 @@ function flex_bank_account(): array {
 
   return [
     'type' => 'bubble',
-    'size' => 'giga',
+    'size' => 'kilo',
     'hero' => [
       'type' => 'image', 'url' => $c['HEADER_IMAGE_URL'],
       'size' => 'full', 'aspectRatio' => '1024:350', 'aspectMode' => 'cover',
     ],
     'body' => [
-      'type' => 'box', 'layout' => 'vertical', 'spacing' => 'md', 'paddingAll' => '12px',
+      'type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'paddingAll' => '8px',
       'keepColors' => true, // ไม่ให้ธีมคริสต์มาสเขียนทับสีธนาคาร
       'background' => ['type' => 'linearGradient', 'angle' => '180deg', 'startColor' => $c['BACKGROUND_COLOR'], 'endColor' => $c['PRIMARY_COLOR']],
       'contents' => [
@@ -2258,15 +2258,15 @@ function flex_bank_account(): array {
             $text($c['BANK_NAME'] . ' (' . $c['BANK_NAME_EN'] . ')', ['weight' => 'bold', 'size' => 'sm', 'color' => '#FFFFFF']),
             $text('บัญชีออมทรัพย์ (' . $c['ACCOUNT_TYPE'] . ')', ['size' => 'xs', 'color' => '#FFFFFF']),
           ]),
-          ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'paddingAll' => '12px', 'contents' => [
-            $text('ชื่อบัญชี', ['size' => 'xs', 'align' => 'center']),
-            $text($c['ACCOUNT_NAME'], ['weight' => 'bold', 'size' => 'lg', 'align' => 'center']),
+          ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'xs', 'paddingAll' => '8px', 'contents' => [
+            $text('ชื่อบัญชี', ['size' => 'xxs', 'align' => 'center']),
+            $text($c['ACCOUNT_NAME'], ['weight' => 'bold', 'size' => 'sm', 'align' => 'center']),
             ['type' => 'separator', 'color' => '#CBE7F5'],
-            $text('เลขที่บัญชี', ['size' => 'xs', 'align' => 'center']),
-            ['type' => 'box', 'layout' => 'vertical', 'backgroundColor' => $c['BACKGROUND_COLOR'], 'cornerRadius' => '10px', 'paddingAll' => '8px', 'contents' => [
-              $text($c['ACCOUNT_NUMBER'], ['weight' => 'bold', 'size' => 'xxl', 'align' => 'center', 'color' => $c['SECONDARY_COLOR']]),
+            $text('เลขที่บัญชี', ['size' => 'xxs', 'align' => 'center']),
+            ['type' => 'box', 'layout' => 'vertical', 'backgroundColor' => $c['BACKGROUND_COLOR'], 'cornerRadius' => '10px', 'paddingAll' => '4px', 'contents' => [
+              $text($c['ACCOUNT_NUMBER'], ['weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => $c['SECONDARY_COLOR']]),
             ]],
-            ['type' => 'button', 'style' => 'primary', 'color' => $c['BUTTON_COLOR'], 'margin' => 'md',
+            ['type' => 'button', 'style' => 'primary', 'color' => $c['BUTTON_COLOR'], 'height' => 'sm', 'margin' => 'sm',
               'action' => ['type' => 'clipboard', 'label' => 'คัดลอกเลขบัญชี', 'clipboardText' => $c['ACCOUNT_NUMBER_RAW']]],
           ]],
         ]),
@@ -2277,22 +2277,22 @@ function flex_bank_account(): array {
         ]],
         $card([
           $bar($c['THAIQR_LOGO_URL'], [$text('THAI QR PAYMENT', ['weight' => 'bold', 'size' => 'md', 'color' => '#FFFFFF'])]),
-          ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'sm', 'paddingAll' => '12px', 'contents' => [
-            ['type' => 'image', 'url' => $c['QR_IMAGE_URL'], 'size' => 'full', 'aspectRatio' => '1:1', 'aspectMode' => 'fit',
+          ['type' => 'box', 'layout' => 'vertical', 'spacing' => 'xs', 'paddingAll' => '8px', 'contents' => [
+            ['type' => 'image', 'url' => $c['QR_IMAGE_URL'], 'size' => '160px', 'aspectRatio' => '1:1', 'aspectMode' => 'fit',
               'action' => ['type' => 'uri', 'label' => 'ดูรูป QR', 'uri' => $c['QR_IMAGE_URL']]],
-            $text($c['STORE_NAME'], ['weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => $c['SECONDARY_COLOR']]),
-            $text('สแกน QR เพื่อชำระเงินผ่านแอปธนาคาร', ['size' => 'xs', 'align' => 'center']),
+            $text($c['STORE_NAME'], ['weight' => 'bold', 'size' => 'md', 'align' => 'center', 'color' => $c['SECONDARY_COLOR']]),
+            $text('สแกน QR เพื่อชำระเงินผ่านแอปธนาคาร', ['size' => 'xxs', 'align' => 'center']),
           ]],
         ]),
-        ['type' => 'box', 'layout' => 'horizontal', 'spacing' => 'md', 'paddingAll' => '10px', 'backgroundColor' => '#FFFFFF', 'cornerRadius' => '12px', 'contents' => [
-          $text('🛡️', ['size' => 'xxl', 'flex' => 0, 'gravity' => 'center']),
+        ['type' => 'box', 'layout' => 'horizontal', 'spacing' => 'md', 'paddingAll' => '6px', 'backgroundColor' => '#FFFFFF', 'cornerRadius' => '12px', 'contents' => [
+          $text('🛡️', ['size' => 'lg', 'flex' => 0, 'gravity' => 'center']),
           ['type' => 'box', 'layout' => 'vertical', 'contents' => [
-            $text('กรุณาตรวจสอบชื่อบัญชีและยอดเงินก่อนโอนทุกครั้ง', ['size' => 'xs']),
-            $text('หลังชำระเงินแล้ว กรุณาส่งสลิปในแชท', ['size' => 'xs']),
+            $text('กรุณาตรวจสอบชื่อบัญชีและยอดเงินก่อนโอนทุกครั้ง', ['size' => 'xxs']),
+            $text('หลังชำระเงินแล้ว กรุณาส่งสลิปในแชท', ['size' => 'xxs']),
           ]],
         ]],
-        ['type' => 'box', 'layout' => 'vertical', 'paddingAll' => '10px', 'backgroundColor' => $c['SECONDARY_COLOR'], 'cornerRadius' => '12px', 'contents' => [
-          $text('Thai QR Payment | จากธนาคารกรุงไทย', ['size' => 'xs', 'align' => 'center', 'color' => '#FFFFFF']),
+        ['type' => 'box', 'layout' => 'vertical', 'paddingAll' => '6px', 'backgroundColor' => $c['SECONDARY_COLOR'], 'cornerRadius' => '12px', 'contents' => [
+          $text('Thai QR Payment | จากธนาคารกรุงไทย', ['size' => 'xxs', 'align' => 'center', 'color' => '#FFFFFF']),
         ]],
       ],
     ],
