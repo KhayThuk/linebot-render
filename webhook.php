@@ -1018,6 +1018,86 @@ function awaiting_slip_clear(string $userId): void {
 /* =========================
    3.7) MULTI-ITEM CART HELPERS
    ========================= */
+/* ===== โปรปีใหม่: ลดรายการละ 9 บาท 1 ม.ค. 2027 00:00 ถึง 3 ม.ค. 03:00 (เวลาไทย) ===== */
+function promo_active(): bool {
+  $now = (int)($GLOBALS['promoNow'] ?? time());
+  $from = (new DateTime('2027-01-01 00:00:00', new DateTimeZone('Asia/Bangkok')))->getTimestamp();
+  $to = (new DateTime('2027-01-03 03:00:00', new DateTimeZone('Asia/Bangkok')))->getTimestamp();
+  return $now >= $from && $now < $to;
+}
+function promo_label(string $text, int $old, int $new): string {
+  // เปลี่ยนเฉพาะตัวเลขราคา ไม่แตะจำนวนวัน/เดือน/จอ หรือรหัสสินค้า
+  return preg_replace('/(?<![\dA-Za-z])' . $old . '(?!\d|\s*(วัน|เดือน|ปี|จอ))/u', (string)$new, $text) ?? $text;
+}
+function promo_item(array $item): array {
+  $old = (int)($item['price'] ?? 0);
+  if (!promo_active() || $old <= 9 || isset($item['original'])) return $item;
+  $item['original'] = $old;
+  $item['price'] = $old - 9;
+  foreach (['label', 'button'] as $k) {
+    if (isset($item[$k])) $item[$k] = promo_label((string)$item[$k], $old, $old - 9);
+  }
+  return $item;
+}
+function promo_price_note(int $old, int $new): array {
+  return ['type' => 'text', 'size' => 'sm', 'wrap' => true, 'align' => 'center', 'margin' => 'sm', 'contents' => [
+    ['type' => 'span', 'text' => '🎉 โปรปีใหม่ จาก '],
+    ['type' => 'span', 'text' => number_format($old), 'decoration' => 'line-through'],
+    ['type' => 'span', 'text' => ' เหลือ ' . number_format($new) . ' บาท', 'weight' => 'bold'],
+  ]];
+}
+// การ์ดตัวเลือกที่เขียนราคาไว้บนปุ่ม (VIU, Prime, YouTube, YOUKU)
+function promo_card(array $node): array {
+  if (!promo_active()) return $node;
+  foreach ($node as $k => $child) {
+    if (is_array($child) && $k !== 'contents') $node[$k] = promo_card($child);
+  }
+  if (!isset($node['contents']) || !is_array($node['contents'])) return $node;
+  if (!array_is_list($node['contents'])) { $node['contents'] = promo_card($node['contents']); return $node; }
+  $out = [];
+  foreach ($node['contents'] as $child) {
+    if (($child['type'] ?? '') === 'button' && preg_match('/(\d+)\.-/u', (string)($child['action']['label'] ?? ''), $m)) {
+      $old = (int)$m[1];
+      $out[] = promo_price_note($old, $old - 9);
+      $child['action']['label'] = str_replace($old . '.-', ($old - 9) . '.-', $child['action']['label']);
+    }
+    $out[] = promo_card($child);
+  }
+  $node['contents'] = $out;
+  return $node;
+}
+function promo_invoice_box(int $original, int $price): array {
+  return ['type' => 'box', 'layout' => 'vertical', 'margin' => 'md', 'contents' => [
+    ['type' => 'text', 'text' => '🎆 สุขสันต์วันปีใหม่นะคะ', 'weight' => 'bold', 'align' => 'center', 'wrap' => true],
+    promo_price_note($original, $price),
+    ['type' => 'text', 'text' => 'โปรโมชั่นถึงวันที่ 2 ม.ค. นี้เท่านั้น', 'size' => 'xs', 'align' => 'center', 'wrap' => true],
+  ]];
+}
+function promo_insert_invoice(array $node, array $box, int $price): array {
+  if (isset($node['contents']) && is_array($node['contents']) && array_is_list($node['contents'])) {
+    foreach ($node['contents'] as $i => $child) {
+      foreach ($child['contents'] ?? [] as $c) {
+        if (($c['text'] ?? '') === "{$price} บาท") {
+          array_splice($node['contents'], $i + 1, 0, [$box]);
+          return $node;
+        }
+      }
+    }
+  }
+  foreach ($node as $k => $v) {
+    if (is_array($v)) {
+      $new = promo_insert_invoice($v, $box, $price);
+      if ($new !== $v) { $node[$k] = $new; return $node; }
+    }
+  }
+  return $node;
+}
+function cart_original_total(array $items): int {
+  $total = 0;
+  foreach ($items as $item) $total += (int)($item['original'] ?? $item['price'] ?? 0);
+  return $total;
+}
+
 function order_item_from_found(array $found): array {
   return [
     'code' => (string)($found['item']['code'] ?? ''),
@@ -1025,7 +1105,7 @@ function order_item_from_found(array $found): array {
     'groupName' => (string)($found['groupName'] ?? ''),
     'label' => (string)($found['item']['label'] ?? ''),
     'price' => (int)($found['item']['price'] ?? 0),
-  ];
+  ] + (isset($found['item']['original']) ? ['original' => (int)$found['item']['original']] : []);
 }
 
 function pending_order_items(array $order): array {
@@ -1095,13 +1175,13 @@ function find_other_product_selection(string $text): ?array {
 
       $parts = preg_split('/\\s+/u', $t) ?: [];
       $title = strtoupper((string)($parts[0] ?? 'สินค้า'));
-      return [
+      return promo_item([
         'code' => '',
         'productTitle' => $title,
         'groupName' => '',
         'label' => trim(mb_substr($t, mb_strlen((string)($parts[0] ?? '')), null, 'UTF-8')),
         'price' => $price,
-      ];
+      ]);
     }
   }
   return null;
@@ -1310,7 +1390,7 @@ function find_by_code(string $code): ?array {
             'productKey' => $productKey,
             'productTitle' => $p['title'],
             'groupName' => $g['name'],
-            'item' => $item,
+            'item' => promo_item($item),
             'note' => $p['subtitle'] ?? '',
           ];
         }
@@ -1456,7 +1536,10 @@ function flex_main_menu(): array {
         ['type' => 'text', 'text' => '🎄 เมนูสินค้า 🎄', 'weight' => 'bold', 'size' => 'xl', 'align' => 'center', 'color' => '#14532D'],
         ['type' => 'text', 'text' => "👇 แตะที่ไอคอนแอปที่ต้องการได้เลยค่ะ\nหรือกดปุ่ม “สินค้าอื่นๆ” ด้านล่าง เพื่อเลือกรายการเพิ่มเติม", 'size' => 'md', 'align' => 'center', 'wrap' => true, 'color' => '#4A6352'],
         ['type' => 'separator', 'margin' => 'md'],
-      ], $rows, [[
+      ], promo_active() ? [
+        ['type' => 'text', 'text' => '🎉 สวัสดีปีใหม่ ลดราคาทุกแอป', 'weight' => 'bold', 'size' => 'lg', 'align' => 'center', 'wrap' => true, 'color' => '#B3261E'],
+        ['type' => 'text', 'text' => 'โปรโมชั่นถึงวันที่ 2 ม.ค. นี้เท่านั้น', 'size' => 'sm', 'align' => 'center', 'wrap' => true],
+      ] : [], $rows, [[
         'type' => 'button',
         'style' => 'primary',
         'height' => 'sm',
@@ -1789,7 +1872,9 @@ function flex_product(string $productKey): ?array {
     ];
 
     foreach ($g['items'] as $it) {
+      $it = promo_item($it);
       $contents[] = price_display_box($it);
+      if (isset($it['original'])) $contents[] = promo_price_note((int)$it['original'], (int)$it['price']);
 
       if ($productKey === 'ONED') {
         $label = 'เลือก ' . $it['code'];
@@ -2489,6 +2574,10 @@ if ($userId !== '' && is_array($st = support_get($userId))) {
     $contents = ($method === 'wallet')
       ? flex_invoice_truewallet($productLine, $price)
       : flex_invoice_promptpay($productLine, $price);
+    $original = cart_original_total($items);
+    if ($original > $price) { // แทรกข้อความโปรต่อจากบรรทัดราคารวม
+      $contents = promo_insert_invoice($contents, promo_invoice_box($original, $price), $price);
+    }
 
     line_reply($replyToken, [
       ['type' => 'flex', 'altText' => 'ใบเสนอราคา', 'contents' => $contents],
@@ -2613,19 +2702,19 @@ if ($userId !== '' && is_array($st = support_get($userId))) {
 
   // C.1) สินค้าเพิ่มเติม: เลือกสินค้า (VIU / PRIME / YOUKU / YOUTUBE)
   if ($textUpper === 'VIU') {
-    line_reply($replyToken, [ flex_viu_options() ]);
+    line_reply($replyToken, [ promo_card(flex_viu_options()) ]);
     continue;
   }
   if ($textUpper === 'PRIME' || $textUpper === 'PRIMEVIDEO' || $textUpper === 'PRIME VIDEO') {
-    line_reply($replyToken, [ flex_prime_options() ]);
+    line_reply($replyToken, [ promo_card(flex_prime_options()) ]);
     continue;
   }
   if ($textUpper === 'YOUKU') {
-    line_reply($replyToken, [ flex_youku_options() ]);
+    line_reply($replyToken, [ promo_card(flex_youku_options()) ]);
     continue;
   }
   if ($textUpper === 'YOUTUBE' || $textUpper === 'YOUTUBE PREMIUM' || $textUpper === 'YTPREMIUM') {
-    line_reply($replyToken, [ flex_youtube_options() ]);
+    line_reply($replyToken, [ promo_card(flex_youtube_options()) ]);
     continue;
   }
 
