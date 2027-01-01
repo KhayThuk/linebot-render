@@ -17,6 +17,10 @@ RUN printf '%s\n' \
     && a2enconf linebot-private
 
 COPY . /var/www/html/
+# Explicitly copy the tracker files so a Docker cache cannot omit newly added files.
+COPY customers.php /var/www/html/customers.php
+COPY khaythuk_tracking.php /var/www/html/khaythuk_tracking.php
+COPY schema.sql /var/www/html/schema.sql
 RUN chown -R www-data:www-data /var/www/html
 
 CMD ["apache2-foreground"]
