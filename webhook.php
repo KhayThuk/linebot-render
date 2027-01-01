@@ -1029,13 +1029,18 @@ function promo_label(string $text, int $old, int $new): string {
   // เปลี่ยนเฉพาะตัวเลขราคา ไม่แตะจำนวนวัน/เดือน/จอ หรือรหัสสินค้า
   return preg_replace('/(?<![\dA-Za-z])' . $old . '(?!\d|\s*(วัน|เดือน|ปี|จอ))/u', (string)$new, $text) ?? $text;
 }
+// ราคาโปร: ปกติลด 9 บาท ยกเว้น YouTube แฟมิลี่ไม่ต่อเมล 59 เหลือ 39
+function promo_new_price(int $old, string $name): int {
+  return (str_starts_with(strtoupper($name), 'YOUTUBE') && $old === 59) ? 39 : $old - 9;
+}
 function promo_item(array $item): array {
   $old = (int)($item['price'] ?? 0);
   if (!promo_active() || $old <= 9 || isset($item['original'])) return $item;
   $item['original'] = $old;
-  $item['price'] = $old - 9;
+  $new = promo_new_price($old, (string)($item['productTitle'] ?? ''));
+  $item['price'] = $new;
   foreach (['label', 'button'] as $k) {
-    if (isset($item[$k])) $item[$k] = promo_label((string)$item[$k], $old, $old - 9);
+    if (isset($item[$k])) $item[$k] = promo_label((string)$item[$k], $old, $new);
   }
   return $item;
 }
@@ -1058,8 +1063,9 @@ function promo_card(array $node): array {
   foreach ($node['contents'] as $child) {
     if (($child['type'] ?? '') === 'button' && preg_match('/(\d+)\.-/u', (string)($child['action']['label'] ?? ''), $m)) {
       $old = (int)$m[1];
-      $out[] = promo_price_note($old, $old - 9);
-      $child['action']['label'] = str_replace($old . '.-', ($old - 9) . '.-', $child['action']['label']);
+      $new = promo_new_price($old, (string)($child['action']['text'] ?? ''));
+      $out[] = promo_price_note($old, $new);
+      $child['action']['label'] = str_replace($old . '.-', $new . '.-', $child['action']['label']);
     }
     $out[] = promo_card($child);
   }
