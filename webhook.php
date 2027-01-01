@@ -19,7 +19,6 @@ define('CHANNEL_ACCESS_TOKEN', (string)(getenv('LINE_CHANNEL_ACCESS_TOKEN') ?: '
 // พร้อมเพย์ (เบอร์) สำหรับสร้าง QR
 // PromptPay helpers + signed dynamic QR URLs (see promptpay_lib.php)
 require_once __DIR__ . '/promptpay_lib.php';
-require_once __DIR__ . '/khaythuk_tracking.php';
 
 // ===== ใบเสนอราคาแบบใหม่ (เลือกช่องทางชำระเงิน) =====
 const WALLET_QR_IMAGE_URL = 'https://img2.pic.in.th/line_oa_chat_260212_193657.jpg';
@@ -947,7 +946,7 @@ function awaiting_slip_store_path(): string {
   return $dir . '/awaiting_slip.json';
 }
 
-function awaiting_slip_set(string $userId, string $paymentMethod = '', array $items = []): void {
+function awaiting_slip_set(string $userId, string $paymentMethod = ''): void {
   if ($userId === '') return;
 
   $path = awaiting_slip_store_path();
@@ -961,7 +960,6 @@ function awaiting_slip_set(string $userId, string $paymentMethod = '', array $it
   $data[$userId] = [
     'stage' => 'awaiting_slip',
     'payment_method' => $paymentMethod,
-    'items' => $items, // snapshot ก่อนล้างตะกร้า
     'ts' => time(),
   ];
 
@@ -2298,9 +2296,6 @@ if ($userId !== '') {
 
         // รับรูปที่มี QR แล้ว ปิดสถานะรอสลิปเพื่อไม่ให้ตอบซ้ำ
         awaiting_slip_clear($userId);
-        // บันทึกเฉพาะเมื่อเข้าเงื่อนไข QR เดิม ไม่ส่งข้อความเพิ่ม
-        try { kt_record_slip($userId, $slipState, $event); }
-        catch (Throwable $e) { error_log('KhayThuk tracking: record failed'); }
       }
       continue;
     }
@@ -2598,7 +2593,7 @@ if ($userId !== '' && is_array($st = support_get($userId))) {
     ]);
 
     // หลังส่งใบชำระเงินแล้ว จึงเปิดให้ตรวจรูป QR ของลูกค้าคนนี้
-    awaiting_slip_set($userId, $method, $items);
+    awaiting_slip_set($userId, $method);
 
     // ล้างตะกร้าตามพฤติกรรมเดิม เพื่อไม่ให้กระทบการเริ่มออเดอร์ใหม่
     pending_order_clear($userId);
